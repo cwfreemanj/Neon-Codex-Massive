@@ -10724,6 +10724,75 @@ function frame(now){const dt=Math.min(.1,(now-lt)/1000);lt=now;try{
 requestAnimationFrame(frame);
 return{O,dayT,wxNow,set:(k,v)=>{O[k]=v;save()}}})();
 </script>
+<script id="nca-save">
+/* =====================================================================
+   NCSAVE · durable progress: browser save first, account save second
+   1. Every save is written to this browser twice: localStorage (as before) and IndexedDB (survives storage clean-ups
+      that only clear localStorage). On start-up the two are merged, so either copy can restore the other.
+   2. When you are signed in (an account on this browser, in Campaign or Multiplayer), progress is also kept on the server
+      in a small per-account progress store (POST /prog). The server MERGES every upload into what it has, so an empty or
+      older browser can never wipe progress, and it keeps a snapshot per day.
+   3. On start-up (and right after signing in) the account copy is fetched and merged into this browser; then the merged
+      result is uploaded. While you play, changes upload a few seconds after each save and once more when the page closes.
+   Merge rules: highest level per champion (level, xp, points and allocations move together), every story chapter, medal,
+   codex entry and unlock either side has, best times kept, counters at their highest. Stars and the current champion stay
+   with this browser (in Multiplayer the server keeps the star balance itself).
+   ===================================================================== */
+const NCSAVE=(()=>{
+const S_={busy:false,last:0,dirty:false,idbT:0,upT:0,ok:null,err:'',started:false};
+const slot=()=>(typeof PROF!=='undefined'&&PROF.cur==='mp')?'mp':'camp';
+const tok=()=>{try{const a=JSON.parse(localStorage.getItem('nca_acct')||'null');return a&&a.token||null}catch(e){return null}};
+const base=()=>{let u=null;try{u=NET.url()}catch(e){}if(!u)return null;return String(u).replace(/^ws(s?):/,'http$1:').replace(/\/+$/,'')};
+const cur=()=>{try{return JSON.parse(JSON.stringify({PROG,Hero}))}catch(e){return null}};
+
+/* ---------- merge (same rules as the server) ---------- */
+function mv(a,b,k){if(a===undefined||a===null)return b;if(b===undefined||b===null)return a;const low=/^(best|t|time|sec)$/.test(k||'');
+ if(typeof a==='number'&&typeof b==='number')return low?(a>0&&b>0?Math.min(a,b):Math.max(a,b)):Math.max(a,b);
+ if(typeof a==='boolean'||typeof b==='boolean')return!!(a||b);
+ if(Array.isArray(a)||Array.isArray(b))return(Array.isArray(a)&&Array.isArray(b))?(a.length>=b.length?a:b):a;
+ if(typeof a==='object'&&typeof b==='object'){if('m' in a&&'v' in a&&'m' in b&&'v' in b)return b.m>a.m?b:a;const o={};for(const x of new Set([...Object.keys(a),...Object.keys(b)]))o[x]=mv(a[x],b[x],x);return o}return a}
+function merge(local,other){if(!other||!other.PROG)return local;if(!local||!local.PROG)return other;const A=local.PROG,B=other.PROG,R=mv(A,B,'');
+ const HA=A._hero||{},HB=B._hero||{};R._hero={};for(const k of new Set([...Object.keys(HA),...Object.keys(HB)])){const a=HA[k],b=HB[k];R._hero[k]=!a?b:!b?a:(((b.lv|0)>(a.lv|0))||((b.lv|0)===(a.lv|0)&&(b.xp|0)>(a.xp|0)))?b:a}
+ if('_stars' in A)R._stars=A._stars;else delete R._stars;return{PROG:R,Hero:local.Hero||other.Hero}}
+/* put merged progress into the running game (no reload) */
+function apply(m,why){if(!m||!m.PROG)return false;const before=JSON.stringify(PROG);const N=m.PROG;for(const k in N){if(k==='_stars'&&slot()==='mp')continue;PROG[k]=N[k]}
+ if(JSON.stringify(PROG)===before)return false;_save();try{applyKit()}catch(e){}try{updateHud(true)}catch(e){}try{if(typeof renderChapters==='function'&&document.querySelector('#chsel.on'))renderChapters()}catch(e){}
+ if(why)try{toast(why)}catch(e){}return true}
+
+/* ---------- IndexedDB mirror ---------- */
+let DB=null;function idb(){return new Promise(res=>{if(DB)return res(DB);try{const r=indexedDB.open('ncm_saves',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv')}catch(e){}};r.onsuccess=()=>{DB=r.result;res(DB)};r.onerror=()=>res(null)}catch(e){res(null)}})}
+async function idbGet(k){const d=await idb();if(!d)return null;return new Promise(res=>{try{const q=d.transaction('kv','readonly').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}
+async function idbPut(k,v){const d=await idb();if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
+const ikey=()=>'prog:'+slot();
+
+/* ---------- server ---------- */
+async function call(op,body){const b=base(),t=tok();if(!b||!t)return null;try{const r=await fetch(b+'/prog',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({op,slot:slot(),token:t},body||{}))});
+ const j=await r.json().catch(()=>null);if(!r.ok||!j||!j.ok){S_.ok=false;S_.err=(j&&j.err)||('HTTP '+r.status);return null}S_.ok=true;S_.err='';return j}catch(e){S_.ok=false;S_.err='offline';return null}}
+async function upload(final){if(window.__noSave)return;const c=cur();if(!c)return;const j=await call('put',{prog:JSON.stringify(c),final:final?1:0});if(j&&j.prog){S_.last=Date.now();S_.dirty=false;try{apply(merge(cur(),JSON.parse(j.prog)),'')}catch(e){}}}
+function beacon(){try{const b=base(),t=tok();if(!b||!t||window.__noSave)return;const c=cur();if(!c)return;navigator.sendBeacon(b+'/prog',JSON.stringify({op:'put',slot:slot(),token:t,prog:JSON.stringify(c),final:1}))}catch(e){}}
+
+/* ---------- full sync: browser copies → account copy → upload ---------- */
+async function sync(reason){if(S_.busy||window.__noSave)return;S_.busy=true;try{
+ const i=await idbGet(ikey());if(i){try{apply(merge(cur(),JSON.parse(i)),'')}catch(e){}}
+ const j=await call('get');if(j&&j.prog){try{const gained=apply(merge(cur(),JSON.parse(j.prog)),reason==='signin'?'Progress loaded from your account':'');if(gained)console.log('[save] merged progress from the account')}catch(e){}}
+ if(tok()&&base())await upload(false);
+ idbPut(ikey(),JSON.stringify(cur()))}finally{S_.busy=false}}
+
+/* ---------- hook the game's own save ---------- */
+let _save=()=>{};
+function hook(){if(typeof saveProg!=='function')return false;const o=saveProg;_save=()=>{try{o()}catch(e){}};
+ saveProg=function(){o.apply(this,arguments);if(window.__noSave)return;S_.dirty=true;clearTimeout(S_.idbT);S_.idbT=setTimeout(()=>{try{idbPut(ikey(),JSON.stringify(cur()))}catch(e){}},700);
+  clearTimeout(S_.upT);if(tok()&&base())S_.upT=setTimeout(()=>upload(false),5000)};return true}
+hook();
+addEventListener('pagehide',()=>{if(S_.dirty)beacon()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&S_.dirty)beacon()});
+/* start after the profile is chosen and the game has loaded its progress */
+function start(){if(S_.started)return;S_.started=true;setTimeout(()=>sync('boot'),1200);setInterval(()=>{if(S_.dirty&&tok()&&base())upload(false)},60000)}
+try{const g=PROF.gate;PROF.gate=function(fn){return g.call(this,function(){fn&&fn();start()})}}catch(e){}
+/* signing in (or switching account) during a session */
+try{NET.on_('welcome',()=>setTimeout(()=>sync('signin'),600))}catch(e){}
+return{sync,upload,merge,status:()=>Object.assign({},S_,{slot:slot(),signedIn:!!tok(),server:base()}),idbGet}})();
+</script>
 <script>
 /* ============ MAIN · boot, mode switching, render loop ============ */
 let MODE='play',last=performance.now(),objT=0;

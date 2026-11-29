@@ -42,6 +42,59 @@ function getBlob(kind, id) {
   const pb = pendingBlobs.get(kind + ':' + id); if (pb) return pb.v;
   try { const raw = fs.readFileSync(blobPath(kind, id)); return kind === 'shot' ? raw : JSON.parse(raw.toString('utf8')); } catch (e) { return null; }
 }
+/* ===================== PROGRESS STORE (v2) =====================
+   Each account's progress (champion levels, xp, stat points, story chapters, medals, codex, kills …) lives in its own small
+   file per profile slot ('mp' = multiplayer profile, 'camp' = campaign profile): saves/<id>.prog-<slot>.json.
+   Every upload is MERGED into what is stored (highest level per champion, every chapter / medal / codex entry either side has,
+   best times kept), so a browser that lost its local data, an old tab or a second device can never wipe progress.
+   A snapshot of each slot is kept per day (saves/hist/<id>/<slot>-YYYY-MM-DD.json, last 30 days) as a safety net. */
+const D_HIST = path.join(D_SAVES, 'hist'); fs.mkdirSync(D_HIST, { recursive: true });
+const progPath = (id, slot) => path.join(D_SAVES, safeId(id) + '.prog-' + (slot === 'camp' ? 'camp' : 'mp') + '.json');
+function mergeVal(a, b, k) {
+  if (a === undefined || a === null) return b; if (b === undefined || b === null) return a;
+  const low = /^(best|t|time|sec)$/.test(k || '');
+  if (typeof a === 'number' && typeof b === 'number') return low ? (a > 0 && b > 0 ? Math.min(a, b) : Math.max(a, b)) : Math.max(a, b);
+  if (typeof a === 'boolean' || typeof b === 'boolean') return !!(a || b);
+  if (Array.isArray(a) || Array.isArray(b)) return (Array.isArray(a) && Array.isArray(b)) ? (a.length >= b.length ? a : b) : a;
+  if (typeof a === 'object' && typeof b === 'object') {
+    if ('m' in a && 'v' in a && 'm' in b && 'v' in b) return b.m > a.m ? b : a;
+    const o = {}; for (const x of new Set([...Object.keys(a), ...Object.keys(b)])) o[x] = mergeVal(a[x], b[x], x); return o;
+  }
+  return a;
+}
+/* stored + incoming → merged ({PROG, Hero, …}); stars and the current champion follow the newest upload */
+function mergeProgress(stored, inc) {
+  if (!stored || !stored.PROG) return inc; if (!inc || !inc.PROG) return stored;
+  const A = stored.PROG, B = inc.PROG, R = mergeVal(A, B, '');
+  const HA = A._hero || {}, HB = B._hero || {}; R._hero = {};
+  for (const k of new Set([...Object.keys(HA), ...Object.keys(HB)])) { const a = HA[k], b = HB[k]; R._hero[k] = !a ? b : !b ? a : (((b.lv | 0) > (a.lv | 0)) || ((b.lv | 0) === (a.lv | 0) && (b.xp | 0) >= (a.xp | 0))) ? b : a; }
+  if (B._stars !== undefined) R._stars = B._stars;
+  return Object.assign({}, stored, inc, { PROG: R });
+}
+function progScore(d) { try { const P = d.PROG || {}, H = P._hero || {}; let s = 0; for (const k in H) s += (H[k].lv | 0) * 1000 + (H[k].xp | 0) / 1000; for (const k in P) if (k[0] !== '_' && P[k] && P[k].done) s += 500; return s; } catch (e) { return 0; } }
+function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
+/* first read of an account's progress: build it from everything already on disk (current + previous cloud save, all snapshots) */
+function getProgress(p, slot) {
+  const f = progPath(p.id, slot); const cur = readJson(f); if (cur && cur.data) return cur;
+  let data = null;
+  if (slot === 'mp') {
+    for (const src of [getBlob('save', p.id), readJson(path.join(D_SAVES, safeId(p.id) + '.prev.json'))]) {
+      try { const raw = src && src.blob && src.blob.nca_prog_v1; if (raw) data = mergeProgress(data, JSON.parse(raw)); } catch (e) { }
+    }
+  }
+  const rec = { t: data ? now() : 0, data }; if (data) { writeAtomic(f, rec); snapshot(p.id, slot, data); } return rec;
+}
+function snapshot(id, slot, data) {
+  try { const dir = path.join(D_HIST, safeId(id)); fs.mkdirSync(dir, { recursive: true }); const day = new Date().toISOString().slice(0, 10), f = path.join(dir, slot + '-' + day + '.json');
+    const old = readJson(f); if (!old || progScore(data) >= progScore(old)) writeAtomic(f, data);
+    const all = fs.readdirSync(dir).filter(x => x.startsWith(slot + '-')).sort(); for (const x of all.slice(0, Math.max(0, all.length - 30))) fs.unlinkSync(path.join(dir, x));
+  } catch (e) { console.error('snapshot failed', e.message); }
+}
+function putProgress(p, slot, inc) {
+  const cur = getProgress(p, slot), merged = mergeProgress(cur.data, inc), t = now();
+  const rec = { t, data: merged }; writeAtomic(progPath(p.id, slot), rec); snapshot(p.id, slot, merged); p.progT = t; markDirty(); return rec;
+}
+const progRate = new Map();
 function flushBlobs() {
   for (const [k, b] of [...pendingBlobs]) {
     const f = blobPath(b.kind, b.id);
@@ -500,6 +553,27 @@ const server = http.createServer((req, res) => {
   if (req.url === '/' || req.url === '/health') { res.writeHead(200, { 'content-type': 'application/json', ...cors }); return res.end(JSON.stringify({ ok: true, game: 'neon-codex', online: online.size, rooms: rooms.size, players: players.size, guilds: guilds.size, hubs: [...players.values()].filter(p => p.hub && p.hub.has && p.hub.public).length, persistent: PERSISTENT, volume: !!VOLUME })); }
   if (req.url.startsWith('/atlas')) return atlasHttp(req, res, cors);
   if (req.url === '/redeem' || req.url === '/ent') return entHttp(req, res, cors);
+  /* progress sync: POST /prog {op:'get'|'put', slot:'mp'|'camp', token, prog?} — token in the body so navigator.sendBeacon works on page close */
+  if (req.method === 'POST' && req.url === '/prog') {
+    let body = ''; req.on('data', d => { body += d; if (body.length > 1500000) req.destroy(); });
+    req.on('end', () => {
+      const out = (code, o) => { res.writeHead(code, { 'content-type': 'application/json', ...cors }); res.end(JSON.stringify(o)); };
+      let m; try { m = JSON.parse(body); } catch (e) { return out(400, { ok: false, err: 'bad json' }); }
+      const tok = typeof m.token === 'string' ? m.token : (req.headers['x-token'] || ''); const id = tok ? tokenIdx.get(sha(tok)) : null; const p = id ? players.get(id) : null;
+      if (!p) return out(401, { ok: false, err: 'not signed in' });
+      const slot = m.slot === 'camp' ? 'camp' : 'mp';
+      try {
+        if (m.op === 'put') {
+          const last = progRate.get(p.id + slot) || 0; if (now() - last < 600 && !m.final) return out(429, { ok: false, err: 'slow down' }); progRate.set(p.id + slot, now());
+          let inc; try { inc = typeof m.prog === 'string' ? JSON.parse(m.prog) : m.prog; } catch (e) { return out(400, { ok: false, err: 'bad progress' }); }
+          if (!inc || typeof inc !== 'object' || !inc.PROG) return out(400, { ok: false, err: 'bad progress' });
+          const rec = putProgress(p, slot, inc); return out(200, { ok: true, t: rec.t, prog: JSON.stringify(rec.data) });
+        }
+        const rec = getProgress(p, slot); return out(200, { ok: true, t: rec.t, prog: rec.data ? JSON.stringify(rec.data) : null });
+      } catch (e) { console.error('prog', e); return out(500, { ok: false, err: 'server error' }); }
+    });
+    return;
+  }
   if (req.method === 'POST' && req.url === '/wix/credit') {
     let body = ''; req.on('data', d => { body += d; if (body.length > 20000) req.destroy(); });
     req.on('end', () => {

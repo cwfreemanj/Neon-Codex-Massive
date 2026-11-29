@@ -286,3 +286,21 @@ bosses: The Rift Sovereign / Ironbound Cataclysm · victory and big menus: Banne
 Upload the `music/` folder to the same place as `index.html` (e.g. the GitHub Pages repo). To host the
 files elsewhere, set `music:"https://your-host/music/"` in `NCA_CONFIG` at the top of `index.html`.
 If the folder is missing the game simply plays without music. Players set the volume in Settings → Audio → Music.
+
+
+## Progress saving (how it works, and backups)
+
+Progress (champion levels, xp and stat points, story chapters, medals, codex, kills) is saved in three places:
+
+1. **This browser** – localStorage plus a second copy in IndexedDB. Either copy restores the other.
+2. **Your account on the server** – when signed in, every save is uploaded to `POST /prog` and **merged** into what the
+   server already has (highest level per champion, every chapter / medal / codex entry, best times). An empty or older
+   browser can never lower it. Campaign and Multiplayer progress are kept in separate slots.
+3. **Daily snapshots** – the server keeps one snapshot per account, slot and day for 30 days.
+
+Files on the volume (`DATA_DIR`, e.g. `/data`):
+`saves/<id>.prog-mp.json`, `saves/<id>.prog-camp.json` (the live progress) and `saves/hist/<id>/<slot>-YYYY-MM-DD.json` (snapshots).
+To roll an account back, copy a snapshot's contents into `{"t":0,"data": …snapshot… }` and save it over the live file, then restart.
+
+Redeploying the server or updating `index.html` never touches these files, as long as the volume stays attached
+(`/health` shows `"persistent":true`).
