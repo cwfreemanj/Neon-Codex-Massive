@@ -1,9 +1,10 @@
-# Validation report — November 30, 2026
+# Validation report — v1.1.1 Railway hotfix, November 30, 2026
 
 All automated suites passed using Node 24.22.3. The server still declares Node >=18, as in the supplied project.
 
 | Suite | Result | Coverage |
 | --- | ---: | --- |
+| `test/connection-config.js` | 9 passed | Actual production/client configurations, fresh browser URL resolution, static/Wix hosting, existing overrides, preservation through regeneration, blank-address build refusal and rebuild stability |
 | Existing `test/smoke.js` | 115 passed, 0 failed | Existing account authentication, recovery, room sharding, positions/chat, friends, parties, ready checks, co-op relay, guilds, stars, quests, premium delivery, hub publishing/Atlas and durable saves |
 | `test/towers.js` | 14 passed | Exact warm-up boundary, either solo team, random AI opponent, more than 130 lobby entrants, start lock/reconnect, party authorization, spawn restriction, structure order, damage/cooldown rules, tower targeting, AI combat, fountain/respawn/recall, nexus victory, inhibitors, jungle respawns and a six-minute simulated match |
 | `test/expansion.js` | 26 passed | Matchmaking service plus real HTTP/WebSocket server: public/private instance isolation, party acceptance and transport, team teleport, rejection of story-host control packets, signed Wix binding, catalog deliveries, malformed/duplicate credits, every champion SKU/bundle, exact requested price tiers and persistence/idempotency after restart |
@@ -11,7 +12,7 @@ All automated suites passed using Node 24.22.3. The server still declares Node >
 | `test/codex.js` | 2 regression groups passed | Rarity/modifier elite counts, duplicate/summon exclusions, older short/null arrays, recoverable saved totals and all three actual browser/server progress-merge implementations |
 | `test/wix-payments.js` | 7 passed | Shipped backend service with API-shaped mocks: backend prices, account binding, no grants from browser polling/Pending results, Successful-event delivery, duplicate events, amount mismatch, retry after outage and member ownership |
 
-**172 named checks/regression groups passed.** The grouped Codex checks contain several assertions.
+**181 named checks/regression groups passed.** The grouped Codex checks contain several assertions.
 
 Additional checks:
 
@@ -47,4 +48,6 @@ npm ci
 npm test
 ```
 
-Use `npm run test:legacy` or `npm run test:expansion` for the corresponding subsets. Tests create isolated temporary account data; they do not touch your live persistent data directory.
+The new build regression test requires Python 3 (`python3` on PATH, or set `NCM_PYTHON` to its executable). This hotfix restores the client connection setting; a live Railway login was not performed.
+
+Use `npm run test:connection` for the new regression test, or `npm run test:legacy` or `npm run test:expansion` for the corresponding subsets. Tests create isolated temporary account data; they do not touch your live persistent data directory.

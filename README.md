@@ -1,12 +1,22 @@
 # Neon Codex Massive — Cash Shop, Sky Enemies & NCM Towers
 
-Updated November 30, 2026. Built on the supplied current game; original procedural assets, chapters, music, social systems and cloud saves are retained.
+Version 1.1.1 · Railway connection hotfix · November 30, 2026. Built on the supplied current game; original procedural assets, chapters, music, social systems and cloud saves are retained.
+
+## Railway connection fix
+
+The v1.1.0 release accidentally replaced the production Railway address with an empty `server` setting while generating `index.html` from the development client. Version 1.1.1 restores your original endpoint in **both** game HTML files:
+
+`wss://neon-codex-massive-production.up.railway.app`
+
+Replace the deployed game HTML with this version. Your existing Railway URL, environment variables and persistent data directory stay in use. The build script now preserves the production configuration in `index.html`, copies it into the matching client, and stops if that production address is blank. No account or save reset is needed.
+
+The cash shop, flyers, Codex fixes and Towers additions from v1.1.0 are retained. If the updated server from that patch is already deployed, this connection fix does not require another server change. If you are still running the original server, the included updated backend is needed for the new Towers/shop messages, alongside the restored HTML.
 
 ## Start here
 
 1. Open a terminal in `nca_server`.
 2. Run `npm ci`, then `npm start` (Node 18 or later).
-3. Open `http://localhost:8080/play/` while keeping the complete extracted folder together.
+3. Open `http://localhost:8080/play/?server=ws://localhost:8080` while keeping the complete extracted folder together.
 4. Choose **Campaign** for a local game or **Multiplayer** for online accounts and matchmaking.
 5. Visit the **Hub Atlas → Templates → NCM Towers**. Author: **NCM**.
 
@@ -62,7 +72,7 @@ Run the server with the same environment variables as before:
 - `ALLOWED_ORIGINS` for the origin that hosts the game iframe. Include that origin when restricting WebSocket connections.
 - `DEV_GRANT=1` **only on a separate test server**, with `?wixtest=1` on the game URL.
 
-At `/play/`, the game automatically chooses that server's WebSocket address. If you host `index.html` elsewhere, set `NCA_CONFIG.server` in the client config block or open the game with `?server=wss://YOUR-SERVER`. A URL override is remembered, so remove stale server overrides when changing deployments.
+Both game files default to the original production Railway endpoint above. For local server testing, use the explicit `?server=ws://localhost:8080` URL in the start instructions. For a deliberate deployment change, edit `NCA_CONFIG.server` in the root `index.html` and run the build script; it preserves that configuration. Explicit URL overrides and existing saved server preferences retain their original behavior.
 
 The optional `/play/` route expects the complete package layout. Existing separate frontend hosting still works; the client inside `nca_server/client` is supplied for compatibility. Keep the soundtrack alongside the root `index.html`.
 
@@ -70,4 +80,4 @@ New `economy.json` is an atomic checkpoint of accounts and purchase receipts. It
 
 ## Validation
 
-Run `npm test` from `nca_server`. See [`docs/VALIDATION.md`](docs/VALIDATION.md) for the exact checks and the remaining live Wix/browser verification steps.
+Run `npm test` from `nca_server` (Node plus Python 3 for the build-configuration regression checks). See [`docs/VALIDATION.md`](docs/VALIDATION.md) for the exact checks and the remaining live Wix/browser verification steps.

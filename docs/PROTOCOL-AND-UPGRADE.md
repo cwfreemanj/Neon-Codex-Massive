@@ -1,5 +1,9 @@
 # Expansion protocol and upgrade notes
 
+## v1.1.1 connection hotfix
+
+The v1.1.0 production HTML inherited a blank server address from the development client. Both HTML clients now restore the Railway endpoint from the original upload. `scripts/build-client.py` treats the root `index.html` configuration as authoritative, preserves its server/shop/origin settings during rebuilds, and refuses to emit a release with a blank production server. No WebSocket protocol, server logic or persistence code changes in v1.1.1.
+
 ## Upgrade
 
 Back up the complete persistent data directory, then replace the HTML client and multiplayer server together. Preserve the existing `PORT`, `DATA_DIR`, origins and secret. Install the updated Wix files separately. Do not copy any test data into your live `DATA_DIR`.

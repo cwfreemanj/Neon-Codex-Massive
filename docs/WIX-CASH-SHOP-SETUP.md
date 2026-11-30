@@ -90,7 +90,7 @@ The client config block appears near the beginning of each HTML file:
 ```js
 window.NCA_CONFIG = {
   music: 'music/',
-  server: 'wss://YOUR-SERVER',
+  server: 'wss://neon-codex-massive-production.up.railway.app',
   shopUrl: '',
   wixOrigins: ['https://www.getfirstpage.com', 'https://getfirstpage.com'],
   packs: null
@@ -99,7 +99,7 @@ window.NCA_CONFIG = {
 
 Preserve the appropriate music path for the client file you deploy. Use the exact live Wix origins; add an additional origin only if you actually host the site there. The bridge checks exact origins and the parent window. Do not use wildcard or suffix matching.
 
-For separate frontend hosting, `server` is your WebSocket origin. When the complete package is served at the server's `/play/` route, it is selected automatically.
+For separate frontend hosting, `server` is your WebSocket origin. Both clients already contain your original Railway endpoint. For local testing of a separately running Node server, use `?server=ws://localhost:8080` explicitly.
 
 `shopUrl` is optional. If the standalone game is used outside Wix, set it to the existing Wix page containing this embedded game. It opens that page with `?sku=...`; after the game account is signed in and linked there, the requested item is shown in the cash shop for the player to confirm. No account token is put into a URL. Without `shopUrl`, purchases outside the Wix embed explain how to reach checkout instead of pretending a payment succeeded.
 

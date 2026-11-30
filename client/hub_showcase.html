@@ -73,7 +73,7 @@ html.mob.portrait #mob-rot{position:fixed;inset:0;z-index:2147483000;display:fle
      shopUrl : (optional) a Wix page that sells star packs, used when the game is NOT embedded in Wix
      wixOrigins : (optional) the origins allowed to talk to the game, e.g. ["https://www.yoursite.com"]
      packs   : (optional) override the shop's star packs, e.g. [{sku:"stars_100",stars:100,price:"$0.99"}]  -->
-<script id="nca-config">window.NCA_CONFIG={music:"../../music/",server:"",shopUrl:"",wixOrigins:["https://www.getfirstpage.com","https://getfirstpage.com"],packs:null};if(/^\/play\/?$/.test(location.pathname)&&!window.NCA_CONFIG.server)window.NCA_CONFIG.server=(location.protocol==='https:'?'wss://':'ws://')+location.host;</script>
+<script id="nca-config">window.NCA_CONFIG={music:"../../music/",server:"wss://neon-codex-massive-production.up.railway.app",shopUrl:"",wixOrigins:["https://www.getfirstpage.com","https://getfirstpage.com"],packs:null};if(/^\/play\/?$/.test(location.pathname)&&!window.NCA_CONFIG.server)window.NCA_CONFIG.server=(location.protocol==='https:'?'wss://':'ws://')+location.host;</script>
 <title>Neon Codex Massive · Hub Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>

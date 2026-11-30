@@ -1,13 +1,14 @@
 {
   "name": "neon-codex-server",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Neon Codex Massive: cash shop, sky enemies and authoritative NCM Towers",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/smoke.js && node test/towers.js && node test/expansion.js && node test/client-adapters.js && node test/codex.js && node test/wix-payments.js",
+    "test": "node test/connection-config.js && node test/smoke.js && node test/towers.js && node test/expansion.js && node test/client-adapters.js && node test/codex.js && node test/wix-payments.js",
     "test:legacy": "node test/smoke.js",
-    "test:expansion": "node test/towers.js && node test/expansion.js && node test/client-adapters.js && node test/codex.js && node test/wix-payments.js"
+    "test:expansion": "node test/towers.js && node test/expansion.js && node test/client-adapters.js && node test/codex.js && node test/wix-payments.js",
+    "test:connection": "node test/connection-config.js"
   },
   "engines": {
     "node": ">=18"
