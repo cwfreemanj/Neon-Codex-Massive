@@ -29,7 +29,7 @@ if not config_re.search(s):
  raise SystemExit('Client NCA_CONFIG marker is missing; refusing to write either client.')
 s=config_re.sub(lambda m:with_music(production_config,'../../music/'),s,count=1)
 blocks=[('ncm-catalog','window.NCM_CATALOG='+json.dumps(json.loads((ROOT/'nca_server/lib/catalog.json').read_text()),separators=(',',':'))+';'),('ncm-towers-engine',(ROOT/'nca_server/lib/towers-engine.js').read_text())]
-for name in ['progress-fixes','cash-shop','sky-enemies','ncm-towers']:
+for name in ['progress-fixes','cash-shop','sky-enemies','champion-combat','ncm-towers']:
  blocks.append(('ncm-'+name,(ROOT/'nca_server/client/extensions'/f'{name}.js').read_text()))
 anchor='<script>\n/* ============ MAIN · boot, mode switching, render loop ============ */'
 for key,code in blocks:

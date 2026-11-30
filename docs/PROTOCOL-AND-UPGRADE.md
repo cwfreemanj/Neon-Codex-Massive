@@ -1,3 +1,22 @@
+# v1.1.2 — Towers rendering and shared champion combat
+
+Deploy the included HTML and `nca_server` together to your current hosting/Railway setup. Preserve the production address and existing persistent volume. This version adds Towers combat operations; it makes no migration to accounts, tokens, friends, parties, guilds, saves, purchases or the Railway URL.
+
+| Towers operation | Purpose |
+| --- | --- |
+| `kit` | Register the player's actual stats, or story AI stats for a bot owned by the match host |
+| `hit` | Report an actual KITS hit with damage/effect data; friendly fire, shields, fountain protection and ownership still apply |
+| `towers_impact` | Deliver an incoming champion hit to the defending client, or to the host for a bot |
+| `defend` / `towers_defended` | Commit the result of native defenses using a target-specific, single-use receipt |
+| `heal` / `cost` | Synchronize actual healing or a kit's health cost for the owning champion |
+| `bot_motion` | Publish the host-simulated bot's position, height, facing and real action clip |
+
+Kit mode disables the old generic `attack` and `support` slot operations. The pure engine retains its legacy simulation option for deterministic historical tests; both Campaign Towers and the live matchmaking service explicitly select kit mode. Server-controlled lane minions, structures, jungle behavior, countdown and room rules remain in the shared engine.
+
+Champion effects run through the same callbacks as the rest of the game. Multiplayer uses owned-client simulation, as existing co-op does; native hitboxes/cooldowns are evaluated in that runtime rather than replayed by Node. The server validates room/source/defender ownership, friendly teams, protected objectives, finite values and receipt reuse, and owns the resulting match state. It does not claim to prevent a deliberately modified client from inventing its own kit events.
+
+The following notes describe the earlier releases.
+
 # Expansion protocol and upgrade notes
 
 ## v1.1.1 connection hotfix

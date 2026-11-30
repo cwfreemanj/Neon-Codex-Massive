@@ -466,7 +466,7 @@ function onMessage(c, raw) {
       const r = c.room; if (!r || r.members.size < 2 || !Array.isArray(m.b) || !m.b.length) return; if (!bucket(c, 'fx', 40, 80)) return;
       const o2 = { t: 'fx', b: m.b, p: Array.isArray(m.p) ? m.p.slice(0, 3) : null, from: c.id }; if (JSON.stringify(o2).length > 40000) return; sendRoom(r, o2, c.id); return; }
     case 'towers': {
-      if(!bucket(c,'towers',45,90))return;
+      if(!bucket(c,'towers',120,240))return;
       if(m.op==='join'){const pt=c.party&&parties.get(c.party);if(pt&&pt.members.length>1)return startReady(c,{dest:{type:'towers',scene:'ncm-towers',name:'NCM Towers'}});return towers.enter(c);}
       return towers.action(c,m);
     }

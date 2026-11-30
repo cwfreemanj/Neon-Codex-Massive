@@ -1,3 +1,5 @@
+> These are historical v1.1.1 connection notes. For the current v1.1.2 Towers fix, deploy both client and server as described in `TOWERS-FIX.md`. The restored Railway address is preserved.
+
 # v1.1.1 — what broke and what was fixed
 
 **My v1.1.0 build erased your production server address.** The uploaded root `index.html` connected to:

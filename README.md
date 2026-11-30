@@ -1,16 +1,23 @@
 # Neon Codex Massive — Cash Shop, Sky Enemies & NCM Towers
 
-Version 1.1.1 · Railway connection hotfix · November 30, 2026. Built on the supplied current game; original procedural assets, chapters, music, social systems and cloud saves are retained.
+Version 1.1.2 · Towers model and champion combat fix · November 30, 2026.
 
-## Railway connection fix
+## Install this fix
 
-The v1.1.0 release accidentally replaced the production Railway address with an empty `server` setting while generating `index.html` from the development client. Version 1.1.1 restores your original endpoint in **both** game HTML files:
+**Update both your hosted game HTML and the included `nca_server` files on your existing Railway service.** The server and client now exchange actual champion-kit hits and defense results. The v1.1.1 server does not understand these new combat operations.
+
+Keep your current Railway URL, environment variables and persistent data volume. Both HTML clients retain:
 
 `wss://neon-codex-massive-production.up.railway.app`
 
-Replace the deployed game HTML with this version. Your existing Railway URL, environment variables and persistent data directory stay in use. The build script now preserves the production configuration in `index.html`, copies it into the matching client, and stops if that production address is blank. No account or save reset is needed.
+No account, purchase or save reset is required. Restarting the server ends any matches currently in progress. See [`TOWERS-FIX.md`](TOWERS-FIX.md) for exact installation and test steps.
 
-The cash shop, flyers, Codex fixes and Towers additions from v1.1.0 are retained. If the updated server from that patch is already deployed, this connection fix does not require another server change. If you are still running the original server, the included updated backend is needed for the new Towers/shop messages, alongside the restored HTML.
+- **Ground placement:** minions and jungle creatures retain the body height built into their models during walk animation.
+- **Champion visibility:** every pose starts with all required fields, preventing invalid transforms that made champions disappear. Remote human champions also use complete poses.
+- **Shared champion combat:** solo opponents use the existing KITS, action runner, targeting helpers, animations, projectiles, delayed spells, summons, cooldowns, mana and defense functions. Generic invisible champion damage and slot-based skill multipliers are disabled in live Towers matches.
+- **Effect ownership:** delayed effects, engineer entities, summons, poison and burns keep their caster and target the opposing team. Real damage, healing and defenses synchronize with match HP.
+
+The earlier cash shop, flyers, elite counter repairs, party matchmaking and connection fix remain included. The build script continues to preserve the configured production server.
 
 ## Start here
 
