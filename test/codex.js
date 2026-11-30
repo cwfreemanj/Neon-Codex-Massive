@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(path.join(__dirname,'../client/hub_showcase.html'),'utf8'),scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+const cx=scripts.find(s=>s.includes('const CDX=(()=>{'));
+const stats=cx.slice(cx.indexOf('const CDX='),cx.indexOf('/* ------------------------------ bestiary text'))+'return O;})();';
+const context={console,performance:{now:()=>0},addEventListener(){},window:{},Number,Array,Object,Set,Math};vm.createContext(context);
+vm.runInContext(`var PROG={_cx:{g:{elites:null},h:{},f:{mutant:{k:0,e:[null],d:0,n:1}},r:[null]}};var Hero={key:'starr'};var EDEF={mutant:{hp:60}};var P={hp:100,cd:{}};var playOn=true,S={id:'ch1'};function updatePlay(){}function hurtEnemy(e,n){e.hp-=n;}function killEnemy(e){if(e.dead)return;e.dead=true;}function hurtPlayer(){}function die(){}function useAbility(){}function starGain(){}function chapterReward(){}function spawnEnemy(){}function saveProg(){}`,context);
+vm.runInContext(stats,context);context.assert=assert;
+vm.runInContext(`const rare={kind:'mutant',rar:1,hp:0,dead:false};killEnemy(rare);killEnemy(rare);assert.equal(CDX.data().g.elites,1);assert.equal(CDX.data().r[1],1);assert.equal(CDX.data().f.mutant.e[0],1);const mod={kind:'mutant',el:'swift',hp:0,dead:false};killEnemy(mod);assert.equal(CDX.data().g.elites,2);assert.equal(CDX.data().f.mutant.mods,1);const both={kind:'mutant',rar:4,el:'ironclad',hp:0,dead:false};killEnemy(both);assert.equal(CDX.data().g.elites,3);assert.equal(CDX.data().r[4],1);const summon={kind:'mutant',rar:4,tag:'summon',dead:false};killEnemy(summon);assert.equal(CDX.data().g.elites,3);`,context);
+vm.runInContext('function loadProg(){};CDX.render=function(){};',context);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../client/extensions/progress-fixes.js'),'utf8'),context);
+vm.runInContext('PROG._cx.r=[0,0,0,0,0];CDX.data().g.elites=0;NCM_PROGRESS.reconcile();assert.equal(CDX.data().g.elites,3);assert.equal(CDX.data().r[1],1);assert.equal(CDX.data().r[4],1);',context);
+console.log('  ok Codex counts rarity/modifier elites once, repairs short arrays and excludes summons');
+// Test the actual browser durable-save merge, legacy cloud merge, and server merge.
+const durable=scripts.find(s=>s.includes('const NCSAVE=(()=>{'));const mv=durable.slice(durable.indexOf('function mv('),durable.indexOf('/* put merged progress'));
+const legacy=scripts.find(s=>s.includes('function mergeProg('));const mg=legacy.slice(legacy.indexOf('function mergeProg('),legacy.indexOf("O.on_('savedata'"));
+const server=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');const sv=server.slice(server.indexOf('function mergeVal('),server.indexOf('function progScore('));
+const mergeContext=vm.createContext({assert});vm.runInContext(mv+'\n'+mg+'\n'+sv,mergeContext);
+vm.runInContext(`const a={PROG:{_cx:{r:[0,2,0,1,0],f:{mutant:{e:[2,0,1,0]}}}}},b={PROG:{_cx:{r:[0,3,2,0,1],f:{mutant:{e:[3,2,0,1]}}}}};for(const c of [merge(a,b),mergeProgress(a,b),JSON.parse(mergeProg(JSON.stringify(a),JSON.stringify(b)))]){assert.equal(JSON.stringify(c.PROG._cx.r),JSON.stringify([0,3,2,1,1]));assert.equal(JSON.stringify(c.PROG._cx.f.mutant.e),JSON.stringify([3,2,1,1]));}`,mergeContext);
+console.log('  ok all three actual save merge paths preserve newer rarity counters');
+console.log('2 Codex regression groups passed.');

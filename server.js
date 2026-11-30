@@ -6,6 +6,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
+const CATALOG = require('./lib/catalog.json');
 
 const PORT = +process.env.PORT || 8080;
 /* Railway sets RAILWAY_VOLUME_MOUNT_PATH when a volume is attached: use it automatically if DATA_DIR was not set. */
@@ -24,11 +25,13 @@ for (const d of [D_SAVES, D_HUBS, D_BAK]) fs.mkdirSync(d, { recursive: true });
 if (!PERSISTENT) console.warn('\n' + '!'.repeat(78) + '\n!! WARNING: running on Railway WITHOUT a volume. Every redeploy or restart ERASES all accounts,\n!! cloud saves, guilds and player hubs. Fix: Railway → this service → Settings → Volumes → add a\n!! volume mounted at /data (DATA_DIR is picked up automatically). See README §1.\n' + '!'.repeat(78) + '\n');
 
 /* ---------------------------------------------------------------- persistence */
+const F_ECONOMY=path.join(DATA_DIR,'economy.json');
+const ECONOMY=readJSON(F_ECONOMY,null);
 const F_PLAYERS = path.join(DATA_DIR, 'players.json'), F_GUILDS = path.join(DATA_DIR, 'guilds.json'), F_MISC = path.join(DATA_DIR, 'misc.json');
 function readJSON(f, d) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } }
-const players = new Map(Object.entries(readJSON(F_PLAYERS, {})));
+const players = new Map(Object.entries(ECONOMY&&ECONOMY.players||readJSON(F_PLAYERS, {})));
 const guilds = new Map(Object.entries(readJSON(F_GUILDS, {})));
-const misc = readJSON(F_MISC, { orders: {}, pending: {}, seq: 1 }); misc.pendingEnt = misc.pendingEnt || {}; misc.coupons = misc.coupons || {};
+const misc = ECONOMY&&ECONOMY.misc||readJSON(F_MISC, { orders: {}, pending: {}, seq: 1 }); misc.pendingEnt = misc.pendingEnt || {}; misc.coupons = misc.coupons || {};
 let dirty = false, saveT = null;
 function markDirty() { dirty = true; if (!saveT) saveT = setTimeout(flush, 1500); }
 function writeAtomic(f, obj) { const t = f + '.tmp'; fs.writeFileSync(t, typeof obj === 'string' || Buffer.isBuffer(obj) ? obj : JSON.stringify(obj)); fs.renameSync(t, f); }
@@ -50,15 +53,16 @@ function getBlob(kind, id) {
    A snapshot of each slot is kept per day (saves/hist/<id>/<slot>-YYYY-MM-DD.json, last 30 days) as a safety net. */
 const D_HIST = path.join(D_SAVES, 'hist'); fs.mkdirSync(D_HIST, { recursive: true });
 const progPath = (id, slot) => path.join(D_SAVES, safeId(id) + '.prog-' + (slot === 'camp' ? 'camp' : 'mp') + '.json');
-function mergeVal(a, b, k) {
+function mergeVal(a, b, k, trail = '') {
   if (a === undefined || a === null) return b; if (b === undefined || b === null) return a;
   const low = /^(best|t|time|sec)$/.test(k || '');
   if (typeof a === 'number' && typeof b === 'number') return low ? (a > 0 && b > 0 ? Math.min(a, b) : Math.max(a, b)) : Math.max(a, b);
   if (typeof a === 'boolean' || typeof b === 'boolean') return !!(a || b);
+  if(Array.isArray(a)&&Array.isArray(b)&&/^_cx\.(r|f\.[^.]+\.e)$/.test(trail))return Array.from({length:Math.max(a.length,b.length)},(_,i)=>Math.max(Number.isFinite(a[i])?a[i]:0,Number.isFinite(b[i])?b[i]:0));
   if (Array.isArray(a) || Array.isArray(b)) return (Array.isArray(a) && Array.isArray(b)) ? (a.length >= b.length ? a : b) : a;
   if (typeof a === 'object' && typeof b === 'object') {
     if ('m' in a && 'v' in a && 'm' in b && 'v' in b) return b.m > a.m ? b : a;
-    const o = {}; for (const x of new Set([...Object.keys(a), ...Object.keys(b)])) o[x] = mergeVal(a[x], b[x], x); return o;
+    const o = {}; for (const x of new Set([...Object.keys(a), ...Object.keys(b)])) o[x] = mergeVal(a[x], b[x], x, trail?trail+'.'+x:x); return o;
   }
   return a;
 }
@@ -105,7 +109,7 @@ function flushBlobs() {
     } catch (e) { console.error('blob save failed', k, e.message); dirty = true; }
   }
 }
-function flush() { saveT = null; if (!dirty) return; dirty = false; try { flushBlobs(); writeAtomic(F_PLAYERS, Object.fromEntries(players)); writeAtomic(F_GUILDS, Object.fromEntries(guilds)); writeAtomic(F_MISC, misc); } catch (e) { console.error('save failed', e.message); dirty = true; } if (dirty && !saveT) saveT = setTimeout(flush, 5000); }
+function flush() { saveT = null; if (!dirty) return; dirty = false; try { flushBlobs(); writeAtomic(F_ECONOMY,{players:Object.fromEntries(players),misc}); writeAtomic(F_PLAYERS, Object.fromEntries(players)); writeAtomic(F_GUILDS, Object.fromEntries(guilds)); writeAtomic(F_MISC, misc); } catch (e) { console.error('save failed', e.message); dirty = true; } if (dirty && !saveT) saveT = setTimeout(flush, 5000); }
 /* hourly snapshot of the small files (accounts, guilds, orders); the last 72 are kept */
 function backup() { try { const tag = new Date().toISOString().slice(0, 13).replace(/[:T]/g, '-'); writeAtomic(path.join(D_BAK, 'state-' + tag + '.json'), JSON.stringify({ t: now(), players: Object.fromEntries(players), guilds: Object.fromEntries(guilds), misc })); const all = fs.readdirSync(D_BAK).filter(f => f.startsWith('state-')).sort(); for (const f of all.slice(0, Math.max(0, all.length - 72))) fs.unlinkSync(path.join(D_BAK, f)); } catch (e) { console.error('backup failed', e.message); } }
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { dirty = true; flush(); process.exit(0); });
@@ -134,7 +138,8 @@ const HEROES = ['starr', 'aurealius', 'willow', 'akira', 'talos', 'dante', 'sera
    COUPONS: comma list in env COUPON_CODES (default ALLOFTHEM) – unlocks every locked champion incl. the premium ones. */
 const PREMIUM = ['lucia', 'luxio'];
 const LOCKED_ALL = ['seraphine', 'fenn', 'vesper', 'brigid', 'leander', 'nyx', 'moros', 'alita', 'rhoka', 'isolde', 'cassian', 'maeve', 'rook', 'elara', 'lucia', 'luxio', 'convex', 'prime'];
-const ITEMS = { champ_lucia: { heroes: ['lucia'] }, champ_luxio: { heroes: ['luxio'] }, bundle_corinth: { heroes: ['lucia', 'luxio'], skins: ['lucia', 'luxio'] } };
+const ITEMS = Object.fromEntries(Object.entries(CATALOG).filter(([,v])=>v.heroes).map(([k,v])=>[k,{heroes:v.heroes,skins:v.skins||[]}]));
+const CHAMP_STARS={seraphine:150,fenn:150,vesper:250,brigid:250,leander:400,nyx:400,moros:600,alita:900,rhoka:450,isolde:300,cassian:300,maeve:600,rook:450,elara:750,lucia:1200,luxio:1200,convex:900,prime:1200};
 const COUPONS = (process.env.COUPON_CODES || 'ALLOFTHEM').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
 
 const GUILD_ICONS = ['⚔', '🛡', '🏹', '🔥', '❄', '⚡', '🌿', '💀', '👑', '🐉', '🌙', '☀', '🦅', '🐺', '💎', '🔱'];
@@ -193,8 +198,8 @@ function hubRoom() { for (const r of rooms.values()) if (r.scene === 'hub' && r.
    the longest-present remaining member takes over and the room is told ({t:'host'}). */
 function pickHost(r) { const h = r.members.values().next().value || null; if (h !== r.host) { r.host = h; if (h) sendRoom(r, { t: 'host', id: h }); } }
 function leaveRoom(c) {
-  const r = c.room; if (!r) return; r.members.delete(c.id); c.room = null; sendRoom(r, { t: 'leave', id: c.id });
-  if (!r.members.size) { rooms.delete(r.id); return; } if (r.host === c.id || !r.members.has(r.host)) pickHost(r);
+  const r = c.room; if (!r) return; towers.leave(c, c.ws.readyState !== 1); r.members.delete(c.id); c.room = null; sendRoom(r, { t: 'leave', id: c.id });
+  if (!r.members.size) { if(r.kind!=='towers') rooms.delete(r.id); return; } if (r.host === c.id || !r.members.has(r.host)) pickHost(r);
 }
 function joinRoom(c, room, scene) {
   if (c.room === room) return; leaveRoom(c); room.members.add(c.id); c.room = room; c.scene = scene; if (!room.host || !room.members.has(room.host)) room.host = c.id;
@@ -204,6 +209,7 @@ function joinRoom(c, room, scene) {
 }
 function handleJoin(c, m) {
   const scene = cleanText(m.scene, 24); if (!scene) return;
+  if(scene==='ncm-towers'||typeof m.inst==='string'&&m.inst.startsWith('tw:')) return towers.enter(c,m.inst);
   if (scene === 'hub' && !m.inst) { if (c.room && c.room.scene === 'hub' && c.room.kind === 'hub') return; return joinRoom(c, hubRoom(), 'hub'); }
   if (m.inst && typeof m.inst === 'string') {
     const key = cleanText(m.inst, 64), pt = c.party && parties.get(c.party);
@@ -220,6 +226,8 @@ function handleJoin(c, m) {
   }
   leaveRoom(c); c.scene = scene; send(c, { t: 'room', room: null, scene, players: [], count: 1 }); // solo scene: nobody else visible
 }
+
+const towers = require('./lib/towers-service')({rooms,online,send,sendRoom,joinRoom,now,rid});
 
 /* ---------------------------------------------------------------- stars / stats / quests */
 function pushStars(p, why) { sendId(p.id, { t: 'stars', bal: p.stars, why: why || '' }); }
@@ -259,7 +267,8 @@ function leaveParty(c, why) {
 }
 function startReady(c, m) {
   const pt = c.party && parties.get(c.party); if (!pt || pt.leader !== c.id) return send(c, { t: 'notice', kind: 'bad', text: 'Only the party leader can start a Ready Up.' });
-  if (pt.ready) return; const d = m.dest || {}; const dest = { type: d.type === 'hub' ? 'hub' : 'chapter', scene: cleanText(d.scene, 24), owner: cleanText(d.owner, 24), name: cleanText(d.name, 40) };
+  if (pt.ready) return; const d = m.dest || {}; const dest = { type: d.type === 'towers' ? 'towers' : d.type === 'hub' ? 'hub' : 'chapter', scene: cleanText(d.scene, 24), owner: cleanText(d.owner, 24), name: cleanText(d.name, 40) };
+  if(dest.type==='towers'){dest.scene='ncm-towers';dest.name='NCM Towers';}
   if (!dest.scene && dest.type === 'chapter') return;
   const ans = {}; for (const id of pt.members) ans[id] = id === c.id ? true : null;
   pt.ready = { dest, ans, exp: now() + 20000 };
@@ -271,7 +280,7 @@ function checkReady(pt) {
   for (const id of pt.members) sendId(id, out);
   if (pt.members.some(id => r.ans[id] === false)) { pt.ready = null; for (const id of pt.members) sendId(id, { t: 'ready_end', reason: 'declined' }); return; }
   if (pt.members.every(id => r.ans[id] === true)) {
-    const d = r.dest; let key = d.type === 'hub' ? 'h:' + (d.owner || pt.leader) : 'p:' + pt.id + ':' + d.scene;
+    const d = r.dest; let key = d.type === 'towers' ? towers.prepareParty(pt) : d.type === 'hub' ? 'h:' + (d.owner || pt.leader) : 'p:' + pt.id + ':' + d.scene;
     if (d.type === 'hub') { const owner = players.get(d.owner || pt.leader); if (!owner) { pt.ready = null; return; } if (!owner.hub.has) { pt.ready = null; for (const id of pt.members) sendId(id, { t: 'ready_end', reason: 'that player has not built a hub yet' }); return; } }
     pt.allowed.add(key); pt.ready = null;
     for (const id of pt.members) sendId(id, { t: 'go', dest: d, inst: key });
@@ -448,7 +457,7 @@ function onMessage(c, raw) {
   switch (m.t) {
     case 'ping': return send(c, { t: 'pong', ts: m.ts, now: now() });
     case 'co': { // shared-enemy traffic (host ⇄ guests): relayed inside the room, optionally to one member, stamped with the sender
-      const r = c.room; if (!r || r.members.size < 2 || !m.d || typeof m.d !== 'object' || typeof m.d.k !== 'string') return;
+      const r = c.room; if (!r || r.kind==='towers' || r.members.size < 2 || !m.d || typeof m.d !== 'object' || typeof m.d.k !== 'string') return;
       if (!bucket(c, 'co', 120, 240)) return; const raw = JSON.stringify(m.d); if (raw.length > 60000) return;
       const out = JSON.stringify({ t: 'co', d: m.d, from: c.id });
       if (typeof m.to === 'string') { if (!r.members.has(m.to) || m.to === c.id) return; const o = online.get(m.to); if (o && o.ws.readyState === 1) try { o.ws.send(out); } catch (e) { } return; }
@@ -456,8 +465,14 @@ function onMessage(c, raw) {
     case 'fx': { // other players' attack / ability effects + prop smashes (client FXN): relayed to the room
       const r = c.room; if (!r || r.members.size < 2 || !Array.isArray(m.b) || !m.b.length) return; if (!bucket(c, 'fx', 40, 80)) return;
       const o2 = { t: 'fx', b: m.b, p: Array.isArray(m.p) ? m.p.slice(0, 3) : null, from: c.id }; if (JSON.stringify(o2).length > 40000) return; sendRoom(r, o2, c.id); return; }
+    case 'towers': {
+      if(!bucket(c,'towers',45,90))return;
+      if(m.op==='join'){const pt=c.party&&parties.get(c.party);if(pt&&pt.members.length>1)return startReady(c,{dest:{type:'towers',scene:'ncm-towers',name:'NCM Towers'}});return towers.enter(c);}
+      return towers.action(c,m);
+    }
+    case 'champbuy': {const k=cleanText(m.hero,20),cost=CHAMP_STARS[k];if(!cost||!LOCKED_ALL.includes(k))return;if(p.ent&&p.ent.heroes&&p.ent.heroes[k])return send(c,{t:'champbought',hero:k,ok:true});if(p.stars<cost)return send(c,{t:'champbought',hero:k,ok:false,error:'Not enough stars.'});addStars(p,-cost,'champion',false);grantEnt(p,{heroes:[k]},'stars');return send(c,{t:'champbought',hero:k,ok:true});}
     case 'join': return handleJoin(c, m);
-    case 'pos': c.x = q2(clamp(num(m.x), -400, 400)); c.y = q2(clamp(num(m.y), -50, 200)); c.z = q2(clamp(num(m.z), -400, 400)); c.f = q2(num(m.f)); c.s = q2(clamp(num(m.s), 0, 30)); c.a = clamp(m.a | 0, 0, 63); c.k = typeof m.k === 'string' ? m.k.replace(/[^a-z0-9_]/gi, '').slice(0, 14) : ''; c.u = q2(clamp(num(m.u), 0, 1)); c.moved = true; return;
+    case 'pos': if(c.room&&c.room.kind==='towers'){towers.move(c,m);c.f=q2(num(m.f));c.a=clamp(m.a|0,0,63);c.s=q2(clamp(num(m.s),0,30));c.k=typeof m.k==='string'?m.k.slice(0,14):'';c.u=q2(clamp(num(m.u),0,1));c.moved=true;return;} c.x = q2(clamp(num(m.x), -400, 400)); c.y = q2(clamp(num(m.y), -50, 200)); c.z = q2(clamp(num(m.z), -400, 400)); c.f = q2(num(m.f)); c.s = q2(clamp(num(m.s), 0, 30)); c.a = clamp(m.a | 0, 0, 63); c.k = typeof m.k === 'string' ? m.k.replace(/[^a-z0-9_]/gi, '').slice(0, 14) : ''; c.u = q2(clamp(num(m.u), 0, 1)); c.moved = true; return;
     case 'appear': { if (HEROES.includes(m.hero)) p.hero = m.hero; if (m.pal && typeof m.pal === 'object') p.pal = cleanPal(m.pal); setPres(p, m.pr); markDirty(); return broadcastAppear(c); }
     case 'emote': if (c.room && !limited(c, 'chat')) sendRoom(c.room, { t: 'emote', id: c.id, e: clamp(m.e | 0, 0, 15) }); return;
     case 'chat': {
@@ -536,6 +551,7 @@ function onMessage(c, raw) {
 function friendLink(p, t) { p.frIn = p.frIn.filter(i => i !== t.id); t.frIn = t.frIn.filter(i => i !== p.id); if (!p.friends.includes(t.id)) p.friends.push(t.id); if (!t.friends.includes(p.id)) t.friends.push(p.id); markDirty(); pushFriends(p); pushFriends(t); sendId(t.id, { t: 'notice', kind: 'good', text: `${p.name} is now your friend.` }); sendId(p.id, { t: 'notice', kind: 'good', text: `${t.name} is now your friend.` }); }
 
 /* ---------------------------------------------------------------- loops */
+setInterval(()=>towers.tick(),TICK_MS);
 setInterval(() => { // 10 Hz position snapshots, per room
   for (const r of rooms.values()) { if (r.members.size < 2) continue; const arr = []; for (const id of r.members) { const c = online.get(id); if (c && c.moved) { arr.push([id, c.x, c.y, c.z, c.f, c.s, c.a, c.k || '', c.u || 0]); } } if (!arr.length) continue; sendRoom(r, { t: 'snap', p: arr }); for (const id of r.members) { const c = online.get(id); if (c) c.moved = false; } }
 }, TICK_MS);
@@ -550,6 +566,20 @@ setInterval(() => { for (const c of online.values()) if (c.alive === false) { tr
 const server = http.createServer((req, res) => {
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type,x-signature,x-token', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' };
   if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
+  const reqPath=req.url.split('?')[0];
+  // Optional same-origin game hosting. Only explicitly listed public files are served.
+  if(req.method==='GET'&&(reqPath==='/play'||reqPath==='/play/')){
+    if(reqPath==='/play'){res.writeHead(302,{location:'/play/'+(req.url.includes('?')?'?'+req.url.split('?').slice(1).join('?'):'')});return res.end();}
+    const clientFile=path.join(__dirname,'..','index.html');
+    if(!fs.existsSync(clientFile)){res.writeHead(503,{'content-type':'text/plain'});return res.end('Copy the complete Neon-Codex-Massive folder, including index.html, above nca_server to use the /play/ preview.');}
+    res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'});
+    return fs.createReadStream(clientFile).pipe(res);
+  }
+  if(req.method==='GET'&&/^\/play\/music\/[a-z0-9-]+\.mp3$/.test(reqPath)){
+    const file=path.join(__dirname,'..','music',path.basename(reqPath));
+    if(fs.existsSync(file)){res.writeHead(200,{'content-type':'audio/mpeg','cache-control':'public, max-age=86400',...cors});return fs.createReadStream(file).pipe(res);}
+  }
+
   if (req.url === '/' || req.url === '/health') { res.writeHead(200, { 'content-type': 'application/json', ...cors }); return res.end(JSON.stringify({ ok: true, game: 'neon-codex', online: online.size, rooms: rooms.size, players: players.size, guilds: guilds.size, hubs: [...players.values()].filter(p => p.hub && p.hub.has && p.hub.public).length, persistent: PERSISTENT, volume: !!VOLUME })); }
   if (req.url.startsWith('/atlas')) return atlasHttp(req, res, cors);
   if (req.url === '/redeem' || req.url === '/ent') return entHttp(req, res, cors);
@@ -574,6 +604,22 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if(req.method==='POST'&&req.url==='/wix/link'){
+    let body='';req.on('data',d=>{body+=d;if(body.length>3000)req.destroy();});req.on('end',()=>{
+      const out=(code,o)=>{res.writeHead(code,{'content-type':'application/json',...cors});res.end(JSON.stringify(o));};
+      if(!SECRET||!safeEq(hmac(body),req.headers['x-signature']||''))return out(401,{ok:false,error:'bad signature'});
+      let j;try{j=JSON.parse(body);}catch(e){return out(400,{ok:false});}
+      if(Math.abs(now()-num(j.ts))>300000)return out(400,{ok:false,error:'expired request'});
+      const member=cleanText(j.memberId,64),p=players.get(tokenIdx.get(sha(j.token||'')));
+      if(!p||!member)return out(401,{ok:false,error:'Sign in to the game first.'});
+      const owner=[...players.values()].find(x=>x.wix===member);
+      if(owner&&owner.id!==p.id)return out(409,{ok:false,error:'This Wix member is already linked to another game account. Sign in to that account first.'});
+      if(p.wix&&p.wix!==member)return out(409,{ok:false,error:'This game account belongs to another Wix member.'});
+      p.wix=member;if(misc.pending[member]){addStars(p,misc.pending[member],'purchase',false);delete misc.pending[member];}
+      for(const sku of misc.pendingEnt[member]||[])if(ITEMS[sku])grantEnt(p,ITEMS[sku],'purchase');delete misc.pendingEnt[member];
+      markDirty();flush();sendId(p.id,{t:'wix_linked'});return out(200,{ok:true,playerId:p.id});
+    });return;
+  }
   if (req.method === 'POST' && req.url === '/wix/credit') {
     let body = ''; req.on('data', d => { body += d; if (body.length > 20000) req.destroy(); });
     req.on('end', () => {
@@ -581,16 +627,20 @@ const server = http.createServer((req, res) => {
       if (!SECRET) return send(503, { ok: false, error: 'WIX_SHARED_SECRET not set' });
       if (!safeEq(hmac(body), req.headers['x-signature'] || '')) return send(401, { ok: false, error: 'bad signature' });
       let j; try { j = JSON.parse(body); } catch (e) { return send(400, { ok: false }); }
-      const member = cleanText(j.memberId, 64), order = cleanText(j.orderId, 80), item = ITEMS[j.sku] ? j.sku : null, stars = clamp(j.stars | 0, 1, 100000);
-      if (item && member && order) { if (misc.orders[order]) return send(200, { ok: true, duplicate: true }); misc.orders[order] = { member, sku: item, t: now() };
+      const member = cleanText(j.memberId, 64), order = cleanText(j.orderId, 80), product=CATALOG[j.sku], item = ITEMS[j.sku] ? j.sku : null;
+      if(j.sku&&!product&&!(Number.isSafeInteger(j.stars)&&j.stars>0&&j.stars<=100000&&!/^(champ_|bundle_)/.test(j.sku)))return send(400,{ok:false,error:'Unknown SKU'});
+      const rawStars=product&&product.stars||j.stars;const stars=Number.isSafeInteger(rawStars)&&rawStars>0&&rawStars<=100000?rawStars:0;
+      if(product&&product.stars&&j.stars!==undefined&&j.stars!==product.stars)return send(400,{ok:false,error:'Star amount does not match SKU'});
+      if(!member||!order)return send(400,{ok:false,error:'memberId and orderId required'});
+      if (item && member && order) { if (misc.orders[order]) {flush();if(dirty)return send(503,{ok:false,error:'Persistence unavailable; retry the same order.'});return send(200, { ok: true, duplicate: true });} misc.orders[order] = { member, sku: item, t: now() };
         const p = [...players.values()].find(x => x.wix === member); if (p) grantEnt(p, ITEMS[item], 'purchase'); else (misc.pendingEnt[member] = misc.pendingEnt[member] || []).push(item);
-        markDirty(); return send(200, { ok: true, credited: !!p, sku: item }); }
+        markDirty(); flush(); if(dirty)return send(503,{ok:false,error:'Persistence unavailable; retry the same order.'}); return send(200, { ok: true, credited: !!p, sku: item }); }
       if (!member || !order || !stars) return send(400, { ok: false, error: 'memberId, orderId and stars are required' });
-      if (misc.orders[order]) return send(200, { ok: true, duplicate: true });
+      if (misc.orders[order]) {flush();if(dirty)return send(503,{ok:false,error:'Persistence unavailable; retry the same order.'});return send(200, { ok: true, duplicate: true });}
       misc.orders[order] = { member, stars, t: now() };
       const p = [...players.values()].find(x => x.wix === member);
       if (p) addStars(p, stars, 'purchase', false); else misc.pending[member] = (misc.pending[member] || 0) + stars;
-      markDirty(); send(200, { ok: true, credited: !!p });
+      markDirty(); flush(); if(dirty)return send(503,{ok:false,error:'Persistence unavailable; retry the same order.'}); send(200, { ok: true, credited: !!p });
     });
     return;
   }

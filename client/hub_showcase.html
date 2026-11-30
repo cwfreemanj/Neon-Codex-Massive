@@ -73,7 +73,7 @@ html.mob.portrait #mob-rot{position:fixed;inset:0;z-index:2147483000;display:fle
      shopUrl : (optional) a Wix page that sells star packs, used when the game is NOT embedded in Wix
      wixOrigins : (optional) the origins allowed to talk to the game, e.g. ["https://www.yoursite.com"]
      packs   : (optional) override the shop's star packs, e.g. [{sku:"stars_100",stars:100,price:"$0.99"}]  -->
-<script id="nca-config">window.NCA_CONFIG={music:"../../music/",server:"",shopUrl:"",wixOrigins:[],packs:null};</script>
+<script id="nca-config">window.NCA_CONFIG={music:"../../music/",server:"",shopUrl:"",wixOrigins:["https://www.getfirstpage.com","https://getfirstpage.com"],packs:null};if(/^\/play\/?$/.test(location.pathname)&&!window.NCA_CONFIG.server)window.NCA_CONFIG.server=(location.protocol==='https:'?'wss://':'ws://')+location.host;</script>
 <title>Neon Codex Massive · Hub Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1985,7 +1985,7 @@ function hurtEnemy(e,dmg,dx,dz,kb,crit){if(e.dead)return;if(typeof CMB!=='undefi
   if(heal>0){P.hp+=heal;P._lsA=(P._lsA||0)+heal;updateHud();if(P._lsA>=1&&(!P._lsT||TIME-P._lsT>.2)){P._lsT=TIME;dmgNum(P.x,P.y+2.3,P.z,'+'+Math.round(P._lsA),'heal');P._lsA=0;sparks.emit(P.x,P.y+1,P.z,0xff4f7a,4,3,.22,.45,2)}}}e.flash=.14;const m=e.boss?.12:((e.kind==='brute'||e.kind==='pumpkin'||ED.heavy)?.5:1)/Math.pow(massOf(e),.8);e.kx+=dx*kb*m;e.kz+=dz*kb*m;if(!e.aggro){e.aggro=true}
  sparks.emit(e.x,e.y+(e.ly||0)+e.h*.55,e.z,e.hc||0xb36bff,9,5,.22,.4,-6);dmgNum(e.x,e.y+(e.ly||0)+e.h+.2,e.z,Math.round(dmg),crit?'crit':'');VX.eHurt(e);if(typeof CBO!=='undefined')CBO.hit(e,dmg,crit);if(typeof IMP!=='undefined')IMP.hit(e,dmg,crit);
  if(e.boss)updateBoss(e);if(e.hp<=0){if(typeof IMP!=='undefined')IMP.kill(e);killEnemy(e)}HS=Math.max(HS,crit?.07:.04)}
-function killEnemy(e){if(typeof onKillSoul==='function')onKillSoul(e);e.dead=true;e.deadT=.55;if(e.tele){RT.root.remove(e.tele);e.tele=null}PS.kills++;if(e.key)PS.killed[e.key]=e.tag||1;const c=e.hc||0xb36bff;sparks.emit(e.x,e.y+e.h*.5,e.z,c,26,7,.3,.8,-5);sparks.ring(e.x,e.y+.2,e.z,0xd8b8ff,22,6,.2,.5);VX.eDie(e);VX.kill(VX.v3(e.x,e.y+(e.ly||0),e.z),c);
+function killEnemy(e){if(!e||e.dead)return;if(typeof onKillSoul==='function')onKillSoul(e);e.dead=true;e.deadT=.55;if(e.tele){RT.root.remove(e.tele);e.tele=null}PS.kills++;if(e.key)PS.killed[e.key]=e.tag||1;const c=e.hc||0xb36bff;sparks.emit(e.x,e.y+e.h*.5,e.z,c,26,7,.3,.8,-5);sparks.ring(e.x,e.y+.2,e.z,0xd8b8ff,22,6,.2,.5);VX.eDie(e);VX.kill(VX.v3(e.x,e.y+(e.ly||0),e.z),c);
  if(!e.noDrop&&Math.random()<(e.kind==='brute'||e.kind==='pumpkin'||(EDEF[e.kind]&&EDEF[e.kind].heavy)?1:e.kind==='nightshade'?.45:.25))dropOrb(e.x,e.z);
  if(e.boss){CY.shake=1.2;HS=.2;bossE=null;$('boss').classList.remove('on');for(const q of ENEM)if(!q.dead&&q!==e&&(q.tag==='summon'||q.tag==='minion'))killEnemy(q);for(let i=0;i<4;i++)dropOrb(e.x+(i-1.5)*1.2,e.z+1.5);sparks.ring(e.x,e.y+.3,e.z,0xffc94a,40,9,.3,.9)}
  if(typeof onKillReward==='function')onKillReward(e);renderTracker()}
@@ -6451,7 +6451,7 @@ const O={embedded:false,test:false,packs:CFG.packs||[
  {sku:'stars_2600',stars:2600,price:'$19.99',tag:'+30%'},{sku:'stars_7000',stars:7000,price:'$49.99',tag:'Best value'}]};
 try{O.embedded=window.parent!==window;O.test=new URLSearchParams(location.search).get('wixtest')==='1'}catch(e){}
 const origins=CFG.wixOrigins||[];
-addEventListener('message',e=>{const m=e.data;if(!m||m.source!=='wix')return;if(origins.length&&!origins.some(o=>e.origin===o||e.origin.endsWith(o)))return;
+addEventListener('message',e=>{const m=e.data;if(!m||m.source!=='wix'||e.source!==window.parent)return;if(origins.length&&!origins.includes(e.origin))return;
  if(m.type==='identity'&&typeof m.id==='string'&&m.sig){if(typeof NET!=='undefined'){NET.wix={id:m.id,ts:m.ts,sig:m.sig};if(NET.authed&&!NET.wixLinked)NET.relogin()}}
  else if(m.type==='buyResult'){if(O.cb)O.cb(m);O.cb=null}});
 if(O.embedded)try{window.parent.postMessage({source:'nca',type:'ready'},'*')}catch(e){}
@@ -6525,7 +6525,7 @@ function onMsg(m){switch(m.t){
   O.joinCurrent();O.statSoon(500);cloudCheck(m);break;
  case'denied':if(O.recovering){m.rk=1;O.recovering=false;try{const a=acct();if(a&&!a.name)setAcct(null)}catch(e){}}O.err=m.text;O.authed=false;O.status='denied';O.emit('denied',m);break;
  case'kicked':O.err='kicked';O.status='kicked';O.emit('status');toast('<b>'+esc(m.text||'Signed in elsewhere')+'</b>','bad');break;
- case'room':O.host=m.host||null;O.room=m.room;O.roomCount=m.count||1;O.cap=m.cap||50;clearRemotes();for(const p of m.players||[])addRemote(p);O.emit('room',m);break;
+ case'room':O.host=m.host||null;O.room=m.room;O.roomCount=m.count||1;O.cap=m.cap===0?0:m.cap||50;clearRemotes();for(const p of m.players||[])addRemote(p);O.emit('room',m);break;
  case'host':O.host=m.id||null;O.emit('host',m);break;
  case'pong':if(typeof m.now==='number'&&typeof m.ts==='number'){const rtt=performance.now()-m.ts;O.clockOff=m.now+rtt/2-Date.now();O.emit('clock')}break;
  case'co':O.emit('co',m);break;
@@ -6680,11 +6680,12 @@ function cloudCheck(w){const cid=ls('nca_cloud_id');if(cid!==w.id){ls('nca_cloud
 /* merge two progress saves: highest level per champion, every chapter / medal / codex entry either side has, best times kept */
 function mergeProg(lj,cj){let L,C;try{L=JSON.parse(lj||'null')}catch(e){}try{C=JSON.parse(cj||'null')}catch(e){}if(!C||!C.PROG)return lj;if(!L||!L.PROG)return cj;
  const lowBetter=k=>/^(best|t|time|sec)$/.test(k);
- const mg=(a,b,k)=>{if(a===undefined||a===null)return b;if(b===undefined||b===null)return a;
+ const mg=(a,b,k,trail='')=>{if(a===undefined||a===null)return b;if(b===undefined||b===null)return a;
   if(typeof a==='number'&&typeof b==='number')return lowBetter(k)?(a>0&&b>0?Math.min(a,b):Math.max(a,b)):Math.max(a,b);
   if(typeof a==='boolean'||typeof b==='boolean')return!!(a||b);
+  if(Array.isArray(a)&&Array.isArray(b)&&/^_cx\.(r|f\.[^.]+\.e)$/.test(trail))return Array.from({length:Math.max(a.length,b.length)},(_,i)=>Math.max(Number.isFinite(a[i])?a[i]:0,Number.isFinite(b[i])?b[i]:0));
   if(Array.isArray(a)||Array.isArray(b))return(Array.isArray(a)&&Array.isArray(b))?(a.length>=b.length?a:b):a;
-  if(typeof a==='object'&&typeof b==='object'){if('m' in a&&'v' in a&&'m' in b&&'v' in b)return(b.m>a.m)?b:a;const o={};for(const x of new Set([...Object.keys(a),...Object.keys(b)]))o[x]=mg(a[x],b[x],x);return o}
+  if(typeof a==='object'&&typeof b==='object'){if('m' in a&&'v' in a&&'m' in b&&'v' in b)return(b.m>a.m)?b:a;const o={};for(const x of new Set([...Object.keys(a),...Object.keys(b)]))o[x]=mg(a[x],b[x],x,trail?trail+'.'+x:x);return o}
   return a};
  const P=L.PROG,Q=C.PROG,R=mg(P,Q,'');
  /* a champion's record moves as a whole (level, xp, points and where the points went belong together) */
@@ -6714,6 +6715,7 @@ O.chat=function(ch,text,to){if(!O.authed){toast('Chat needs a server connection'
   if(sc.visit){O.send({t:'ready',op:'start',dest:{type:'hub',owner:sc.visit,name:(sc.visitName||'a player')+'’s hub'}});return}
   O.publishHub(false,()=>O.send({t:'ready',op:'start',dest:{type:'hub',owner:O.me.id,name:'your Dungeon Forge hub'}}))}}
 O.on_('go',m=>{const d=m.dest;
+ if(d.type==='towers'){if(typeof NCM_TOWERS!=='undefined')NCM_TOWERS.ensureMap();O.send({t:'join',scene:'ncm-towers',inst:m.inst});return;}
  if(d.type==='hub'){if(d.owner===O.me.id){O.inst=null;O.bypass=true;try{O._travel('mine-1')}finally{O.bypass=false}}else O.visitHub(d.owner);return}
  O.inst={key:m.inst,scene:d.scene};O.bypass=true;try{O._travel(d.scene)}finally{O.bypass=false}});
 /* publish our hub (all our dungeon scenes) so friends / party members / the public can visit it */
@@ -6861,7 +6863,7 @@ NET.on_('chat',m=>{if(m.ch==='whisper'&&m.from!==NET.me.id)O.lastW=m.fromName});
 
 /* ---------------- status chip + aim tag ---------------- */
 function chipUp(){const s=NET.status;let h;
- if(s==='online')h=`<i class="ok">●</i> ${NET.room?esc(String(NET.room).replace(/^(inst|p):/,'party ').replace(/^h:.*/,'hub visit')):'solo area'} · ${NET.roomCount||1}/${NET.cap||50}`+(NET.guild?` · [${esc(NET.guild.tag)}]`:'');
+ if(s==='online')h=`<i class="ok">●</i> ${NET.room?esc(String(NET.room).replace(/^(inst|p):/,'party ').replace(/^h:.*/,'hub visit')):'solo area'} · ${String(NET.room||'').startsWith('tw:')?(NET.roomCount||1)+' players · no lobby cap':(NET.roomCount||1)+'/'+(NET.cap||50)}`+(NET.guild?` · [${esc(NET.guild.tag)}]`:'');
  else if(s==='connecting'||s==='reconnecting')h='<i class="wa">●</i> '+s+'…';
  else if(s==='noserver')h='<i class="no">●</i> offline · no server set';
  else if(s==='denied')h='<i class="no">●</i> sign-in needed';
@@ -6990,9 +6992,10 @@ return O})();
 const CDX=(()=>{
 const O={};
 /* ------------------------------ data store ------------------------------ */
-const D=()=>{const c=PROG._cx||(PROG._cx={});c.g=c.g||{};c.h=c.h||{};c.f=c.f||{};c.r=c.r||[0,0,0,0,0];return c};
-const G=()=>D().g,H=k=>{const h=D().h;return h[k]||(h[k]={})},F=k=>{const f=D().f;return f[k]||(f[k]={k:0,e:[0,0,0,0],d:0,n:0})};
-const add=(o,k,v)=>{o[k]=(o[k]||0)+v};
+const norm=(a,n)=>Array.from({length:n},(_,i)=>Number.isFinite(a&&a[i])?Math.max(0,a[i]):0);
+const D=()=>{const c=PROG._cx||(PROG._cx={});c.g=c.g||{};c.h=c.h||{};c.f=c.f||{};c.r=norm(c.r,5);return c};
+const G=()=>D().g,H=k=>{const h=D().h;return h[k]||(h[k]={})},F=k=>{const f=D().f,v=f[k]||(f[k]={k:0,d:0,n:0});v.e=norm(v.e,4);return v};
+const add=(o,k,v)=>{o[k]=(Number.isFinite(o[k])?o[k]:0)+v};
 O.data=D;O.bump=(key,v=1,hero)=>{add(G(),key,v);add(H(hero||Hero.key),key,v)};
 const live=()=>typeof playOn!=='undefined'&&playOn&&typeof S!=='undefined'&&S;
 const isFoe=e=>e&&!(e.tag==='summon'||e.tag==='minion'||e.tag==='dummy')&&typeof EDEF!=='undefined'&&EDEF[e.kind];
@@ -7005,7 +7008,7 @@ addEventListener('beforeunload',()=>{try{saveProg()}catch(e){}});
 /* ---------- kills / damage / deaths ---------- */
 {const _k=killEnemy;killEnemy=function(e){const was=e&&e.dead,r=_k.apply(this,arguments);
   try{if(e&&!was&&e.dead&&isFoe(e)){const k=Hero.key,f=F(e.kind);O.bump('kills');f.k++;if(e.boss){O.bump('bosses')}
-   if(e.rar){O.bump('elites');f.e[e.rar-1]++;D().r[e.rar]++}}}catch(x){}
+   if(e.rar||e.el){O.bump('elites');if(e.rar>=1&&e.rar<=4){f.e[e.rar-1]++;D().r[e.rar]++;}else{f.mods=(f.mods||0)+1;}try{saveProg()}catch(x){}}}}catch(x){}
   return r}}
 {const _h=hurtEnemy;hurtEnemy=function(e,dmg,dx,dz,kb,crit){const h0=e&&!e.dead?e.hp:0,r=_h.apply(this,arguments);
   try{if(e&&h0>0&&!(typeof AKC!=='undefined'&&AKC)&&isFoe(e)){const dealt=Math.max(0,Math.min(h0,h0-Math.max(0,e.hp)));if(dealt>0){O.bump('dmg',dealt);F(e.kind).d+=dealt;if(dealt>(G().big|0))G().big=Math.round(dealt)}if(crit)O.bump('crits')}}catch(x){}
@@ -7131,7 +7134,7 @@ function pgFoe(k){const D0=EDEF[k],f=F(k),bio=BIO[k]||{b:(CATI[k]&&CATI[k].desc)
   <div class="cx-h"><h4>Strength by chapter</h4></div><table class="cx-tbl"><tr><th>Chapter</th><th>Health</th><th>Damage</th><th>Armor</th></tr>${[1,3,5,7].map(T=>{const s=scaled(k,T);return`<tr><td>${ROMAN[T]}</td><td>${fmt(s.hp)}</td><td>${fmt(s.dmg)}</td><td>${s.arm}</td></tr>`}).join('')}</table><p class="cx-note">Foes grow stronger every chapter and every room. Elites multiply these numbers (see the Elites tab).</p></div></div>`;
  return h}
 function pgElites(){const r=D().r,mids=[1,2,3,4,5,6,7];
- let h=`<p class="cx-note">Any ordinary foe in the later chapters may spawn as an <b>Elite</b>. Each tier is far stronger and larger than the one before and wears an aura of its colour. The deeper the chapter and room, the likelier an elite — and the higher the rarity you can meet.</p>`;
+ let h=`<p class="cx-note">Any ordinary foe in the later chapters may spawn as an <b>Elite</b>. Each tier is far stronger and larger than the one before and wears an aura of its colour. The Overview total also includes Swift, Ironclad, Volatile and Frenzied elites; the rarity breakdown below counts rarity elites only. The deeper the chapter and room, the likelier an elite — and the higher the rarity you can meet.</p>`;
  h+=RAR().slice(1).map(R=>`<div class="cx-el" style="--rc:${R.css}"><h3>✹ ${R.n.toUpperCase()}</h3><p>${E(R.aur)} ${R.nova?`Every ${R.nova.cd} seconds it slams a shockwave of radius ${R.nova.r} m around itself — look for the ring on the ground.`:'No special attack, but a large step up in health and damage.'}</p>
   <div class="cx-chips"><span class="cx-chip">Health <b>×${R.hp}</b></span><span class="cx-chip">Damage <b>×${R.dmg}</b></span><span class="cx-chip">Armor <b>+${R.arm}</b></span><span class="cx-chip">Size <b>×${R.sz}</b></span><span class="cx-chip">Speed <b>×${R.spd}</b></span><span class="cx-chip">Rewards <b>×${R.xp} XP · ×${R.st} ★</b></span><span class="cx-chip">Slain <b>${fmt(r[R.i])}</b></span></div></div>`).join('');
  h+=`<div class="cx-h"><h4>Odds by chapter</h4></div><table class="cx-tbl"><tr><th>Chapter</th><th>Chance per foe</th>${RAR().slice(1).map(R=>`<th style="color:${R.css}">${R.n}</th>`).join('')}</tr>`+mids.map(T=>{const rm=Math.min(14,T*2),w=ELT.weights(T,rm),tot=w[1]+w[2]+w[3]+w[4];return`<tr><td>${ROMAN[T]}</td><td>${Math.round(ELT.chance(T,rm)*100)}%</td>${[1,2,3,4].map(i=>`<td>${Math.round(w[i]/tot*100)}%</td>`).join('')}</tr>`}).join('')+`</table><p class="cx-note">Shown for a room about two thirds of the way through each chapter. Early rooms favour Rare; the deepest rooms of the last chapters can spawn Mythics.</p>`;
@@ -7145,6 +7148,7 @@ O.render=function(el){if(el)root=el;if(!root)return;const t=sel?(sel.t==='hero'?
 O.onClick=function(e){const a=e.target.closest('[data-tab],[data-hero],[data-foe],[data-go]');if(!a)return false;
  if(a.dataset.tab){tab=a.dataset.tab;sel=null}else if(a.dataset.hero){sel={t:'hero',k:a.dataset.hero}}else if(a.dataset.foe){sel={t:'foe',k:a.dataset.foe}}else if(a.dataset.go){tab=a.dataset.go;sel=null}
  O.render();if(root)root.scrollTop=0;return true};
+O.BIO=BIO;
 return O})();
 
 </script>
@@ -7244,14 +7248,14 @@ function podUpdate(rows){if(!pods||!pods.root||!pods.root.parent||!S||S.id!=='hu
 /* ---------------- shop ---------------- */
 const shp=mkB('shpp','STAR SHOP');
 O.openShop=function(){if(!MP()){toast('Stars are sold in <b>Multiplayer</b> — the Star Shop credits your online account.');return}if(!need())return;openB('shpp');shopRender()};
-function shopRender(msg){const b=body('shpp');
+function shopRender(msg){const b=body('shpp');if(typeof NCM_SHOP!=='undefined')return NCM_SHOP.render(msg,b);
  b.innerHTML=`<div class="row" style="margin-bottom:6px"><b style="font:800 20px var(--fs);color:var(--go)">★ ${fmt(PROG._stars)}</b><span class="mu">your balance</span><span class="sp"></span>${WIX.test?'<span class="mu" style="color:var(--vi)">TEST MODE — free</span>':''}</div>
  <p class="mu">Stars unlock champions, grow your dungeon and found guilds. Payments are processed securely by the game’s website; stars are added to your account the moment the order clears.</p>
  ${WIX.packs.map(p=>`<div class="li"><b style="font:800 18px var(--fs);color:var(--go);min-width:90px">★ ${fmt(p.stars)}</b>${p.tag?`<small style="color:#6dff9d">${esc(p.tag)}</small>`:''}<span class="sp"></span><button class="pb sm" data-sku="${esc(p.sku)}">${esc(p.price)} · Buy</button></div>`).join('')}
  <div class="er" id="shp-m" style="min-height:20px;margin-top:8px;font-size:13px;color:${msg&&msg.bad?'#ff8a8a':'#6dff9d'}">${msg?esc(msg.t):''}</div>
  ${WIX.available()?'':'<p class="mu">The shop is not connected to a payment page yet (the site owner sets this up — see the Wix guide).</p>'}`}
 shp.addEventListener('click',e=>{const b=e.target.closest('[data-sku]');if(!b)return;b.disabled=true;WIX.buy(b.dataset.sku,r=>{b.disabled=false;
- shopRender(r.ok?{t:r.external?'Opened the checkout in a new tab — your stars arrive when the order clears.':r.test?'Test purchase complete.':'Order placed — your stars will appear in a moment.'}:{t:r.error||'The purchase did not go through.',bad:1})})});
+ shopRender(r.ok?{t:r.external?'Opened checkout — your purchase arrives after payment confirmation.':r.test?'Test purchase complete.':'Checkout completed — waiting for confirmed purchase delivery.'}:{t:r.error||'The purchase did not go through.',bad:1})})});
 NET.on_('stars',()=>{if(U.isOpen('shpp')){const el=body('shpp').querySelector('b');if(el)el.textContent='★ '+fmt(PROG._stars)}if(U.isOpen('gldp'))gldRender()});
 /* ---------------- quest board ---------------- */
 const qbp=mkB('qbp','QUEST BOARD');let qtab='daily';
@@ -7769,7 +7773,7 @@ const q2=v=>Math.round(v*100)/100;
 const net=()=>typeof NET!=='undefined'?NET:null;
 const ok=()=>{try{return typeof S!=='undefined'&&S&&typeof RT!=='undefined'&&RT&&RT.root&&typeof MODE!=='undefined'&&MODE==='play'&&typeof playOn!=='undefined'&&playOn&&!transition}catch(e){return false}};
 /* ---- role: 'solo' | 'host' | 'guest' ---- */
-function calc(){const n=net();if(!n||!n.on||!n.authed||!n.me||!n.room||n.roomCount<2||!n.host)return'solo';
+function calc(){const n=net();if(typeof S!=='undefined'&&S&&S.id==='ncm-towers')return'solo';if(!n||!n.on||!n.authed||!n.me||!n.room||n.roomCount<2||!n.host)return'solo';
  try{if(typeof MODE==='undefined'||MODE!=='play')return'solo'}catch(e){return'solo'}return n.host===n.me.id?'host':'guest'}
 O.role=()=>O.rs;O.on=()=>O.rs!=='solo';O.guest=()=>O.rs==='guest';O.isHost=()=>O.rs==='host';
 const sendCo=(d,to)=>{const n=net();if(n)n.sendCo(d,to)};
@@ -9056,23 +9060,19 @@ const ENTK='ncaEnt';
 let ENT={heroes:{},skins:{},all:0};try{ENT=Object.assign(ENT,JSON.parse(localStorage.getItem(ENTK)||'{}'))}catch(e){}
 function mergeEnt(e,why){if(!e)return;let ch=false;for(const k in e.heroes||{})if(!ENT.heroes[k]){ENT.heroes[k]=1;ch=true}for(const k in e.skins||{})if(!ENT.skins[k]){ENT.skins[k]=1;ch=true}if(e.all&&!ENT.all){ENT.all=1;ch=true}
  try{localStorage.setItem(ENTK,JSON.stringify(ENT))}catch(x){}if(ENT.all)applyAll();if(ch){try{const hs=document.getElementById('hsel');if(hs&&hs.classList.contains('on'))renderHeroSel(false)}catch(x){}try{if(PRO.on)renderPromo()}catch(x){}
-  if(why==='purchase')toast('<b>Thank you!</b><br>Your Corinthian champions are unlocked.');else if(why==='coupon')toast('<b>Code accepted</b><br>Every champion is unlocked, Lucia and Luxio included.')}}
+  if(why==='purchase')toast('<b>Thank you!</b><br>Your purchased champions are unlocked.');else if(why==='coupon')toast('<b>Code accepted</b><br>Every champion is unlocked, Lucia and Luxio included.')}}
 function applyAll(){try{if(typeof PROG==='undefined')return;PROG._unl=PROG._unl||{};let ch=false;for(const k in UNL.PRICE)if(!PROG._unl[k]){PROG._unl[k]=1;ch=true}if(ch)saveProg()}catch(e){}}
 const owns=k=>!!(ENT.all||ENT.heroes[k]);
 const ownsSkin=k=>!!(ENT.all||ENT.skins[k]);
 /* locked: premium champions need the purchase (or the coupon); the code also opens every ★-locked champion */
-{const _l=UNL.locked;UNL.locked=k=>{if(PREM.includes(k))return!owns(k);if(ENT.all&&UNL.PRICE[k]!==undefined)return false;return _l(k)}}
-{const _b=UNL.buy;UNL.buy=k=>{if(PREM.includes(k)){openPromo(k);return false}return _b(k)}}
+{const _l=UNL.locked;UNL.locked=k=>{if(owns(k))return false;if(PREM.includes(k))return!(PROG._unl&&PROG._unl[k]);if(ENT.all&&UNL.PRICE[k]!==undefined)return false;return _l(k)}}
+{const _b=UNL.buy;UNL.buy=k=>_b(k)}
+Object.assign(UNL.PRICE,{lucia:1200,luxio:1200});
 /* entitlements from the server: websocket (Multiplayer) and HTTP (Campaign, if this device ever signed in) */
 try{NET.on_('welcome',m=>{if(m&&m.ent)mergeEnt(m.ent)});NET.on_('msg:ent',m=>mergeEnt(m.ent,m.why));NET.on_('msg:redeemed',m=>{RED.busy=false;if(m.ok)mergeEnt(m.ent,'coupon');else redeemMsg(m.error||'That code is not valid.',1)})}catch(e){}
 function pullEnt(){try{const a=NET.acct&&NET.acct(),u=NET.httpUrl&&NET.httpUrl();if(!a||!a.token||!u)return;fetch(u+'/ent',{headers:{'x-token':a.token}}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ent)mergeEnt(j.ent)}).catch(()=>{})}catch(e){}}
 setTimeout(pullEnt,4000);
-function buyItem(sku){const it=ITEMS[sku];if(!it)return;
- if(WIX.test){if(typeof NET!=='undefined'&&NET.authed){NET.send({t:'devbuy',sku});toast('Test purchase: '+it.n)}else toast('Test purchases need a Multiplayer connection.','bad');return}
- if(WIX.embedded){WIX.cb=r=>{if(r&&r.ok){toast('Purchase complete. Unlocking…');setTimeout(()=>{try{NET.authed?NET.send({t:'ent'}):pullEnt()}catch(e){}},1500)}else toast((r&&r.error)||'Payment was not completed.','bad')};
-  try{window.parent.postMessage({source:'nca',type:'buy',sku,item:1,price:it.price},'*')}catch(e){toast('Could not reach the store.','bad')}return}
- if(CFG.shopUrl){window.open(CFG.shopUrl+(CFG.shopUrl.includes('?')?'&':'?')+'sku='+encodeURIComponent(sku),'_blank','noopener');toast('The store opened in a new tab. Your champions unlock as soon as the payment clears.');return}
- toast('Purchases open in the official (Wix-hosted) version of the game. You can also use a code in the Champions menu.','bad')}
+function buyItem(sku){WIX.buy(sku,r=>{if(r.ok){toast(r.external?'Checkout opened. Purchases arrive after confirmation.':'Checkout completed. Waiting for confirmed delivery…');setTimeout(()=>{NET.authed?NET.send({t:'ent'}):pullEnt()},1500)}else toast(r.error||'Payment was not completed.','bad')})}
 /* coupon (server-checked) */
 const RED={busy:false};
 function redeemMsg(t,bad){const e=document.getElementById('c7-rmsg');if(e){e.textContent=t;e.className=bad?'bad':'ok'}if(bad)toast(t,'bad')}
@@ -9518,7 +9518,7 @@ function tileHTML(k){const K=KITS[k],t=theme(k),lk=typeof UNL!=='undefined'&&UNL
 function passes(k){if(FILT==='all')return true;if(FILT==='melee')return!isRanged(k);if(FILT==='ranged')return isRanged(k);if(FILT==='owned')return!(typeof UNL!=='undefined'&&UNL.locked(k));if(FILT==='new')return NEWK.includes(k);return true}
 function detailHTML(k){const K=KITS[k],s=K.st||{},lk=typeof UNL!=='undefined'&&UNL.locked(k),prem=typeof CORI!=='undefined'&&CORI.PREM.includes(k);const M=typeof STATMAX!=='undefined'?STATMAX:{hp:260,armor:50,phys:45,magic:50,move:1.6,as:1.6};
  const bar=(l,v,m,c)=>`<div class="ncx-sb"><span>${l}</span><i role="meter" aria-valuenow="${v}" aria-valuemax="${m}" aria-label="${l}"><u style="width:${Math.min(100,v/m*100)}%;background:${c}"></u></i><b>${typeof v==='number'?Math.round(v*100)/100:v}</b></div>`;
- let btn;if(lk){btn=prem?`<button class="pb" data-pick="${k}">💎 Unlock ${E(K.name)} · $5.99</button>`:`<button class="pb ${(PROG._stars|0)>=UNL.PRICE[k]?'':'ghost'}" data-pick="${k}">🔒 Unlock · ★ ${UNL.PRICE[k]}</button>`}else btn=k===Hero.key?`<button class="pb" data-ncxdone="1" aria-pressed="true">✓ Play as ${E(K.name)} · Done</button>`:`<button class="pb" data-pick="${k}">▶ Play as ${E(K.name)}</button>`;
+ let btn;if(lk){btn=prem?`<button class="pb" data-pick="${k}">🔒 Unlock · ★ ${UNL.PRICE[k]}</button><button class="pb ghost" data-ncm-buy="champ_${k}">Buy · $5.99</button>`:`<button class="pb ${(PROG._stars|0)>=UNL.PRICE[k]?'':'ghost'}" data-pick="${k}">🔒 Unlock · ★ ${UNL.PRICE[k]}</button>`}else btn=k===Hero.key?`<button class="pb" data-ncxdone="1" aria-pressed="true">✓ Play as ${E(K.name)} · Done</button>`:`<button class="pb" data-pick="${k}">▶ Play as ${E(K.name)}</button>`;
  return banner(k,true)+`<div class="ncx-dt-body"><div class="ncx-stats">${bar('Health',s.hp,M.hp,'#ff6a7a')}${bar('Armor',s.armor,M.armor,'#9fb4ff')}${bar('Physical',s.phys,M.phys,'#ffb040')}${bar('Magic',s.magic,M.magic,'#c99aff')}${bar('Move',s.move,M.move,'#6dffb4')}${bar('Atk speed',s.as,M.as,'#ffe08a')}</div>
   <div class="ncx-act">${btn}<button class="pb ghost" data-ncxc="${k}">📕 Abilities in the Codex</button></div>
   <div class="ncx-h">Abilities</div><div class="ncx-abs compact">${abilityCards(k)}</div></div>`}
@@ -9981,13 +9981,13 @@ const P=U.mk('atlp','🗺 HUB ATLAS',true);
 if(U.panels&&!U.panels.includes('atlp'))U.panels.push('atlp');
 U.onClose=U.onClose||{};U.onClose.atlp=()=>{if(O._paused){window.__pause=O._prevPause;O._paused=false}};
 const body=()=>P.querySelector('.nb');
-const TABS=[['top','★ Featured'],['liked','♥ Most liked'],['played','▶ Most played'],['done','🏆 Most cleared'],['new','✦ Newest'],['mine','🏠 My hub']];
-const st={sort:'top',q:'',page:0,rows:[],total:0,loading:false,err:'',view:'list',sel:null,mine:undefined};
+const TABS=[['templates','⚔ Templates'],['top','★ Featured'],['liked','♥ Most liked'],['played','▶ Most played'],['done','🏆 Most cleared'],['new','✦ Newest'],['mine','🏠 My hub']];
+const st={sort:'templates',q:'',page:0,rows:[],total:0,loading:false,err:'',view:'list',sel:null,mine:undefined};
 O.open=function(){U.open('atlp');if(!O._paused){O._prevPause=!!window.__pause;window.__pause=true;O._paused=true}st.view='list';if(!st.rows.length||Date.now()-(st.at||0)>20000)load(true);else render();try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}};
 O.close=()=>U.close('atlp');
 function api(path,opt){const b=base();if(!b)return Promise.reject(new Error('noserver'));const h=Object.assign({},opt&&opt.body?{'content-type':'application/json'}:{});const t=token();if(t)h['x-token']=t;
  const ctl=new AbortController();setTimeout(()=>ctl.abort(),9000);return fetch(b+path,{method:opt&&opt.body?'POST':'GET',headers:h,body:opt&&opt.body?JSON.stringify(opt.body):undefined,signal:ctl.signal}).then(r=>r.json().then(j=>{if(!r.ok&&!j.error)j.error='HTTP '+r.status;return j}))}
-function load(reset){if(reset){st.page=0;st.rows=[];st.total=0}st.err='';
+function load(reset){if(reset){st.page=0;st.rows=[];st.total=0}st.err='';if(st.sort==='templates'){st.loading=false;render();return;}
  if(st.sort==='mine'){st.loading=true;render();if(WS())NET.send({t:'atlas',op:'mine'});else{st.loading=false;st.mine=null;render()}return}
  st.loading=true;render();
  if(WS()){NET.send({t:'atlas',op:'list',sort:st.sort,q:st.q,page:st.page});return}
@@ -10016,6 +10016,7 @@ function card(row,i){const ms=monsters(row),u=shotUrl(row);
  <div class="at-mon">${ms.slice(0,7).map(m=>`<img class="${m.boss?'bs':''}" src="${monImg(m.k)}" title="${E(monName(m.k))} ×${m.n}" alt="">`).join('')}${ms.length>7?`<small>+${ms.length-7}</small>`:''}${ms.length?'':'<small>No monsters — a place to explore</small>'}</div></div></button>`}
 function listView(){const b=[];const tabs=TABS.map(([k,n])=>`<button data-s="${k}" class="${st.sort===k?'on':''}">${n}</button>`).join('');
  b.push(`<div class="at-bar"><div class="tabs2">${tabs}</div>${st.sort==='mine'?'':`<input class="at-q" id="at-q" placeholder="Search hubs or builders…" value="${E(st.q)}" maxlength="24">`}</div>`);
+ if(st.sort==='templates')return b.join('')+(typeof NCM_TOWERS!=='undefined'?NCM_TOWERS.atlasCard():'');
  if(st.sort==='mine')return b.join('')+mineView();
  b.push(`<p class="at-sub">${MP()?'':'Campaign view · '}Every hub below was built in the Dungeon Forge and published by its player. ${st.total?`<b>${fmt(st.total)}</b> hub${st.total===1?'':'s'} listed.`:''} Tap a hub for its preview, monsters and objectives.</p>`);
  if(st.err)b.push(`<div class="at-empty"><b>Atlas unavailable</b>${E(st.err)}</div>`);
@@ -10062,7 +10063,7 @@ function mineView(){
 function render(){if(!U.isOpen('atlp'))return;const b=body();b.innerHTML=st.view==='detail'&&st.sel?detailView(st.sel):listView();
  const q=b.querySelector('#at-q');if(q){q.oninput=()=>{clearTimeout(O._qt);O._qt=setTimeout(()=>{st.q=q.value.trim();load(true);setTimeout(()=>{const n=body().querySelector('#at-q');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},0)},380)};q.onkeydown=e=>e.stopPropagation()}}
 P.addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(t){st.sort=t.dataset.s;st.view='list';load(true);return}
- const a=e.target.closest('[data-a]');if(a){const k=a.dataset.a,row=st.sel;
+ const a=e.target.closest('[data-a]');if(a){const k=a.dataset.a,row=st.sel;if(k==='towers'){O.close();NCM_TOWERS.join();return;}
   if(k==='more'){st.page++;load(false)}else if(k==='back'){st.view='list';render()}
   else if(k==='like'&&row)like(row,!row.liked);else if(k==='play')play(a.dataset.id?(st.mine||row):row);else if(k==='prof'&&row){try{U.profile(row.id)}catch(x){}}
   else if(k==='pub'){O.publish(true)}else if(k==='vis'&&st.mine){const v=!st.mine.public;setPref(v);NET.send({t:'hubvis',public:v});st.mine.public=v;render();toast(v?'Your hub is listed in the Hub Atlas':'Your hub is unlisted','done')}
@@ -10746,11 +10747,12 @@ const base=()=>{let u=null;try{u=NET.url()}catch(e){}if(!u)return null;return St
 const cur=()=>{try{return JSON.parse(JSON.stringify({PROG,Hero}))}catch(e){return null}};
 
 /* ---------- merge (same rules as the server) ---------- */
-function mv(a,b,k){if(a===undefined||a===null)return b;if(b===undefined||b===null)return a;const low=/^(best|t|time|sec)$/.test(k||'');
+function mv(a,b,k,trail=''){if(a===undefined||a===null)return b;if(b===undefined||b===null)return a;const low=/^(best|t|time|sec)$/.test(k||'');
  if(typeof a==='number'&&typeof b==='number')return low?(a>0&&b>0?Math.min(a,b):Math.max(a,b)):Math.max(a,b);
  if(typeof a==='boolean'||typeof b==='boolean')return!!(a||b);
- if(Array.isArray(a)||Array.isArray(b))return(Array.isArray(a)&&Array.isArray(b))?(a.length>=b.length?a:b):a;
- if(typeof a==='object'&&typeof b==='object'){if('m' in a&&'v' in a&&'m' in b&&'v' in b)return b.m>a.m?b:a;const o={};for(const x of new Set([...Object.keys(a),...Object.keys(b)]))o[x]=mv(a[x],b[x],x);return o}return a}
+ if(Array.isArray(a)&&Array.isArray(b)&&/^_cx\.(r|f\.[^.]+\.e)$/.test(trail))return Array.from({length:Math.max(a.length,b.length)},(_,i)=>Math.max(Number.isFinite(a[i])?a[i]:0,Number.isFinite(b[i])?b[i]:0));
+  if(Array.isArray(a)||Array.isArray(b))return(Array.isArray(a)&&Array.isArray(b))?(a.length>=b.length?a:b):a;
+ if(typeof a==='object'&&typeof b==='object'){if('m' in a&&'v' in a&&'m' in b&&'v' in b)return b.m>a.m?b:a;const o={};for(const x of new Set([...Object.keys(a),...Object.keys(b)]))o[x]=mv(a[x],b[x],x,trail?trail+'.'+x:x);return o}return a}
 function merge(local,other){if(!other||!other.PROG)return local;if(!local||!local.PROG)return other;const A=local.PROG,B=other.PROG,R=mv(A,B,'');
  const HA=A._hero||{},HB=B._hero||{};R._hero={};for(const k of new Set([...Object.keys(HA),...Object.keys(HB)])){const a=HA[k],b=HB[k];R._hero[k]=!a?b:!b?a:(((b.lv|0)>(a.lv|0))||((b.lv|0)===(a.lv|0)&&(b.xp|0)>(a.xp|0)))?b:a}
  if('_stars' in A)R._stars=A._stars;else delete R._stars;return{PROG:R,Hero:local.Hero||other.Hero}}
@@ -10792,6 +10794,460 @@ try{const g=PROF.gate;PROF.gate=function(fn){return g.call(this,function(){fn&&f
 /* signing in (or switching account) during a session */
 try{NET.on_('welcome',()=>setTimeout(()=>sync('signin'),600))}catch(e){}
 return{sync,upload,merge,status:()=>Object.assign({},S_,{slot:slot(),signedIn:!!tok(),server:base()}),idbGet}})();
+</script>
+<script id="ncm-catalog">
+window.NCM_CATALOG={"stars_100":{"sku":"stars_100","name":"100 Stars","kind":"stars","stars":100,"price":0.99,"currency":"USD","tag":""},"stars_550":{"sku":"stars_550","name":"550 Stars","kind":"stars","stars":550,"price":4.99,"currency":"USD","tag":"+10%"},"stars_1200":{"sku":"stars_1200","name":"1200 Stars","kind":"stars","stars":1200,"price":9.99,"currency":"USD","tag":"+20%"},"stars_2600":{"sku":"stars_2600","name":"2600 Stars","kind":"stars","stars":2600,"price":19.99,"currency":"USD","tag":"+30%"},"stars_7000":{"sku":"stars_7000","name":"7000 Stars","kind":"stars","stars":7000,"price":49.99,"currency":"USD","tag":"Best value"},"champ_seraphine":{"sku":"champ_seraphine","name":"Seraphine","kind":"champion","heroes":["seraphine"],"price":2.99,"currency":"USD"},"champ_fenn":{"sku":"champ_fenn","name":"Fenn","kind":"champion","heroes":["fenn"],"price":2.99,"currency":"USD"},"champ_vesper":{"sku":"champ_vesper","name":"Vesper","kind":"champion","heroes":["vesper"],"price":2.99,"currency":"USD"},"champ_brigid":{"sku":"champ_brigid","name":"Brigid","kind":"champion","heroes":["brigid"],"price":2.99,"currency":"USD"},"champ_leander":{"sku":"champ_leander","name":"Leander","kind":"champion","heroes":["leander"],"price":2.99,"currency":"USD"},"champ_nyx":{"sku":"champ_nyx","name":"Nyx","kind":"champion","heroes":["nyx"],"price":2.99,"currency":"USD"},"champ_moros":{"sku":"champ_moros","name":"Moros","kind":"champion","heroes":["moros"],"price":2.99,"currency":"USD"},"champ_alita":{"sku":"champ_alita","name":"Alita","kind":"champion","heroes":["alita"],"price":5.99,"currency":"USD"},"champ_rhoka":{"sku":"champ_rhoka","name":"Rhoka","kind":"champion","heroes":["rhoka"],"price":5.99,"currency":"USD"},"champ_isolde":{"sku":"champ_isolde","name":"Isolde","kind":"champion","heroes":["isolde"],"price":2.99,"currency":"USD"},"champ_cassian":{"sku":"champ_cassian","name":"Cassian","kind":"champion","heroes":["cassian"],"price":2.99,"currency":"USD"},"champ_maeve":{"sku":"champ_maeve","name":"Maeve","kind":"champion","heroes":["maeve"],"price":2.99,"currency":"USD"},"champ_rook":{"sku":"champ_rook","name":"Rook","kind":"champion","heroes":["rook"],"price":2.99,"currency":"USD"},"champ_elara":{"sku":"champ_elara","name":"Elara","kind":"champion","heroes":["elara"],"price":2.99,"currency":"USD"},"champ_lucia":{"sku":"champ_lucia","name":"Lucia","kind":"champion","heroes":["lucia"],"price":5.99,"currency":"USD"},"champ_luxio":{"sku":"champ_luxio","name":"Luxio","kind":"champion","heroes":["luxio"],"price":5.99,"currency":"USD"},"champ_convex":{"sku":"champ_convex","name":"Convex Dialatus","kind":"champion","heroes":["convex"],"price":5.99,"currency":"USD"},"champ_prime":{"sku":"champ_prime","name":"The Prime Corinth","kind":"champion","heroes":["prime"],"price":5.99,"currency":"USD"},"bundle_corinth":{"sku":"bundle_corinth","name":"Corinthian Bundle","kind":"bundle","heroes":["lucia","luxio"],"skins":["lucia","luxio"],"price":10.99,"currency":"USD"}};
+</script>
+<script id="ncm-towers-engine">
+/* NCM Towers. Pure, deterministic match simulation shared by Node and offline play.
+ * All times are milliseconds. Production warm-up is always exactly 60,000 ms.
+ * No rendering, sockets, account progress or browser globals enter this module. */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.NCMTowersEngine=factory();})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const WARMUP=60000, WAVE_MS=25000, SIZE=192;
+const BASE={blue:{x:-68,z:60},red:{x:68,z:-60}}, TERMINAL={x:0,z:85};
+const PATHS=[ [BASE.blue,{x:-68,z:-48},{x:52,z:-60},BASE.red], [BASE.blue,BASE.red], [BASE.blue,{x:-52,z:60},{x:68,z:48},BASE.red] ];
+const LANES=['Top','Mid','Bottom'];
+const opposite=t=>t==='blue'?'red':'blue';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const HEROS=['starr','aurealius','willow','akira','talos','dante','seraphine','vesper','brigid','fenn','leander','nyx','moros','alita','rhoka','isolde','cassian','maeve','rook','elara','lucia','luxio','convex','prime'];
+const RANGED=new Set(['aurealius','willow','seraphine','fenn','leander','nyx','moros','alita','isolde','cassian','maeve','elara','convex']);
+const TANK=new Set(['talos','dante','brigid','rhoka','rook','luxio','prime']);
+function profile(hero){return{max:TANK.has(hero)?1060:850,damage:TANK.has(hero)?52:46,range:RANGED.has(hero)?14:4.2,armor:TANK.has(hero)?24:12,speed:8.8,rate:RANGED.has(hero)?750:650};}
+function route(team,lane){return team==='blue'?PATHS[lane]:PATHS[lane].slice().reverse();}
+function along(points,t){const lens=points.slice(1).map((p,i)=>dist(p,points[i])),total=lens.reduce((a,b)=>a+b,0);let x=t*total;for(let i=0;i<lens.length;i++){if(x<=lens[i]||i===lens.length-1){const k=clamp(x/lens[i],0,1);return{x:points[i].x+(points[i+1].x-points[i].x)*k,z:points[i].z+(points[i+1].z-points[i].z)*k};}x-=lens[i];}return{...points[0]};}
+function make(id,now,options={}){
+ const m={id,author:'NCM',kind:'ncm-towers',phase:'waiting',created:now,startAt:now+WARMUP,now,private:!!options.private,allowed:options.allowed||null,roster:{},units:{},structures:{},seq:0,waves:0,nextWave:now+WARMUP,winner:null,events:[],kills:{blue:0,red:0},lastEvent:0};
+ for(const team of ['blue','red']){
+  for(let lane=0;lane<3;lane++){
+   for(let tier=0;tier<3;tier++){const p=along(route(team,lane),[.42,.27,.14][tier]);const id=team+'-t'+lane+'-'+tier;m.structures[id]={id,kind:'tower',team,lane,tier,...p,hp:1500+tier*250,max:1500+tier*250,range:15,damage:115,cd:0,r:1.6};}
+   const p=along(route(team,lane),.07),id=team+'-i'+lane;m.structures[id]={id,kind:'inhibitor',team,lane,...p,hp:1000,max:1000,r:1.8};
+  }
+  for(let i=0;i<2;i++){const p=along(route(team,i===0?0:2),.035),id=team+'-g'+i;m.structures[id]={id,kind:'guard',team,...p,hp:1900,max:1900,range:15,damage:135,cd:0,r:1.7};}
+  const id=team+'-nexus';m.structures[id]={id,kind:'nexus',team,...BASE[team],hp:3200,max:3200,r:3.2};
+ }
+ // Neutral jungle camps: melee packs, a spell caster, and a stronger guardian.
+ for(const [i,p] of [{x:-32,z:18},{x:32,z:-18},{x:-30,z:-25},{x:30,z:25}].entries())spawnCamp(m,i,p);
+ return m;
+}
+function ev(m,type,data){m.events.push({n:++m.lastEvent,type,at:m.now,...data});if(m.events.length>50)m.events.shift();}
+function spawnCamp(m,i,p){const id='j'+i;m.units[id]={id,kind:'jungle',model:i%2?'hexer':'golem',team:'neutral',camp:i,...p,home:{...p},hp:i<2?700:1100,max:i<2?700:1100,damage:i<2?30:48,range:i%2?10:3,r:1,cd:0,speed:3.6};}
+function join(m,id,hero,name,now){
+ if(m.roster[id]){m.roster[id].connected=true;return m.roster[id];}
+ if(m.phase!=='waiting'||now>=m.startAt||m.private&&m.allowed&&!m.allowed.includes(id))return null;
+ const h=HEROS.includes(hero)?hero:'starr',p=profile(h);
+ const c={id,hero:h,name:String(name||'Champion').slice(0,32),team:null,kind:'champion',...TERMINAL,hp:p.max,max:p.max,armor:p.armor,damage:p.damage,range:p.range,speed:p.speed,rate:p.rate,r:.6,level:1,xp:0,gold:0,kills:0,deaths:0,assists:0,cd:{},connected:true,dead:false,bot:false,lastMove:now};
+ m.roster[id]=c;return c;
+}
+function selectTeam(m,id,team){const p=m.roster[id];if(!p||!['blue','red'].includes(team)||m.phase!=='waiting')return false;p.team=team;Object.assign(p,BASE[team]);p.lastMove=m.now;ev(m,'team',{id,team});return true;}
+function disconnect(m,id){const p=m.roster[id];if(p){p.connected=false;p.disconnectedAt=m.now;}}
+function vulnerable(m,s){
+ if(s.hp<=0)return false;
+ const ss=Object.values(m.structures).filter(x=>x.team===s.team);
+ if(s.kind==='tower')return !ss.some(x=>x.kind==='tower'&&x.lane===s.lane&&x.tier<s.tier&&x.hp>0);
+ if(s.kind==='inhibitor')return !ss.some(x=>x.kind==='tower'&&x.lane===s.lane&&x.hp>0);
+ const breach=ss.some(x=>x.kind==='inhibitor'&&x.hp<=0);
+ if(s.kind==='guard')return breach;
+ return breach&&!ss.some(x=>x.kind==='guard'&&x.hp>0);
+}
+function all(m){return [...Object.values(m.roster),...Object.values(m.units),...Object.values(m.structures)];}
+function entity(m,id){return m.roster[id]||m.units[id]||m.structures[id];}
+function alive(e){return e&&e.hp>0&&!e.dead&&(e.kind!=='champion'||e.team&&(e.connected||e.bot));}
+function move(m,id,x,z,now){const p=m.roster[id];if(!p||p.bot||!Number.isFinite(x)||!Number.isFinite(z)||!alive(p))return p;
+ if(!p.team){Object.assign(p,TERMINAL);return p;}
+ if(m.phase==='waiting'){if(dist({x,z},BASE[p.team])<=8){p.x=x;p.z=z;}return p;}
+ if(m.phase!=='playing')return p;
+ const dt=clamp((now-p.lastMove)/1000,.016,.35),d=dist(p,{x,z}),limit=p.speed*2.5*dt+1.2;
+ if(d>limit){const k=limit/d;p.x+=(x-p.x)*k;p.z+=(z-p.z)*k;}else{p.x=x;p.z=z;}
+ p.x=clamp(p.x,-90,90);p.z=clamp(p.z,-80,80);p.lastMove=now;return p;
+}
+function damage(m,source,target,value){if(!alive(target)||m.phase!=='playing'||source.team===target.team)return false;
+ if(m.structures[target.id]&&!vulnerable(m,target))return false;
+ if(target.kind==='champion'&&dist(target,BASE[target.team])<6)return false;
+ if(target.kind==='champion'&&target.rollUntil>m.now)return false;
+ const d=Math.round(value*(target.blocking?.4:1)*100/(100+(target.armor||0)));target.hp=Math.max(0,target.hp-d);target.lastHurt=m.now;target.lastSource=source.id;
+ if(target.kind==='jungle'){target.target=source.id;target.aggroUntil=m.now+7000;}
+ if(source.kind==='champion'&&target.kind==='champion'){source.aggroUntil=m.now+3500;source.attackedTeam=target.team;}
+ ev(m,'hit',{source:source.id,target:target.id,d});
+ if(target.hp<=0){
+  ev(m,'kill',{source:source.id,target:target.id,kind:target.kind,team:source.team});
+  if(target.kind==='champion'){target.dead=true;target.deaths++;target.respawnAt=m.now+8000+target.level*800;if(source.kind==='champion'){source.kills++;m.kills[source.team]++;}for(const p of Object.values(m.roster))if(p.team===source.team&&p!==source&&dist(p,target)<22){p.assists++;p.gold+=50;}}
+  else if(target.kind==='inhibitor')target.respawnAt=m.now+180000;
+  else if(target.kind==='jungle')target.respawnAt=m.now+45000;
+  if(target.kind==='nexus'){m.phase='ended';m.winner=source.team;m.endedAt=m.now;ev(m,'victory',{team:source.team});}
+  const gold=target.kind==='champion'?200:target.kind==='tower'||target.kind==='guard'?160:target.kind==='jungle'?100:25;
+  for(const p of Object.values(m.roster))if(p.team===source.team&&alive(p)&&dist(p,target)<30){p.gold+=gold;p.xp+=gold;if(p.xp>=p.level*130&&p.level<18){p.xp-=p.level*130;p.level++;p.max+=35;p.hp=Math.min(p.max,p.hp+100);p.damage+=3;ev(m,'level',{id:p.id,level:p.level});}}
+ }
+ return true;
+}
+function recall(m,id){const p=m.roster[id];if(!alive(p)||!p.team||m.phase!=='playing')return false;p.recall={at:m.now,x:p.x,z:p.z,hp:p.hp};return true;}
+function stance(m,id,flags){const p=m.roster[id];if(!p)return;p.blocking=!!(flags&2);if((flags&1)&&m.now>(p.rollCD||0)){p.rollUntil=m.now+330;p.rollCD=m.now+3200;}}
+function attack(m,id,targetId,slot=-1){const p=m.roster[id],t=entity(m,targetId);if(!alive(p)||!p.team||!alive(t)||p.team===t.team||m.phase!=='playing')return false;
+ slot=Number.isInteger(slot)&&slot>=0&&slot<5?slot:-1;const key=String(slot),range=slot>=0?Math.max(p.range,slot===3?17:12):p.range;
+ if(dist(p,t)>range+(t.r||.5)+1.5)return false;
+ if(slot===-1){if((p.cd[key]||0)>m.now)return false;p.cd[key]=m.now+p.rate;}
+ else{p.casts=p.casts||{};let c=p.casts[key];if(!c||m.now-c.at>450){if((p.cd[key]||0)>m.now)return false;c=p.casts[key]={at:m.now,targets:[]};p.cd[key]=m.now+[5500,8000,10500,20000,6500][slot];}if(c.targets.includes(t.id)||c.targets.length>=8)return false;c.targets.push(t.id);}
+ return damage(m,p,t,p.damage*(slot<0?1:[1.8,2,2.4,3.2,1.6][slot]));
+}
+function support(m,id,slot){const p=m.roster[id];if(!alive(p)||m.phase!=='playing'||(p.cd.support||0)>m.now)return false;if(!['lucia','seraphine','elara','isolde','aurealius'].includes(p.hero))return false;p.cd.support=m.now+12000;for(const a of Object.values(m.roster))if(a.team===p.team&&alive(a)&&dist(a,p)<12)a.hp=Math.min(a.max,a.hp+a.max*.12);ev(m,'heal',{id,slot});return true;}
+function spawnWave(m){m.waves++;const scale=1+Math.min(2,(m.now-m.startAt)/600000)*.35;
+ for(const team of ['blue','red'])for(let lane=0;lane<3;lane++){
+  const superMinion=m.structures[opposite(team)+'-i'+lane].hp<=0;
+  const types=['melee','melee','ranged',...(m.waves%3===0?['siege']:[]),...(superMinion?['super']:[])];
+  types.forEach((type,i)=>{const id='m'+(++m.seq),p=along(route(team,lane),.012);const hp={melee:200,ranged:140,siege:420,super:700}[type]*scale;m.units[id]={id,kind:'minion',type,model:type==='ranged'?'archer':type==='siege'||type==='super'?'golem':'mutant',team,lane,...p,hp,max:hp,damage:{melee:22,ranged:18,siege:60,super:72}[type]*scale,range:type==='ranged'||type==='siege'?10:2.2,r:type==='super'?.9:.5,speed:4.1,cd:m.now+i*180,waitUntil:m.now+i*550,wp:1};});
+ }
+ ev(m,'wave',{wave:m.waves});
+}
+function walk(e,p,speed,dt){const d=dist(e,p);if(d<.01)return;e.f=Math.atan2(p.x-e.x,p.z-e.z);const k=Math.min(1,speed*dt/d);e.x+=(p.x-e.x)*k;e.z+=(p.z-e.z)*k;}
+function index(m){const grid=new Map();for(const e of all(m)){if(!alive(e))continue;const key=Math.floor(e.x/20)+','+Math.floor(e.z/20);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(e);}m._grid=grid;}
+function nearby(m,u,r){if(!m._grid)return all(m);const out=[],cx=Math.floor(u.x/20),cz=Math.floor(u.z/20),n=Math.ceil((r+4)/20);for(let x=cx-n;x<=cx+n;x++)for(let z=cz-n;z<=cz+n;z++){const a=m._grid.get(x+','+z);if(a)out.push(...a);}return out;}
+function targetFor(m,u,aggro=14){const enemies=nearby(m,u,aggro).filter(e=>alive(e)&&e.id!==u.id&&e.team!==u.team&&e.team!=='neutral'&&(!m.structures[e.id]||vulnerable(m,e)));
+ const near=enemies.filter(e=>dist(u,e)<=aggro+(e.r||0));
+ near.sort((a,b)=>{
+  const rank=e=>u.kind==='tower'||u.kind==='guard'?(e.kind==='champion'&&e.aggroUntil>m.now&&e.attackedTeam===u.team?-10:e.kind==='minion'?0:2):e.kind==='minion'?0:e.kind==='champion'?1:2;
+  return rank(a)-rank(b)||dist(u,a)-dist(u,b);
+ });return near[0]||null;}
+function start(m){
+ m.phase='playing';const humans=Object.values(m.roster).filter(p=>p.connected&&!p.bot);
+ for(const p of humans)if(!p.team){const blue=Object.values(m.roster).filter(x=>x.team==='blue').length,red=Object.values(m.roster).filter(x=>x.team==='red').length;selectAtStart(m,p,blue<=red?'blue':'red');}
+ if(humans.length===1){const p=humans[0],h=HEROS[Math.floor((m.random?m.random():Math.random())*HEROS.length)%HEROS.length],s=profile(h);m.roster['bot-'+m.id]={id:'bot-'+m.id,hero:h,name:'NCM '+h,kind:'champion',team:opposite(p.team),...BASE[opposite(p.team)],...s,hp:s.max,r:.6,level:1,xp:0,gold:0,kills:0,deaths:0,assists:0,connected:true,bot:true,dead:false,lane:1,wp:1,cd:{}};}
+ ev(m,'start',{});
+}
+function selectAtStart(m,p,team){p.team=team;Object.assign(p,BASE[team]);}
+function botTick(m,b,dt){
+ const foes=Object.values(m.roster).filter(x=>alive(x)&&x.team!==b.team),closest=foes.sort((a,c)=>dist(b,a)-dist(b,c))[0];
+ const danger=Object.values(m.structures).find(s=>s.team!==b.team&&alive(s)&&s.range&&dist(b,s)<s.range+3&&!Object.values(m.units).some(u=>u.team===b.team&&alive(u)&&dist(u,s)<s.range));
+ if(b.hp<b.max*.28)b.retreating=true;if(b.retreating&&b.hp>b.max*.85)b.retreating=false;
+ if(b.retreating||danger){const back=along(route(b.team,b.lane),.02);walk(b,back,b.speed*1.1,dt);b.state='retreat';return;}
+ const intruder=foes.find(p=>dist(p,BASE[b.team])<26);if(intruder&&dist(b,intruder)>18){walk(b,intruder,b.speed,dt);b.state='defend';return;}
+ let t=closest&&dist(b,closest)<18&&dist(closest,BASE[closest.team])>7?closest:targetFor(m,b,18);
+ if(t){b.state='combat';if(dist(b,t)>b.range*.85+(t.r||0)){walk(b,t,b.speed,dt);}else if(b.range>6&&dist(b,t)<5){const d=dist(b,t)||1;walk(b,{x:b.x+(b.x-t.x)/d*5,z:b.z+(b.z-t.z)/d*5},b.speed*.8,dt);}
+  attack(m,b.id,t.id);if(t.kind==='champion'){const slot=b.hp<b.max*.5?3:0;attack(m,b.id,t.id,slot);support(m,b.id,1);}return;
+ }
+ b.state='push';const path=route(b.team,b.lane);if(dist(b,path[b.wp])<3)b.wp=Math.min(path.length-1,b.wp+1);walk(b,path[b.wp],b.speed*.75,dt);
+ // Rotate toward a lane whose outer tower still stands; use a safe path through base.
+ if(m.now>(b.rotateAt||m.startAt+90000)){b.rotateAt=m.now+90000;b.lane=(b.lane+1)%3;b.wp=1;}
+}
+function tick(m,now){
+ const dt=clamp((now-m.now)/1000,0,.25);m.now=now;
+ if(m.phase==='waiting'){if(now<m.startAt)return;if(!Object.values(m.roster).some(p=>p.connected))return;start(m);}
+ if(m.phase!=='playing')return;
+ if(now>=m.nextWave){spawnWave(m);m.nextWave=now+WAVE_MS;}
+ index(m);
+ for(const p of Object.values(m.roster)){
+  if(p.dead&&now>=p.respawnAt){p.dead=false;p.hp=p.max;Object.assign(p,BASE[p.team]);p.wp=1;p.lastMove=now;ev(m,'respawn',{id:p.id});}
+  if(!alive(p))continue;
+  if(p.recall){const r=p.recall;if(dist(p,r)>1||p.hp<r.hp)p.recall=null;else if(now-r.at>=5000){Object.assign(p,BASE[p.team]);p.lastMove=now;p.recall=null;ev(m,'recall',{id:p.id});}}
+  if(dist(p,BASE[p.team])<8)p.hp=Math.min(p.max,p.hp+p.max*.15*dt);
+  if(p.bot)botTick(m,p,dt);
+  p.gold+=dt*1.2;
+ }
+ for(const s of Object.values(m.structures)){
+  if(s.kind==='inhibitor'&&s.hp<=0&&now>=s.respawnAt){s.hp=s.max;ev(m,'rebuild',{id:s.id});}
+  if(s.hp<=0||!s.range)continue;
+  const t=targetFor(m,s,s.range);s.target=t&&t.id||null;
+  if(t&&dist(s,t)<=s.range+(t.r||0)&&now>=s.cd){s.cd=now+1050;damage(m,s,t,s.damage);ev(m,'shot',{source:s.id,target:t.id});}
+ }
+ for(const u of Object.values(m.units)){
+  if(!alive(u)){if(u.kind==='jungle'){if(now>=u.respawnAt)spawnCamp(m,u.camp,u.home);}else delete m.units[u.id];continue;}
+  if(u.kind==='jungle'){
+   let t=entity(m,u.target);if(!alive(t)||u.aggroUntil<now||dist(u,u.home)>15){u.target=null;walk(u,u.home,u.speed,dt);if(dist(u,u.home)<1)u.hp=Math.min(u.max,u.hp+dt*100);continue;}
+   if(dist(u,t)>u.range)walk(u,t,u.speed,dt);else if(now>=u.cd){u.cd=now+1500;damage(m,u,t,u.damage);ev(m,'shot',{source:u.id,target:t.id});}continue;
+  }
+  if(now<u.waitUntil)continue;
+  const t=targetFor(m,u,13);
+  if(t){u.target=t.id;if(dist(u,t)>u.range+(t.r||0))walk(u,t,u.speed,dt);else if(now>=u.cd){u.cd=now+1200;damage(m,u,t,u.damage);if(u.range>5)ev(m,'shot',{source:u.id,target:t.id});}}
+  else{u.target=null;const path=route(u.team,u.lane);if(dist(u,path[u.wp])<2)u.wp=Math.min(path.length-1,u.wp+1);walk(u,path[u.wp],u.speed,dt);}
+ }
+}
+function snapshot(m){return{id:m.id,kind:m.kind,author:m.author,phase:m.phase,now:m.now,startAt:m.startAt,waves:m.waves,winner:m.winner,private:m.private,kills:{...m.kills},roster:Object.values(m.roster).map(p=>({id:p.id,kind:'champion',name:p.name,hero:p.hero,team:p.team,x:p.x,z:p.z,hp:p.hp,max:p.max,level:p.level,gold:Math.floor(p.gold),kills:p.kills,deaths:p.deaths,assists:p.assists,dead:p.dead,respawnAt:p.respawnAt,connected:p.connected,bot:p.bot,state:p.state||'',range:p.range})),structures:Object.values(m.structures).map(s=>({...s,vulnerable:vulnerable(m,s)})),units:Object.values(m.units).map(u=>({id:u.id,kind:u.kind,model:u.model,team:u.team,lane:u.lane,x:u.x,z:u.z,hp:u.hp,max:u.max,r:u.r,f:u.f||0,target:u.target})),events:m.events.slice(-35)};}
+return{WARMUP,WAVE_MS,SIZE,BASE,TERMINAL,PATHS,LANES,HEROS,profile,opposite,route,along,make,join,selectTeam,disconnect,move,attack,support,tick,snapshot,vulnerable,entity,damage,recall,stance};
+});
+
+</script>
+<script id="ncm-progress-fixes">
+/* Reconcile only counters that can be recovered from actual saved bestiary data. */
+const NCM_PROGRESS=(()=>{
+function reconcile(){
+ const c=CDX.data(),counts=[0,0,0,0,0];let modifiers=0;
+ for(const f of Object.values(c.f)){if(!f||typeof f!=='object')continue;f.e=Array.from({length:4},(_,i)=>Number.isFinite(f.e&&f.e[i])?Math.max(0,f.e[i]):0);f.mods=Number.isFinite(f.mods)?Math.max(0,f.mods):0;modifiers+=f.mods;for(let i=0;i<4;i++)counts[i+1]+=f.e[i];}
+ for(let i=1;i<=4;i++)c.r[i]=Math.max(c.r[i]||0,counts[i]);
+ c.g.elites=Math.max(Number.isFinite(c.g.elites)?c.g.elites:0,c.r.slice(1).reduce((a,b)=>a+b,0)+modifiers);
+ return c;
+}
+const load=loadProg;loadProg=function(){const r=load.apply(this,arguments);reconcile();return r;};
+const render=CDX.render;CDX.render=function(){reconcile();return render.apply(this,arguments);};
+return{reconcile};
+})();
+
+</script>
+<script id="ncm-cash-shop">
+/* Cash shop and unified Wix checkout: a SKU, never a browser price, crosses the bridge. */
+const NCM_SHOP=(()=>{
+const catalog=window.NCM_CATALOG,products=Object.values(catalog),O={busy:false,message:null};
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=p=>'$'+p.price.toFixed(2),fmt=n=>Math.round(n||0).toLocaleString();
+const token=()=>{const a=NET.acct&&NET.acct();return a&&a.token||''};
+const origins=()=>((window.NCA_CONFIG||{}).wixOrigins||[]);
+function parentOrigin(){try{const o=new URL(document.referrer).origin;if(origins().includes(o))return o;}catch(e){}return origins()[0]||'';}
+function post(m){const origin=parentOrigin();if(!origin)throw new Error('Configure the Wix site origin in NCA_CONFIG.wixOrigins.');window.parent.postMessage({source:'nca',...m},origin);}
+function ready(){if(WIX.embedded)try{post({type:'ready',gameToken:token()})}catch(e){}}
+let active=null;
+function finish(result){if(!active)return;const a=active;active=null;clearTimeout(a.timer);O.busy=false;O.message={t:result.ok?(result.external?'Checkout opened. Confirm payment on the website.':result.test?'Test purchase delivered.':result.pending?'Payment is processing. Your purchase will arrive after confirmation.':'Purchase confirmed and delivered.'):result.error||'Payment was not completed.',bad:!result.ok};try{a.cb&&a.cb(result)}finally{O.refresh();}}
+WIX.buy=function(sku,cb){
+ if(!Object.prototype.hasOwnProperty.call(catalog,sku))return cb&&cb({ok:false,error:'Unknown shop item.'});
+ if(active)return cb&&cb({ok:false,error:'Finish your current checkout first.'});
+ if(!token()||!NET.authed)return cb&&cb({ok:false,error:'Sign in to Multiplayer before purchasing so delivery reaches your account.'});
+ const p=catalog[sku];
+ if(p.heroes&&p.heroes.every(k=>!UNL.locked(k))&&(!p.skins||p.skins.every(k=>CORI.ownsSkin(k))))return cb&&cb({ok:false,error:'You already own this item.'});
+ const requestId='ncm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+ active={requestId,cb,timer:setTimeout(()=>finish({ok:false,error:'Checkout timed out. Confirm your order status before purchasing again.'}),240000)};O.busy=true;O.message=null;
+ if(WIX.test){if(!NET.devGrant)return finish({ok:false,error:'Test purchases require DEV_GRANT=1 on a test server.'});NET.send(p.stars?{t:'devgrant',n:p.stars}:{t:'devbuy',sku});return setTimeout(()=>finish({ok:true,test:true}),300);}
+ if(WIX.embedded){try{post({type:'buy',sku,requestId,gameToken:token()});}catch(e){finish({ok:false,error:e.message})}O.refresh();return;}
+ const url=(window.NCA_CONFIG||{}).shopUrl;
+ if(url){const tab=window.open(url+(url.includes('?')?'&':'?')+'sku='+encodeURIComponent(sku),'_blank','noopener');finish({ok:true,external:true});return;}
+ finish({ok:false,error:'The Wix checkout is not connected. Install the included Wix files and open the game on its Wix page.'});
+};
+addEventListener('message',e=>{const m=e.data;if(!WIX.embedded||e.source!==window.parent||!origins().includes(e.origin)||!m||m.source!=='wix')return;
+ if(m.type==='buyResult'&&active&&m.requestId===active.requestId)finish(m);
+ if(m.type==='shopReady')O.linked=!!m.linked;
+ if(m.type==='focusSku'&&catalog[m.sku]){O.message={t:'Selected '+catalog[m.sku].name+'. Choose Buy to confirm checkout.'};O.open();}
+});
+NET.on_('welcome',()=>{ready();O.refresh()});NET.on_('msg:wix_linked',()=>{NET.wixLinked=true;O.refresh()});
+NET.on_('msg:ent',()=>O.refresh());NET.on_('stars',()=>O.refresh());setTimeout(ready,1000);
+O.render=function(msg,b){b=b||document.querySelector('#shpp .nb');if(!b)return;if(msg)O.message=msg;
+ const owned=p=>p.heroes&&p.heroes.every(k=>!UNL.locked(k))&&(!p.skins||p.skins.every(k=>CORI.ownsSkin(k)));
+ const button=p=>`<button class="pb sm" data-sku="${p.sku}" ${O.busy||owned(p)?'disabled':''}>${owned(p)?'✓ Owned':money(p)+' · Buy'}</button>`;
+ const stars=products.filter(p=>p.kind==='stars'),champs=products.filter(p=>p.kind==='champion'),bundle=catalog.bundle_corinth;
+ b.innerHTML=`<div class="row"><b style="font:800 21px var(--fs);color:var(--go)">★ ${fmt(PROG._stars)}</b><span class="mu">Your stars</span>${WIX.test?'<strong>TEST CHECKOUT</strong>':''}</div>
+ <p class="mu">Buy stars or unlock champions directly. Purchases are delivered to your signed-in game account after Wix confirms payment. Prices in USD.</p>
+ <h4>Star packages</h4>${stars.map(p=>`<div class="li"><b>★ ${fmt(p.stars)}</b><small style="color:var(--gr)">${E(p.tag||'')}</small><span class="sp"></span>${button(p)}</div>`).join('')}
+ <h4>Rise of the Corinthians</h4><div class="li"><div><b>${E(bundle.name)}</b><small>Lucia + Luxio + both alternate designs · Save $0.99</small></div><span class="sp"></span>${button(bundle)}</div>
+ <h4>Champion unlocks</h4><p class="mu">Standard champions $2.99. The Prime Corinth, Luxio, Lucia, Convex Dialatus, Rhoka and Alita $5.99. You can also unlock every champion with stars.</p>
+ <div class="ncm-shop-grid">${champs.map(p=>`<div class="ncm-shop-card"><b>${E(p.name)}</b><small>★ ${fmt(UNL.PRICE[p.heroes[0]])} or ${money(p)}</small><div>${button(p)} <button class="pb sm ghost" data-ncm-star="${p.heroes[0]}" ${UNL.locked(p.heroes[0])?'':'disabled'}>${UNL.locked(p.heroes[0])?'Use stars':'✓ Unlocked'}</button></div></div>`).join('')}</div>
+ <p role="status" style="color:${O.message&&O.message.bad?'#ff8a8a':'#6dff9d'}">${E(O.message&&O.message.t||O.busy&&'Checkout is open…'||'')}</p>`;
+};
+O.refresh=()=>{if(NETUI.isOpen('shpp'))O.render();};
+O.open=()=>HUBB.openShop();
+document.addEventListener('click',e=>{const buy=e.target.closest('[data-ncm-buy]');if(buy){e.preventDefault();e.stopPropagation();WIX.buy(buy.dataset.ncmBuy,r=>{toast(r.ok?'Waiting for confirmed purchase delivery…':E(r.error),r.ok?'':'bad')});return;}
+ const st=e.target.closest('[data-ncm-star]');if(st){UNL.buy(st.dataset.ncmStar);O.refresh();}},true);
+const oldBuy=UNL.buy;UNL.buy=function(k){if(!UNL.locked(k))return false;if(NET.mp()&&NET.authed){NET.send({t:'champbuy',hero:k});return false;}return oldBuy(k);};
+NET.on_('msg:champbought',m=>{if(!m.ok)return toast(E(m.error),'bad');PROG._unl=PROG._unl||{};PROG._unl[m.hero]=1;saveProg();if(document.getElementById('hsel').classList.contains('on'))renderHeroSel(false);O.refresh();toast('<b>'+E(KITS[m.hero].name)+'</b> unlocked with stars.');});
+function top(){if(document.getElementById('ncm-shop-btn'))return;const btn=document.createElement('button');btn.id='ncm-shop-btn';btn.className='ib2';btn.textContent='★ Cash shop';btn.onclick=O.open;document.getElementById('herobtn').after(btn);}
+top();
+const style=document.createElement('style');style.textContent='.ncm-shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.ncm-shop-card{padding:13px;border:1px solid var(--ln);border-radius:12px;background:rgba(255,255,255,.035)}.ncm-shop-card>b,.ncm-shop-card>small{display:block;margin-bottom:7px}.ncm-shop-card>small{color:var(--go)}';document.head.appendChild(style);
+return O;
+})();
+
+</script>
+<script id="ncm-sky-enemies">
+/* Three new low-hover flyers, built from the game's geometry/material vocabulary. */
+const NCM_SKY=(()=>{
+const H=HUB,defs={
+ riftmanta:{name:'Rift Manta',desc:'An indigo sky-ray with luminous cyan fins. Circles, flashes its eyes, then dives in a short, dodgeable double slash.',color:0x35daff,body:0x263c76,ai:{hp:38,spd:5,r:.5,h:1.5,agr:20,leash:34,dmg:7,arm:0,fly:1,ai:'fast',dash:12,dashT:.3,tele:.6,reach:1,cdA:1.8,ring:5,dashR:8}},
+ stormskimmer:{name:'Storm Skimmer',desc:'A jade crystal-winged sprite that kites at range and fires a three-bolt electric fan. Its casting glow warns you to sidestep.',color:0x8affdc,body:0x224e48,ai:{hp:52,spd:3.3,r:.44,h:1.8,agr:24,leash:36,dmg:8,arm:2,fly:1,ai:'archer',lo:7,hi:13,draw:.85,rate:2.8,n:3,spread:.3,pspd:13,pcol:0x8affdc,psize:.16}},
+ duskvespid:{name:'Dusk Vespid',desc:'A black-and-amber rift hornet with four violet wings. Hovers while marking the ground with delayed venom sigils; leave the circles before they erupt.',color:0xffb848,body:0x322342,ai:{hp:66,spd:3.7,r:.48,h:1.6,agr:23,leash:36,dmg:10,arm:6,fly:1,ai:'hexer',lo:7,hi:12,rate:3.2,bursts:2,brad:1.7,btime:1.15}}
+};
+function material(c,glow){return new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.65,metalness:.15,emissive:glow?c:0,emissiveIntensity:glow?.8:0});}
+function model(key){const d=defs[key],g=new THREE.Group(),body=new THREE.Group();g.add(body);const dark=material(d.body),bright=material(d.color,true),bone=material(0xbfcfea);
+ const mesh=(geo,mat,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);body.add(m);return m;};
+ mesh(new THREE.IcosahedronGeometry(.55,1),dark,0,.85,0,key==='riftmanta'?1.15:.75,.6,key==='riftmanta'?1.4:1);
+ for(const side of[-1,1])mesh(new THREE.SphereGeometry(.1,8,5),bright,side*.2,.99,.43);
+ const wings=[];
+ for(let i=0;i<(key==='duskvespid'?4:2);i++){const side=i%2?1:-1,wing=new THREE.Group();wing.position.set(side*.22,.95,i>1?-.34:-.05);body.add(wing);
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, side*(key==='riftmanta'?1.8:1.25),.1,-.65,side*.6,0,.6],3));geo.computeVertexNormals();const wm=new THREE.MeshStandardMaterial({color:key==='duskvespid'?0xb47bff:d.color,emissive:d.color,emissiveIntensity:.3,transparent:true,opacity:.8,side:THREE.DoubleSide,flatShading:true});wing.add(new THREE.Mesh(geo,wm));
+  const spar=new THREE.Mesh(new THREE.CylinderGeometry(.025,.04,1.5,5),bone);spar.rotation.z=side*1.35;spar.position.set(side*.6,0,-.22);wing.add(spar);wings.push({wing,side});}
+ for(let i=0;i<4;i++){const m=mesh(new THREE.ConeGeometry(.13-i*.02,.55,5),i%2?bright:dark,0,.7-i*.06,-.5-i*.32);m.rotation.x=-Math.PI/2;}
+ if(key==='stormskimmer'){for(let i=0;i<5;i++){const c=mesh(new THREE.OctahedronGeometry(.17,0),bright,Math.sin(i*1.25)*.6,1.3+i*.12,Math.cos(i*1.25)*.5);c.userData.anim=(o,t)=>{o.rotation.y=t*2;};}}
+ if(key==='duskvespid'){const abdomen=mesh(new THREE.SphereGeometry(.4,10,6),bright,0,.8,-.4,1,.8,1.6);for(let i=0;i<3;i++){const ring=mesh(new THREE.TorusGeometry(.31,.06,5,10),dark,0,.8,-.25-i*.16);ring.rotation.x=.1;}}
+ body.userData.anim=(o,t)=>{o.position.y=Math.sin(t*3)*.08;for(const w of wings)w.wing.rotation.z=w.side*(.15+Math.sin(t*(key==='duskvespid'?22:8))*.32);};
+ g.userData.rig={body,core:body};return g;
+}
+for(const [key,d] of Object.entries(defs)){EDEF[key]={...d.ai,hc:d.color};H.NE[key]={n:d.name,d:d.desc,mk:()=>model(key),D:EDEF[key]};H.ENB[key]=()=>model(key);H.def(key,'Creatures',d.name,d.desc,H.ENB[key],{});if(!H.ENEMY_KINDS.includes(key))H.ENEMY_KINDS.push(key);
+ if(CDX.BIO)CDX.BIO[key]={b:d.desc,a:key==='riftmanta'?[['Dive slash','Circles and telegraphs a short dash, like the Ember Imp. Roll sideways.']]:key==='stormskimmer'?[['Electric fan','Three visible projectiles; close the distance or sidestep.']]:[['Venom sigils','Delayed ground bursts. Move out of the marked circles.']]};}
+function migrate(){let changed=0;for(const c of CHAPTERS.filter(c=>c.n<=7)){
+ const mix=c.n<3?['riftmanta','stormskimmer']:['riftmanta','stormskimmer','duskvespid'];for(const k of mix)if(!c.pool.includes(k))c.pool.push(k);
+ const sc=DB.scenes[c.id];if(!sc||sc.skyV===1)continue;const sp=sc.objs.filter(o=>o.k==='spawner'&&o.d&&o.d.tag!=='summon');
+ // Replace kinds, preserving IDs, quest tags, counts, room scaling and saved kills.
+ let j=0;sp.forEach((o,i)=>{if(i%3===0||i<Math.min(2,sp.length))o.d.kind=mix[((j++)+c.n-1)%mix.length];});sc.skyV=1;changed++;
+ }return changed;}
+const oldEnsure=ensureChapters;ensureChapters=function(){const result=oldEnsure.apply(this,arguments);migrate();return result;};
+const spawn=spawnEnemy;spawnEnemy=function(kind,x,z,tag,key,opt){const e=spawn.apply(this,arguments);if(e&&defs[e.kind]){e.hover=.7;e.fly=true;}return e;};
+return{defs,migrate,model};
+})();
+
+</script>
+<script id="ncm-ncm-towers">
+/* NCM Towers presentation. The same engine runs on the server, or locally in Campaign.
+ * Existing weapons/abilities hit enemy proxies; only the engine may change match HP.
+ * Story NPC companions and co-op host simulation never control these match actors. */
+const NCM_TOWERS=(()=>{
+const E=NCMTowersEngine,O={active:false,online:false,state:null,local:null,entities:new Map(),lastEvent:0,lastSnapshot:0,castSlot:-1,castUntil:0};
+const ID='ncm-towers',col=t=>t==='blue'?0x45baff:t==='red'?0xff526c:0xffd064,css=t=>'#'+col(t).toString(16).padStart(6,'0');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const active=()=>O.active&&S&&S.id===ID,me=()=>O.state&&O.state.roster.find(x=>x.id===(O.online?NET.me&&NET.me.id:'local'));
+function lineDistance(x,z,a,b){const dx=b.x-a.x,dz=b.z-a.z,k=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a.x-dx*k,z-a.z-dz*k);}
+function pathDistance(x,z){let d=1e6;for(const path of E.PATHS)for(let i=1;i<path.length;i++)d=Math.min(d,lineDistance(x,z,path[i-1],path[i]));return d;}
+function mat(c,em){return new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.65,metalness:.25,emissive:em?c:0,emissiveIntensity:em?.6:0});}
+function structure(s){const g=new THREE.Group(),stone=mat(s.team==='red'?0x392d40:0x293d57),metal=mat(col(s.team)),glow=mat(col(s.team),true);
+ const add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;};
+ if(s.kind==='nexus'){
+  add(new THREE.CylinderGeometry(3.5,4,.6,10),stone,0,.3,0);add(new THREE.CylinderGeometry(2.2,2.7,1.1,8),metal,0,1.1,0);
+  const core=add(new THREE.OctahedronGeometry(2,0),glow,0,3.6,0);core.scale.set(.8,1.5,.8);core.userData.anim=(o,t)=>{o.rotation.y=t*.5;o.position.y=3.6+Math.sin(t*2)*.15;};
+  for(let i=0;i<3;i++){const ring=add(new THREE.TorusGeometry(2.5+i*.3,.05,6,40),glow,0,2.6+i*.6,0);ring.rotation.x=Math.PI/2;ring.userData.noOutline=1;}
+ }else if(s.kind==='inhibitor'){
+  add(new THREE.CylinderGeometry(1.8,2.2,.5,8),stone,0,.25,0);const core=add(new THREE.OctahedronGeometry(1.1,0),glow,0,1.5,0);core.scale.y=1.4;core.userData.anim=(o,t)=>{o.rotation.y=t;};
+ }else{
+  add(new THREE.CylinderGeometry(1.6,2,.6,8),stone,0,.3,0);add(new THREE.CylinderGeometry(.85,1.3,3.8,8),stone,0,2.4,0);add(new THREE.CylinderGeometry(1.4,1.1,.5,8),metal,0,4.4,0);
+  const core=add(new THREE.OctahedronGeometry(.65,0),glow,0,5.2,0);core.userData.anim=(o,t)=>{o.rotation.y=t*.9;};
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;add(new THREE.BoxGeometry(.3,.8,.3),metal,Math.cos(a)*1.1,4.9,Math.sin(a)*1.1);}
+ }
+ return g;
+}
+function terminalModel(){const g=structure({kind:'inhibitor',team:'blue'});const other=new THREE.Mesh(new THREE.OctahedronGeometry(.55),mat(col('red'),true));other.position.set(1,2,0);g.add(other);return g;}
+HUB.def('ncm_terminal','Town','Towers team terminal','Choose your Red or Blue team for NCM Towers.',terminalModel,{col:[]});
+O.ensureMap=function(){
+ if(DB.scenes[ID]&&DB.scenes[ID].ncmVersion===1)return DB.scenes[ID];
+ const sc=mkScene({id:ID,name:'NCM Towers',type:'dungeon',theme:'codex',mood:'dawn',ground:'grass',w:192,d:200,tier:1,ncmVersion:1,gen:true,load:'all',spawn:{x:0,z:87,r:Math.PI},fog:.25,fx:{fireflies:0,dust:0,mist:0,leaves:0,snow:0,ash:0},desc:'NCM official template — three lanes, jungle camps and Red vs Blue nexus siege.'});
+ flatTerrain(sc,(x,z)=>{const path=pathDistance(x,z),base=Math.min(Math.hypot(x+68,z-60),Math.hypot(x-68,z+60));return{h:0,p:base<13||path<4.5||Math.hypot(x,z-86)<9?1:Math.sin(x*.12)*Math.cos(z*.1)>.1?2:3};});
+ sc.objs.push(newObj('ncm_terminal',0,83),newObj('portalS',0,93,{r:Math.PI,d:{label:'RETURN TO HUB',target:'hub'}}));
+ const random=rngS(883711);for(let i=0;i<165;i++){const x=(random()-.5)*166,z=(random()-.5)*145;
+  if([{x:-32,z:18},{x:32,z:-18},{x:-30,z:-25},{x:30,z:25}].some(p=>Math.hypot(x-p.x,z-p.z)<7))continue;
+  if(pathDistance(x,z)<8||Math.min(Math.hypot(x+68,z-60),Math.hypot(x-68,z+60))<16||Math.hypot(x,z-85)<14)continue;
+  const k=i%8===0?'crystals':i%5===0?'rocks':i%3===0?'bush':'tree';sc.objs.push(newObj(k,x,z,{s:k==='tree'?.7+random()*.5:.6+random()*.7,r:random()*6.28}));}
+ for(const b of Object.values(E.BASE)){sc.objs.push(newObj('brazier',b.x-9,b.z),newObj('brazier',b.x+9,b.z));}
+ DB.scenes[ID]=sc;if(!DB.order.includes(ID))DB.order.push(ID);return sc;
+};
+O.atlasCard=()=>`<div class="ncm-template"><div class="ncm-template-map">${mapSvg()}</div><div><small>OFFICIAL TEMPLATE · AUTHOR NCM</small><h2>NCM Towers</h2><p>Choose Red or Blue, push three lanes with your minions, clear the towers and inhibitors, and destroy the enemy nexus. Explore the jungle for match gold and XP.</p><p class="mu">Party ready check · Private party instances · Open solo lobbies · 60-second warm-up · Solo AI champion · No lobby player cap</p><button class="pb" data-a="towers">▶ Play NCM Towers</button><p class="mu">Campaign runs a local match. Multiplayer joins the live matchmaker.</p></div></div>`;
+function mapSvg(){const path=p=>p.map((v,i)=>(i?'L':'M')+(v.x+96)+','+(v.z+100)).join(' ');return `<svg viewBox="0 0 192 200" aria-label="Three lanes between the Red and Blue nexus"><rect width="192" height="200" rx="12" fill="#102326"/>${E.PATHS.map(p=>`<path d="${path(p)}" fill="none" stroke="#a39172" stroke-width="5"/>`).join('')}<circle cx="28" cy="160" r="8" fill="${css('blue')}"/><circle cx="164" cy="40" r="8" fill="${css('red')}"/><text x="48" y="29" fill="#b9e2cf" font-size="11">NCM TOWERS</text></svg>`;}
+O.join=function(){
+ if(NET.mp()){
+  if(!NET.authed){NET.ensure(true);toast('Connect to Multiplayer, then choose NCM Towers in the Atlas.','bad');return;}
+  if(NET.party&&NET.party.leader!==NET.me.id){toast('The party leader starts the NCM Towers ready check.','bad');return;}
+  O.ensureMap();NET.send({t:'towers',op:'join'});return;
+ }
+ O.ensureMap();O.online=false;O.local=E.make('local-'+Date.now(),Date.now());E.join(O.local,'local',Hero.key,KITS[Hero.key].name,Date.now());O.active=true;O.lastEvent=0;O.state=E.snapshot(O.local);NET.inst=null;enterMap();
+};
+function enterMap(){
+ try{ATLAS.close();NETUI.close('ntteam');}catch(e){}
+ O.savedStats={max:P.max,armor:P.armor,pm:P.pm,mm:P.mm,mv:P.mv,as:P.as};
+ if(MODE!=='play')setMode('play');O.loading=true;try{loadScene(ID,{});}finally{O.loading=false;}window.__pause=false;O.lastSnapshot=performance.now();
+ setTimeout(()=>{if(active()&&!me()?.team)O.openTerminal();},500);
+ titleCard('NCM OFFICIAL TEMPLATE','NCM Towers','Choose your team · Minions march exactly one minute after entry');
+}
+NET.on_('msg:towers_enter',m=>{
+ const same=active()&&O.online&&O.matchId===m.inst;O.online=true;O.active=true;O.matchId=m.inst;NET.inst={key:m.inst,scene:ID};O.ensureMap();
+ if(!same){O.state=null;O.lastEvent=0;enterMap();}
+});
+NET.on_('msg:towers_state',m=>{if(!O.online||!O.active||!m.state||m.state.id!==O.matchId)return;receive(m.state);});
+NET.on_('msg:towers_warp',m=>{if(active())warp(m.x,m.z);});
+NET.on_('welcome',()=>{if(O.online&&active()&&O.matchId){NET.inst={key:O.matchId,scene:ID};NET.send({t:'join',scene:ID,inst:O.matchId});}});
+function warp(x,z){P.x=x;P.z=z;P.y=RT.terr.H(x,z)+.12;P.vx=P.vz=P.kx=P.kz=0;P.vy=0;P.safe={x,y:P.y,z};if(heroG)heroG.position.set(P.x,P.y,P.z);}
+function choose(team){if(!active())return;if(O.online)NET.send({t:'towers',op:'team',team});else if(E.selectTeam(O.local,'local',team)){receive(E.snapshot(O.local));warp(E.BASE[team].x,E.BASE[team].z);}NETUI.close('ntteam');window.__pause=false;}
+const teamPanel=NETUI.mk('ntteam','NCM TOWERS · TEAM TERMINAL',true);
+if(NETUI.panels&&!NETUI.panels.includes('ntteam'))NETUI.panels.push('ntteam');
+O.openTerminal=function(){if(!active())return;const s=O.state,p=me(),left=s?Math.max(0,Math.ceil((s.startAt-s.now)/1000)):60;teamPanel.querySelector('.nb').innerHTML=`<p>Choose a side. You will teleport to that team's nexus, which becomes your respawn point for this match.</p><div class="ncm-team-choices">${['blue','red'].map(t=>`<button class="pb" style="border-color:${css(t)};color:${css(t)}" data-nt-team="${t}" ${s&&s.phase!=='waiting'?'disabled':''}>${t.toUpperCase()} TEAM · ${s?s.roster.filter(p=>p.team===t).length:0}</button>`).join('')}</div><p class="mu">${s&&s.phase!=='waiting'?'Team selection is locked for this match.':left+' seconds until minions march. Players remain inside their spawn area during warm-up.'}</p><p>${p&&p.team?'Your team: '+p.team.toUpperCase():''}</p><button class="pb ghost" data-nt-exit>Return to Hub</button>`;NETUI.open('ntteam');};
+teamPanel.addEventListener('click',e=>{const t=e.target.closest('[data-nt-team]');if(t)choose(t.dataset.ntTeam);if(e.target.closest('[data-nt-exit]'))O.exit();});
+const hud=document.createElement('div');hud.id='ncm-towers-hud';hud.innerHTML='<div class="nt-head"></div><canvas width="192" height="200"></canvas><div class="nt-roster"></div><div class="nt-actions"><button data-nt-terminal>Team terminal</button><button data-nt-recall>Recall · 5s</button><button data-nt-exit>Exit match</button></div>';document.body.appendChild(hud);
+hud.addEventListener('click',e=>{if(e.target.closest('[data-nt-terminal]'))O.openTerminal();if(e.target.closest('[data-nt-exit]'))O.exit();if(e.target.closest('[data-nt-recall]'))recall();});
+function recall(){const p=me();if(!p||!p.team||p.dead)return;O.recall={at:Date.now(),x:P.x,z:P.z,hp:p.hp};if(O.online)NET.send({t:'towers',op:'recall_begin'});else E.recall(O.local,'local');toast('Recalling… remain still and avoid damage for 5 seconds.');}
+function setup(){
+ O.entities.clear();O.effects=[];hud.classList.add('on');O.paintedAt=0;PS.cp=null;
+ // Fountain rings show the protected team spawn; return portal stays at the staging terminal.
+ for(const team of ['blue','red']){const b=E.BASE[team],ring=new THREE.Mesh(new THREE.RingGeometry(7.8,8,64),new THREE.MeshBasicMaterial({color:col(team),side:THREE.DoubleSide,transparent:true,opacity:.8,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(b.x,.08,b.z);RT.root.add(ring);}
+ if(O.state)receive(O.state);
+}
+const bp=beginPlay;beginPlay=function(){const r=bp.apply(this,arguments);if(S&&S.id===ID){O.active=true;setup();}return r;};
+const ep=endPlay;endPlay=function(){const was=active();const r=ep.apply(this,arguments);if(was&&!O.loading){O.active=false;O.state=null;O.local=null;O.entities.clear();hud.classList.remove('on');NETUI.close('ntteam');O.recall=null;if(O.savedStats)Object.assign(P,O.savedStats);applyKit();}return r;};
+O.exit=function(){if(!active())return;NETUI.close('ntteam');window.__pause=false;NET.inst=null;travel('hub');};
+const tr=travel;travel=function(id){if(active()&&id!==ID){NET.inst=null;O.online&&NET.send({t:'join',scene:'hub'});}return tr.apply(this,arguments);};
+const si=storyInteract;storyInteract=function(cand){si.apply(this,arguments);if(active()){const o=S.objs.find(o=>o.k==='ncm_terminal');if(o)cand('bld',o,5,'Choose a <b>Red or Blue</b> team',O.openTerminal);}};
+EDEF.ncm_champion={hp:850,r:.6,h:1.9,hc:0xff526c};EDEF.ncm_structure={hp:1500,r:1.6,h:5.6,hc:0xff526c,heavy:1};
+function label(text,color){const c=document.createElement('canvas');c.width=320;c.height=72;const x=c.getContext('2d');x.textAlign='center';x.font='bold 23px system-ui';x.strokeStyle='#030713';x.lineWidth=5;x.strokeText(text,160,28);x.fillStyle=color;x.fillText(text,160,28);const tex=new THREE.CanvasTexture(c);tex.minFilter=THREE.LinearFilter;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,depthWrite:false}));sp.scale.set(3.8,.85,1);sp.userData.cv=c;sp.renderOrder=22;sp.userData.noOutline=1;return sp;}
+function makeActor(d){let g,kind;
+ if(d.kind==='champion'){g=buildChar(d.hero,palFor(d.hero));kind='ncm_champion';try{poseApply(g.userData.rig,Object.assign(PZ(),STANCE[d.hero]||{}));}catch(e){}}
+ else if(['tower','guard','nexus','inhibitor'].includes(d.kind)){g=structure(d);kind='ncm_structure';}
+ else{kind=d.model||'mutant';g=makeObj({id:d.id,k:kind,c:null,d:{}},RT.M);}
+ if(!g)return null;EG.add(g);const e={ncmId:d.id,kind,g,rig:g.userData.rig||{},anims:HUB.collect(g),x:d.x,z:d.z,y:0,tx:d.x,tz:d.z,f:0,tf:0,h:d.kind==='champion'?1.9:kind==='ncm_structure'?(d.kind==='nexus'?6:5.8):(EDEF[kind]?.h||1.8),r:d.r||(d.kind==='nexus'?3.2:kind==='ncm_structure'?1.7:.5),hp:d.hp,max:d.max,hc:col(d.team),arm:0,flash:0,dead:false,noDrop:true,noBlock:kind==='ncm_structure',st:'idle',t:0,sc:g.scale.x,spd:0,spd0:4,kx:0,kz:0,ly:0,lvy:0,stun:0,slowT:0,home:{x:d.x,z:d.z},by0:0,tag:'minion',boss:false,bob:0};
+ const title=d.kind==='champion'?(d.name||KITS[d.hero]?.name||d.hero):d.kind==='minion'?d.model==='archer'?'Caster minion':'Lane minion':d.kind==='jungle'?'Jungle guardian':d.kind==='tower'?E.LANES[d.lane]+' tower':d.kind;
+ const tag=label(title.toUpperCase(),css(d.team));tag.position.y=e.h+.7;g.add(tag);const ring=new THREE.Mesh(new THREE.RingGeometry(e.r+.15,e.r+.25,22),new THREE.MeshBasicMaterial({color:col(d.team),side:THREE.DoubleSide,transparent:true,opacity:.85,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
+ return{e,g,d,tag,ring,anims:e.anims,pose:d.kind==='champion'?Object.assign(PZ(),STANCE[d.hero]||{}):null};
+}
+function refreshProxy(r){const d=r.d,p=me(),enemy=!!(p&&p.team&&d.team!==p.team),should=enemy&&d.hp>0&&!(d.kind==='champion'&&d.dead);const i=ENEM.indexOf(r.e);if(should&&i<0)ENEM.push(r.e);else if(!should&&i>=0)ENEM.splice(i,1);r.e.dead=!should;r.e.hp=d.hp;r.e.max=d.max;r.e.noBar=true;}
+function removeActor(id){const r=O.entities.get(id);if(!r)return;const i=ENEM.indexOf(r.e);if(i>=0)ENEM.splice(i,1);r.g.parent&&r.g.parent.remove(r.g);HUB.disposeTree(r.g);O.entities.delete(id);}
+function receive(s){
+ if(!active())return;O.state=s;O.lastSnapshot=performance.now();const p=me();if(!p)return;
+ if(p.team!==O.team){O.team=p.team;if(p.team){warp(p.x,p.z);PS.cp={...E.BASE[p.team]};}}
+ const oldHp=P.hp;P.max=p.max;P.armor=0;P.hp=p.hp;if(p.dead&&!P.dead){die();}else if(!p.dead&&P.dead){P.dead=0;document.getElementById('death').classList.remove('on');warp(p.x,p.z);P.inv=1.5;}
+ if(p.hp<oldHp&&!p.dead)dmgNum(P.x,P.y+2,P.z,Math.round(oldHp-p.hp),'me');
+ if(Math.hypot(P.x-p.x,P.z-p.z)>8)warp(p.x,p.z);
+ const data=[...s.structures,...s.units,...s.roster.filter(x=>x.id!==p.id)],seen=new Set();
+ for(const d of data){if(d.kind==='champion'&&d.connected===false)continue;seen.add(d.id);let r=O.entities.get(d.id);if(!r){r=makeActor(d);if(!r)continue;O.entities.set(d.id,r);}r.d=d;r.e.tx=d.x;r.e.tz=d.z;r.e.tf=d.f||r.e.tf;refreshProxy(r);
+  r.g.visible=d.hp>0&&!d.dead;if(d.kind==='tower'||d.kind==='guard'||d.kind==='nexus'||d.kind==='inhibitor'){r.g.visible=true;r.g.scale.y=d.hp>0?1:.12;r.ring.material.opacity=d.vulnerable?.9:.25;}
+  const bucket=Math.ceil(d.hp/d.max*30),key=bucket+'|'+d.vulnerable;if(r.labelKey!==key){r.labelKey=key;const ctx=r.tag.userData.cv.getContext('2d');ctx.clearRect(35,39,250,18);ctx.fillStyle='#181521';ctx.fillRect(35,41,250,10);ctx.fillStyle=css(d.team);ctx.fillRect(35,41,250*Math.max(0,d.hp/d.max),10);if(d.vulnerable===false&&d.hp>0){ctx.fillStyle='#ded6ba';ctx.fillText('SHIELDED',160,70);}else ctx.clearRect(0,56,320,16);r.tag.material.map.needsUpdate=true;}
+ }
+ for(const id of O.entities.keys())if(!seen.has(id))removeActor(id);
+ for(const event of s.events||[])if(event.n>O.lastEvent){O.lastEvent=event.n;eventFx(event);}
+ updateHud(true);renderHud();
+}
+function point(id){const r=O.entities.get(id);if(r)return{x:r.e.x,y:r.e.h*.6,z:r.e.z};const p=me();return p&&p.id===id?{x:P.x,y:1.2,z:P.z}:null;}
+function eventFx(event){
+ if(event.type==='start'){titleCard('MATCH STARTED','Minions are marching','Destroy a lane’s defenses, then the enemy nexus');NETUI.close('ntteam');window.__pause=false;}
+ if(event.type==='victory'){const p=me(),won=p&&p.team===event.team;titleCard(won?'VICTORY':'DEFEAT',event.team.toUpperCase()+' TEAM WINS','The nexus has fallen');renderResult();}
+ if(event.type==='shot'){const a=point(event.source),b=point(event.target);if(a&&b){const orb=new THREE.Mesh(new THREE.SphereGeometry(.18,7,5),new THREE.MeshBasicMaterial({color:col(O.entities.get(event.source)?.d.team)}));orb.position.set(a.x,a.y,a.z);RT.root.add(orb);O.effects.push({g:orb,a,b,t:0,T:.3});}}
+ if(event.type==='hit'){const b=point(event.target);if(b&&Math.hypot(P.x-b.x,P.z-b.z)<38){dmgNum(b.x,b.y+1,b.z,event.d,event.target===me()?.id?'me':'');sparks.emit(b.x,b.y,b.z,col(O.entities.get(event.source)?.d.team),4,3,.18,.25,-2);}}
+ if(event.type==='kill'){const b=point(event.target);if(b)sparks.ring(b.x,.2,b.z,col(event.team),18,6,.25,.5);}
+}
+function renderResult(){const s=O.state,p=me();if(!s||!p)return;const box=document.createElement('div');box.className='nt-result';box.innerHTML=`<div><h1>${s.winner===p.team?'VICTORY':'DEFEAT'}</h1><h2>${s.winner.toUpperCase()} team destroyed the nexus</h2><p>${p.kills} kills · ${p.deaths} deaths · ${p.assists} assists · Level ${p.level}</p><p>Match gold and levels belong to this match.</p><button class="pb" data-nt-done>Return to Hub</button></div>`;box.querySelector('button').onclick=()=>{box.remove();O.exit();};document.body.appendChild(box);O.result=box;}
+function renderHud(){const s=O.state,p=me();if(!s||!p)return;const left=Math.max(0,Math.ceil((s.startAt-s.now)/1000));hud.querySelector('.nt-head').innerHTML=`<b>NCM TOWERS</b><strong style="color:${css(p.team)}">${p.team?p.team.toUpperCase()+' TEAM':'CHOOSE A TEAM'}</strong><span>${s.phase==='waiting'?'Minions march in '+left+'s':s.phase==='ended'?'Match complete':'Wave '+s.waves+' · '+s.kills.blue+' : '+s.kills.red}</span><small>Lv ${p.level} · ${Math.floor(p.gold)} gold · ${p.kills}/${p.deaths}/${p.assists}${p.dead?' · Respawn '+Math.max(0,Math.ceil((p.respawnAt-s.now)/1000))+'s':''}${O.online&&!NET.authed?' · RECONNECTING':''}</small>`;
+ hud.querySelector('[data-nt-terminal]').hidden=s.phase!=='waiting';
+ hud.querySelector('.nt-roster').innerHTML=s.roster.map(x=>`<span style="border-color:${css(x.team)};color:${css(x.team)}">${x.bot?'AI ':''}${esc(x.name)} ${x.dead?'☠':''}</span>`).join('');
+ const c=hud.querySelector('canvas'),ctx=c.getContext('2d');ctx.fillStyle='#102326';ctx.fillRect(0,0,192,200);ctx.strokeStyle='#8e8067';ctx.lineWidth=4;for(const path of E.PATHS){ctx.beginPath();path.forEach((v,i)=>{i?ctx.lineTo(v.x+96,v.z+100):ctx.moveTo(v.x+96,v.z+100)});ctx.stroke();}
+ for(const d of [...s.structures,...s.units,...s.roster]){if(d.hp<=0||d.dead)continue;ctx.fillStyle=d.id===p.id?'#ffffff':css(d.team);const r=d.kind==='nexus'?4:d.kind==='champion'?3:d.kind==='minion'?1.4:2;ctx.beginPath();ctx.arc(d.x+96,d.z+100,r,0,Math.PI*2);ctx.fill();}
+}
+const up=updatePlay;updatePlay=function(dt){const r=up.apply(this,arguments);if(active())frame(dt);return r;};
+setInterval(()=>{if(active()&&O.local){E.move(O.local,'local',P.x,P.z,Date.now());E.stance(O.local,'local',(P.roll>0?1:0)|(P.block?2:0));E.tick(O.local,Date.now());receive(E.snapshot(O.local));}},100);
+function frame(dt){const p=me();
+ if(!p)return;
+ if(O.state.phase==='waiting'){const b=p.team?E.BASE[p.team]:E.TERMINAL,range=p.team?8:7,dx=P.x-b.x,dz=P.z-b.z,d=Math.hypot(dx,dz);if(d>range)warp(b.x+dx/d*range,b.z+dz/d*range);}
+ if(O.state.phase==='ended'){P.vx=P.vz=0;}
+ if(O.recall){const r=O.recall;if(Math.hypot(P.x-r.x,P.z-r.z)>1||p.hp<r.hp||p.dead){O.recall=null;toast('Recall interrupted.','bad');}else if(Date.now()-r.at>=5000){O.recall=null;if(!O.online)warp(O.local.roster.local.x,O.local.roster.local.z); }}
+ for(const r of O.entities.values()){
+  const e=r.e,dx=e.tx-e.x,dz=e.tz-e.z,k=Math.min(1,dt*12),spd=Math.hypot(dx,dz)*10;e.x+=dx*k;e.z+=dz*k;e.y=RT.terr.H(e.x,e.z);e.t+=dt;
+  if(Math.hypot(dx,dz)>.04)e.f=Math.atan2(dx,dz);e.g.position.set(e.x,e.y,e.z);e.g.rotation.y=e.f;
+  if(r.d.kind==='champion'){try{const remote=O.online&&NET.remote.get(r.d.id),a=remote&&remote.k,clip=a&&((HUB.CLX[r.d.hero]&&HUB.CLX[r.d.hero][a])||HUB.CL[a]);const atk=r.d.state==='combat'&&Math.sin(TIME*6)>.4;const pose=clip?sampleClip(clip,remote.u,STANCE[r.d.hero]||PZ()):atk?sampleClip(HUB.CL.slash||HUB.CL.hurt,(TIME*1.5)%1,STANCE[r.d.hero]||PZ()):locoPose(r.d.hero,STANCE[r.d.hero]||PZ(),TIME*6,Math.min(1,spd/5),false,0,TIME);poseApply(e.rig,pose);}catch(x){}}
+  else if(r.d.kind==='minion'||r.d.kind==='jungle'){try{walkAnim(e,dt,Math.min(spd,6));}catch(x){}}
+  HUB.tick(r.anims,TIME);const isBuilding=['tower','guard','nexus','inhibitor'].includes(r.d.kind);r.g.visible=isBuilding||r.d.hp>0&&!r.d.dead&&Math.hypot(e.x-P.x,e.z-P.z)<85;
+ }
+ for(const r of NET.remote.values()){if(r.g)r.g.visible=false;if(r.tag)r.tag.visible=false;}
+ for(let i=O.effects.length-1;i>=0;i--){const f=O.effects[i];f.t+=dt;const k=Math.min(1,f.t/f.T);f.g.position.set(f.a.x+(f.b.x-f.a.x)*k,f.a.y+(f.b.y-f.a.y)*k,f.a.z+(f.b.z-f.a.z)*k);if(k>=1){RT.root.remove(f.g);HUB.disposeTree(f.g);O.effects.splice(i,1);}}
+ O.hudT=(O.hudT||0)+dt;if(O.hudT>.5){O.hudT=0;renderHud();}
+}
+// Existing enemy update never simulates proxies or removes their authoritative HP.
+const ue=updEnemies;updEnemies=function(dt){if(!active())return ue.apply(this,arguments);};
+const he=hurtEnemy;hurtEnemy=function(e,dmg){if(active()&&e&&e.ncmId){const p=me();if(!p||!p.team||O.state.phase!=='playing'||dmg<=0)return;const r=O.entities.get(e.ncmId);if(r?.d.vulnerable===false){if(!O.shieldT||TIME-O.shieldT>1){O.shieldT=TIME;toast('Destroy the lane defenses in order to break this shield.');}return;}
+ const slot=O.castUntil>TIME?O.castSlot:-1;
+ if(O.online)NET.send({t:'towers',op:'attack',target:e.ncmId,slot});else E.attack(O.local,'local',e.ncmId,slot);e.flash=.1;return;}
+ return he.apply(this,arguments);};
+const ke=killEnemy;killEnemy=function(e){if(e&&e.ncmId)return;return ke.apply(this,arguments);};
+const hp=hurtPlayer;hurtPlayer=function(){if(active())return false;return hp.apply(this,arguments);};
+const rs=respawn;respawn=function(){if(active())return;return rs.apply(this,arguments);};
+const ab=useAbility;useAbility=function(i){if(active()){if(!me()?.team||O.state?.phase!=='playing'||me()?.dead)return;O.castSlot=i;O.castUntil=TIME+2;if([0,1,2,3,4].includes(i)){if(O.online)NET.send({t:'towers',op:'support',slot:i});else E.support(O.local,'local',i);}}return ab.apply(this,arguments);};
+const sa=startAttack;startAttack=function(){if(active()){if(!me()?.team||O.state?.phase!=='playing'||me()?.dead)return;O.castSlot=-1;O.castUntil=0;}return sa.apply(this,arguments);};
+const ua=updAllies;updAllies=function(){if(active())return;return ua.apply(this,arguments);};
+const kit=applyKit;applyKit=function(){const r=kit.apply(this,arguments);if(active()&&me()){P.max=me().max;P.hp=Math.min(P.hp,P.max);}return r;};
+const hero=setHeroKey;setHeroKey=function(){if(active()&&O.state?.phase==='playing'){toast('Choose your champion before the match starts.','bad');return;}const r=hero.apply(this,arguments);if(active()){if(O.online)NET.send({t:'towers',op:'hero',hero:Hero.key});else{const p=O.local.roster.local,prof=E.profile(Hero.key);p.hero=Hero.key;Object.assign(p,prof);p.hp=p.max;}}return r;};
+// Before the match starts a changed champion is synchronized to the engine too.
+NET.on_('msg:towers_hero',()=>{});
+const style=document.createElement('style');style.textContent=`.ncm-template{display:grid;grid-template-columns:240px 1fr;gap:24px;padding:20px;border:1px solid var(--ln);border-radius:16px;background:linear-gradient(130deg,#11283b,#181129)}.ncm-template-map svg{width:100%;max-height:280px}.ncm-template h2{font:800 32px var(--fs);margin:10px 0;color:var(--go)}.ncm-template small{color:var(--cy);letter-spacing:.12em}.ncm-team-choices{display:flex;gap:12px;flex-wrap:wrap}.ncm-team-choices button{padding:20px;flex:1}#ncm-towers-hud{display:none;position:fixed;right:14px;top:70px;width:222px;z-index:28;background:rgba(7,14,30,.93);border:1px solid #4b628d;border-radius:12px;padding:12px;box-shadow:0 8px 25px #0008;max-height:calc(100vh - 160px);overflow:auto}#ncm-towers-hud.on{display:block}.nt-head>*{display:block;margin-bottom:5px}.nt-head>b{font:800 16px var(--fs);color:var(--go)}.nt-head span{color:#d0e7ff}.nt-head small{color:var(--mu)}#ncm-towers-hud canvas{width:100%;height:auto;border-radius:8px}.nt-roster{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0;max-height:100px;overflow:auto}.nt-roster span{border:1px solid;padding:3px 5px;border-radius:5px;font-size:11px}.nt-actions{display:flex;gap:5px;flex-wrap:wrap}.nt-actions button{background:#23364e;border:1px solid #47647a;border-radius:6px;color:#e5f4ff;padding:6px;font:600 12px var(--f)}.nt-result{position:fixed;inset:0;z-index:200;background:#040b19d9;display:grid;place-items:center;text-align:center;padding:20px}.nt-result>div{max-width:650px;padding:35px;background:linear-gradient(140deg,#142841,#24122d);border:1px solid var(--go);border-radius:20px}.nt-result h1{color:var(--go);font:800 54px var(--fs)}body.nt-active #miniw,body.nt-active #tracker{display:none!important}@media(max-width:700px){.ncm-template{grid-template-columns:1fr;padding:12px;gap:10px}.ncm-template-map svg{max-height:170px}#ncm-towers-hud{width:155px;right:8px;top:58px;padding:8px;max-height:42vh}#ncm-towers-hud canvas{max-height:110px}.nt-head>b{font-size:12px}.nt-roster{display:none}.nt-head small{font-size:10px}}`;
+ document.head.appendChild(style);
+const setup0=setup;setup=function(){document.body.classList.add('nt-active');return setup0();};
+const end0=endPlay;endPlay=function(){const was=active(),r=end0.apply(this,arguments);if(was&&!O.loading){document.body.classList.remove('nt-active');if(O.result){O.result.remove();O.result=null;}O.team=null;O.effects=[];}return r;};
+O.choose=choose;O.me=me;O.receive=receive;O.frame=frame;O.activeNow=active;
+return O;
+})();
+
 </script>
 <script>
 /* ============ MAIN · boot, mode switching, render loop ============ */
