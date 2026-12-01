@@ -23,7 +23,7 @@ function fixture(server){
  const dir=fs.mkdtempSync(path.join(temp,'case-'));
  for(const part of ['scripts','nca_server/lib','nca_server/client/extensions','wix/backend'])fs.mkdirSync(path.join(dir,part),{recursive:true});
  fs.copyFileSync(path.join(ROOT,'scripts/build-client.py'),path.join(dir,'scripts/build-client.py'));
- for(const filename of ['catalog.json','towers-engine.js'])fs.copyFileSync(path.join(ROOT,'nca_server/lib',filename),path.join(dir,'nca_server/lib',filename));
+ for(const filename of ['catalog.json','towers-engine.js','story-enemies.json'])fs.copyFileSync(path.join(ROOT,'nca_server/lib',filename),path.join(dir,'nca_server/lib',filename));
  for(const filename of fs.readdirSync(path.join(ROOT,'nca_server/client/extensions')))fs.copyFileSync(path.join(ROOT,'nca_server/client/extensions',filename),path.join(dir,'nca_server/client/extensions',filename));
  const cfg='window.NCA_CONFIG='+JSON.stringify({server,shopUrl:'https://shop.example/store',wixOrigins:['https://www.getfirstpage.com'],packs:null})+';';
  // The production config is a JavaScript object literal; JSON property quoting is also valid.

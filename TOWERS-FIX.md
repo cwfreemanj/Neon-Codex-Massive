@@ -1,3 +1,5 @@
+> Historical v1.1.2 installation notes. For the current v1.1.3 story correction on an existing v1.1.2 deployment, deploy both HTML and server for the bundled prestige fix, as described in `PRESTIGE-FIX.md`.
+
 # Neon Codex Massive v1.1.2 — Towers fix
 
 ## What was wrong

@@ -1,8 +1,8 @@
 /* Load the actual shipped game scripts; only DOM/GPU/audio/clock boundaries are replaced.
  * Models, poses, KITS callbacks, collisions, effects and networking adapters stay real. */
 const fs=require('fs'),vm=require('vm'),path=require('path');
-module.exports=function(){
-const html=fs.readFileSync(path.join(__dirname,'../../client/hub_showcase.html'),'utf8');
+module.exports=function(options={}){
+const html=fs.readFileSync(options.html||path.join(__dirname,'../../client/hub_showcase.html'),'utf8');
 const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map(m=>({attrs:m[1],code:m[2]}));
 const elements=new Map();
 const ctx2d=new Proxy({getImageData:()=>({data:new Uint8ClampedArray(128*128*4)}),createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText:s=>({width:String(s).length*12})},{get:(o,k)=>k in o?o[k]:()=>{}});

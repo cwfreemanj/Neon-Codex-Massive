@@ -1,3 +1,13 @@
+# v1.1.3 — Additive story flyer correction
+
+This release changes story placement/models and fixes prestige-aware save merging in both browser and server code. It adds no new network operations, but **both the updated HTML and server must be deployed** for prestige persistence. Keep the current Railway endpoint and persistent volume. The existing per-champion `pr`, `lv`, `xp`, `pts` and `r` fields are retained; no account migration or reset is needed.
+
+The browser's IndexedDB merge, legacy login merge, server `/prog` merge, WebSocket save path and daily backups now honor the higher prestige before comparing levels and XP. Older stat/appearance packets cannot lower the stored public prestige. A delayed upload response leaves newer local progress marked dirty for subsequent/exit saving.
+
+The new `story-enemies.json` records the original supplied game's chapter rosters. The build embeds this data in the HTML so affected saved chapter spawners can be repaired locally without an extra network request. See `STORY-FLYER-FIX.md`.
+
+The following sections describe the earlier releases.
+
 # v1.1.2 — Towers rendering and shared champion combat
 
 Deploy the included HTML and `nca_server` together to your current hosting/Railway setup. Preserve the production address and existing persistent volume. This version adds Towers combat operations; it makes no migration to accounts, tokens, friends, parties, guilds, saves, purchases or the Railway URL.

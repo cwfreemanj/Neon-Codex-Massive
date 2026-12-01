@@ -48,7 +48,7 @@ function getBlob(kind, id) {
 /* ===================== PROGRESS STORE (v2) =====================
    Each account's progress (champion levels, xp, stat points, story chapters, medals, codex, kills …) lives in its own small
    file per profile slot ('mp' = multiplayer profile, 'camp' = campaign profile): saves/<id>.prog-<slot>.json.
-   Every upload is MERGED into what is stored (highest level per champion, every chapter / medal / codex entry either side has,
+   Every upload is MERGED into what is stored (highest prestige, then level per champion, every chapter / medal / codex entry either side has,
    best times kept), so a browser that lost its local data, an old tab or a second device can never wipe progress.
    A snapshot of each slot is kept per day (saves/hist/<id>/<slot>-YYYY-MM-DD.json, last 30 days) as a safety net. */
 const D_HIST = path.join(D_SAVES, 'hist'); fs.mkdirSync(D_HIST, { recursive: true });
@@ -71,7 +71,7 @@ function mergeProgress(stored, inc) {
   if (!stored || !stored.PROG) return inc; if (!inc || !inc.PROG) return stored;
   const A = stored.PROG, B = inc.PROG, R = mergeVal(A, B, '');
   const HA = A._hero || {}, HB = B._hero || {}; R._hero = {};
-  for (const k of new Set([...Object.keys(HA), ...Object.keys(HB)])) { const a = HA[k], b = HB[k]; R._hero[k] = !a ? b : !b ? a : (((b.lv | 0) > (a.lv | 0)) || ((b.lv | 0) === (a.lv | 0) && (b.xp | 0) >= (a.xp | 0))) ? b : a; }
+  for (const k of new Set([...Object.keys(HA), ...Object.keys(HB)])) { const a = HA[k], b = HB[k]; R._hero[k] = !a ? b : !b ? a : ((b.pr | 0) !== (a.pr | 0) ? (b.pr | 0) > (a.pr | 0) : ((b.lv | 0) > (a.lv | 0)) || ((b.lv | 0) === (a.lv | 0) && (b.xp | 0) >= (a.xp | 0))) ? b : a; }
   if (B._stars !== undefined) R._stars = B._stars;
   return Object.assign({}, stored, inc, { PROG: R });
 }
@@ -90,7 +90,7 @@ function getProgress(p, slot) {
 }
 function snapshot(id, slot, data) {
   try { const dir = path.join(D_HIST, safeId(id)); fs.mkdirSync(dir, { recursive: true }); const day = new Date().toISOString().slice(0, 10), f = path.join(dir, slot + '-' + day + '.json');
-    const old = readJson(f); if (!old || progScore(data) >= progScore(old)) writeAtomic(f, data);
+    const old = readJson(f); writeAtomic(f, old ? mergeProgress(old, data) : data); // prestige resets must survive daily snapshots too
     const all = fs.readdirSync(dir).filter(x => x.startsWith(slot + '-')).sort(); for (const x of all.slice(0, Math.max(0, all.length - 30))) fs.unlinkSync(path.join(dir, x));
   } catch (e) { console.error('snapshot failed', e.message); }
 }
@@ -184,7 +184,7 @@ function newPlayer(name) {
   players.set(id, p); names.set(name.toLowerCase(), id); markDirty(); return p;
 }
 const power = p => Object.values(p.levels || {}).reduce((a, b) => a + b, 0) + 30 * Object.values(p.pres || {}).reduce((a, b) => a + b, 0);
-function setPres(p, v) { if (v == null) return; p.pres = p.pres || {}; p.pres[p.hero] = clamp(v | 0, 0, 25); }
+function setPres(p, v) { if (v == null) return; p.pres = p.pres || {}; const pr=clamp(v | 0,0,25);if(pr>(p.pres[p.hero]||0)){p.levels=p.levels||{};p.levels[p.hero]=1;}p.pres[p.hero]=Math.max(p.pres[p.hero]||0,pr); }
 function appearance(p) { return { id: p.id, name: p.name, hero: p.hero, pal: p.pal, lv: (p.levels && p.levels[p.hero]) || 1, pr: (p.pres && p.pres[p.hero]) || 0, tag: p.guild && guilds.get(p.guild) ? guilds.get(p.guild).tag : '' }; }
 function profileOf(p, viewer) {
   const g = p.guild && guilds.get(p.guild);
@@ -397,7 +397,10 @@ const COOL = { chat: 600, friend: 400, party: 300, guild: 300, hubpub: 4000, lb:
 const COOL_SCALE = process.env.COOL_SCALE != null ? +process.env.COOL_SCALE : 1; // tests set 0
 function bucket(c, k, rate, burst) { const b = (c.bk || (c.bk = {}))[k] || (c.bk[k] = { n: burst, t: now() }); const t = now(); b.n = Math.min(burst, b.n + (t - b.t) / 1000 * rate); b.t = t; if (b.n < 1) return false; b.n--; return true; }
 function limited(c, k) { const t = now(); c.cd = c.cd || {}; if (c.cd[k] && t - c.cd[k] < (COOL[k] || 0) * COOL_SCALE) return true; c.cd[k] = t; return false; }
-function applySave(c) { clearTimeout(c.saveT); c.saveT = null; const b = c.savePend; c.savePend = null; if (!b || !c.p) return; const t = now(); c.p.save = { t }; putBlob('save', c.p.id, { t, blob: b }); c.saveAt = t; send(c, { t: 'saved', at: t }); }
+function applySave(c) { clearTimeout(c.saveT); c.saveT = null; const b = c.savePend; c.savePend = null; if (!b || !c.p) return;
+ // Legacy WebSocket saves and /prog share the same prestige-aware champion records.
+ try{if(b.nca_prog_v1){const inc=JSON.parse(b.nca_prog_v1);if(inc&&inc.PROG){const prev=getBlob('save',c.p.id);let data=prev&&prev.blob&&prev.blob.nca_prog_v1?mergeProgress(JSON.parse(prev.blob.nca_prog_v1),inc):inc;data=putProgress(c.p,'mp',data).data;b.nca_prog_v1=JSON.stringify(data);}}}catch(e){console.error('save progress merge',e.message);}
+ const t = now(); c.p.save = { t }; putBlob('save', c.p.id, { t, blob: b }); c.saveAt = t; send(c, { t: 'saved', at: t }); }
 function applyHub(c) {
   clearTimeout(c.hubT); c.hubT = null; const m = c.hubPend; c.hubPend = null; if (!m || !c.p) return; const p = c.p, h = hubStats(p), t = now();
   putBlob('hub', p.id, m.scenes); if (m.shot) { putBlob('shot', p.id, Buffer.from(m.shot.split(',')[1], 'base64')); h.shotV = t; }
@@ -512,8 +515,8 @@ function onMessage(c, raw) {
     case 'guild': if (limited(c, 'guild')) return; return guildOp(c, m);
     case 'lb': { if (limited(c, 'lb')) return; const rows = leaderboard(cleanText(m.cat, 10) || 'power'); return send(c, { t: 'lb', cat: m.cat, rows: rows.slice(0, m.top ? clamp(m.top | 0, 1, 50) : 50) }); }
     case 'stat': { // the client reports its progress (used for profiles & leaderboards)
-      const L = m.levels && typeof m.levels === 'object' ? m.levels : {}; for (const k of HEROES) if (L[k] != null) p.levels[k] = clamp(L[k] | 0, 1, 60);
-      const PR = m.pres && typeof m.pres === 'object' ? m.pres : null; if (PR) { p.pres = p.pres || {}; for (const k of HEROES) if (PR[k] != null) p.pres[k] = clamp(PR[k] | 0, 0, 25); }
+      const L = m.levels && typeof m.levels === 'object' ? m.levels : {},PR=m.pres&&typeof m.pres==='object'?m.pres:{};p.pres=p.pres||{};p.levels=p.levels||{};
+      for(const k of HEROES){const old=p.pres[k]||0,pr=clamp(PR[k]|0,0,25);if(pr<old)continue;if(pr>old){p.pres[k]=pr;p.levels[k]=L[k]!=null?clamp(L[k]|0,1,60):1;}else if(L[k]!=null)p.levels[k]=Math.max(p.levels[k]||1,clamp(L[k]|0,1,60));}
       const grow = (key, v, cap) => { v = clamp(v | 0, 0, 1e9); if (v > p[key] && v - p[key] <= cap) p[key] = v; else if (v > p[key]) p[key] += cap; };
       if (m.kills != null) grow('kills', m.kills, 400); if (m.chapters != null) p.chapters = Math.max(p.chapters, clamp(m.chapters | 0, 0, 14)); if (m.bosses != null) grow('bosses', m.bosses, 3); markDirty(); return;
     }

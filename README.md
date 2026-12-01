@@ -1,23 +1,21 @@
 # Neon Codex Massive — Cash Shop, Sky Enemies & NCM Towers
 
-Version 1.1.2 · Towers model and champion combat fix · November 30, 2026.
+Version 1.1.3 · Original story roster restored, sparse flyers, revised models and prestige persistence fix.
 
-## Install this fix
+## Install this correction
 
-**Update both your hosted game HTML and the included `nca_server` files on your existing Railway service.** The server and client now exchange actual champion-kit hits and defense results. The v1.1.1 server does not understand these new combat operations.
+**Deploy both the updated game HTML and the included Railway server files.** The prestige correction changes the server and browser save-merge rules. Keep your current Railway address, environment variables, accounts and persistent data volume. Reload the HTML after deployment; do not reset chapter or champion progress.
 
-Keep your current Railway URL, environment variables and persistent data volume. Both HTML clients retain:
+Both clients retain `wss://neon-codex-massive-production.up.railway.app`.
 
-`wss://neon-codex-massive-production.up.railway.app`
+- Restores original enemy types on chapter spawners changed by the earlier flyer migration, using the original supplied game's roster.
+- Keeps the original chapter pools, enemy counts, bosses, existing flying creatures, quest tags and saved spawner IDs.
+- Adds separate single-creature encounters: **1 / 2 / 2 / 2 / 3 / 3 / 3** new flyers across Chapters I–VII. No original group is removed to make room for them.
+- Redesigns the three new flyers with layered carapace/armor, bone wing frames and native-style glowing runes, while keeping their established attacks and chapter/difficulty scaling.
+- Fixes prestige resets being overwritten by old level-30 saves across browser storage, IndexedDB, account sync, legacy saves and daily backups. Keeps the existing +10% stat-rank bonus per prestige and independent champion records. See `PRESTIGE-FIX.md`.
+- Retains the v1.1.2 Towers model/combat fixes, cash shop, Wix integration and elite counter fixes.
 
-No account, purchase or save reset is required. Restarting the server ends any matches currently in progress. See [`TOWERS-FIX.md`](TOWERS-FIX.md) for exact installation and test steps.
-
-- **Ground placement:** minions and jungle creatures retain the body height built into their models during walk animation.
-- **Champion visibility:** every pose starts with all required fields, preventing invalid transforms that made champions disappear. Remote human champions also use complete poses.
-- **Shared champion combat:** solo opponents use the existing KITS, action runner, targeting helpers, animations, projectiles, delayed spells, summons, cooldowns, mana and defense functions. Generic invisible champion damage and slot-based skill multipliers are disabled in live Towers matches.
-- **Effect ownership:** delayed effects, engineer entities, summons, poison and burns keep their caster and target the opposing team. Real damage, healing and defenses synchronize with match HP.
-
-The earlier cash shop, flyers, elite counter repairs, party matchmaking and connection fix remain included. The build script continues to preserve the configured production server.
+Read [`STORY-FLYER-FIX.md`](STORY-FLYER-FIX.md) for the placement counts, repair behavior and model preview.
 
 ## Start here
 
@@ -35,7 +33,7 @@ For an existing hosted game, replace **both the client and server**. Keep your e
 
 - **Cash shop:** five star packages; direct cash unlocks for all 18 paid champions; original Lucia, Luxio and Corinthian Bundle promotional buttons use the same checkout. Every paid champion can also be unlocked using stars.
 - **Pricing:** standard paid champions **$2.99**. **The Prime Corinth, Luxio, Lucia, Convex Dialatus, Rhoka and Alita: $5.99** each. Original Corinthian bundle stays **$10.99**, including both alternate designs. Starter champions remain free.
-- **Flying enemies:** **Rift Manta** (telegraphed dive), **Storm Skimmer** (projectile fan) and **Dusk Vespid** (delayed spell circles). Added to the Codex, builder creature catalog, chapter pools and existing first-seven-chapter spawners. Chapter and difficulty multipliers apply normally. Spawner IDs, tags, counts, quest requirements and saved kills are preserved.
+- **Flying enemies:** **Rift Manta** (telegraphed dive), **Storm Skimmer** (projectile fan) and **Dusk Vespid** (delayed spell circles). Added to the Codex and builder creature catalog, with a few separate additional spawners in the first seven chapters. Original enemy pools and spawners remain intact. Chapter and difficulty multipliers apply normally. Spawner IDs, tags, counts, quest requirements and saved kills are preserved.
 - **Elite stats:** counts both rarity elites and older Swift/Ironclad/Volatile/Frenzied modifiers, with no double count for a creature having both. Repairs incomplete arrays and reconciles recoverable saved counts. All three browser/server save merge paths now merge rarity counters by their highest values instead of discarding newer equal-length arrays.
 - **NCM Towers:** a playable official Atlas template with three lanes, nine lane towers per team, inhibitors, two nexus guards per team, a nexus, minion waves, jungle camps, team selection, respawns, recall, match levels/gold, a tactical map, and victory/defeat results. It uses existing champion and monster assets.
 
