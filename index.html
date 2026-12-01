@@ -3476,12 +3476,12 @@ $('rbody').addEventListener('click',e=>{if(Edit.tab!=='scn')return;const fx=e.ta
 function buildLook(){const h=$('rbody'),sl=(k,lab,min,max,st)=>`<label class="sl"><span>${lab}</span><input type="range" data-o="${k}" min="${min}" max="${max}" step="${st}" value="${OPT[k]}"><em>${(+OPT[k]).toFixed(2)}</em></label>`,tg=(k,lab)=>`<button class="tgl ${OPT[k]?'on':''}" data-og="${k}">${lab}</button>`;
  h.innerHTML=`<div class="sec">Visual quality</div><div class="tgls">${tg('outline','Outlines')}${tg('post','Post-FX')}${tg('fx','Particles')}${tg('shadows','Shadows')}</div>
  ${sl('thick','Outline width',.01,.14,.005)}${sl('bloom','Bloom',0,2.5,.05)}${sl('exposure','Exposure',.5,1.8,.05)}${sl('sat','Saturation',.5,1.6,.05)}${sl('vig','Vignette',0,1,.05)}${sl('grain','Film grain',0,.12,.005)}${sl('ca','Chromatic aberr.',0,.006,.0002)}${sl('fxDensity','Particle density',.2,2,.05)}
- <div class="sec">Champion · ${KITS[Hero.key].name}</div><div class="cols">${Object.keys(CHRN).map(k=>`<div class="cr"><button class="sw" data-hero="${k}" data-pick="1" style="background:${palHex(Hero.key,k)}"></button><span>${CHRN[k]}</span></div>`).join('')}</div><button class="pb sm" id="lk-hero">Choose champion…</button>
+ <div class="sec">Champion · ${KITS[Hero.key].name}</div><div class="cols">${Object.keys(CHRN).map(k=>`<div class="cr"><button class="sw" data-hero-color="${k}" data-pick="1" style="background:${palHex(Hero.key,k)}"></button><span>${CHRN[k]}</span></div>`).join('')}</div><button class="pb sm" id="lk-hero">Choose champion…</button>
  <div class="sec">Data</div><div class="cbtns"><button class="pb sm" data-a="export">Export JSON</button><button class="pb sm ghost" data-a="import">Import JSON</button><button class="pb sm danger ghost" data-a="reset">Reset to defaults</button></div><p class="iuse">Scenes autosave to this browser. Export a file to back up or move your scenes — each scene is a self-contained instance: terrain, objects, connectors and objectives.</p>`}
 function applyOpt(){post.on=OPT.post&&post.ok;post.cfg.bloom=OPT.bloom;post.cfg.exp=OPT.exposure;post.cfg.sat=OPT.sat;post.cfg.vig=OPT.vig;post.cfg.grain=OPT.grain;post.cfg.ca=OPT.ca;HUB.OL.uniforms.uW.value=OPT.thick;R.shadowMap.enabled=OPT.shadows;HUB.fxSet(RT.root||SC,OPT.fx,OPT.fxDensity*QFX);if(typeof SET!=='undefined')SET.onOpt()}
 $('rbody').addEventListener('input',e=>{if(Edit.tab!=='look')return;const k=e.target.dataset.o;if(k){OPT[k]=+e.target.value;const em=e.target.parentNode.querySelector('em');if(em)em.textContent=OPT[k].toFixed(2);applyOpt();clearTimeout(Edit.ot);Edit.ot=setTimeout(persist,500)}});
 $('rbody').addEventListener('click',e=>{if(Edit.tab!=='look')return;const g=e.target.closest('[data-og]');if(g){const k=g.dataset.og;OPT[k]=!OPT[k];g.classList.toggle('on',OPT[k]);if(k==='outline'||k==='shadows'){const c=cameraState();if(k==='shadows')R.shadowMap.needsUpdate=true;reloadScene({keep:true});restoreCam(c)}applyOpt();persist();return}
- const hr=e.target.closest('[data-hero]');if(hr){const k=hr.dataset.hero;openPicker(hr,palHex(Hero.key,k),hs=>{setHero(k,hs);hr.style.background=hs},'Hero · '+CHRN[k]);return}const lh=e.target.closest('#lk-hero');if(lh){openHeroSel(false);return}
+ const hr=e.target.closest('[data-hero-color]');if(hr&&Object.prototype.hasOwnProperty.call(CHRN,hr.dataset.heroColor)){const k=hr.dataset.heroColor;openPicker(hr,palHex(Hero.key,k),hs=>{setHero(k,hs);hr.style.background=hs},'Hero · '+CHRN[k]);return}const lh=e.target.closest('#lk-hero');if(lh){openHeroSel(false);return}
  const a=e.target.dataset.a;if(a==='export')exportJSON();else if(a==='import')$('impfile').click();else if(a==='reset')confirmBox('Reset everything','Replace ALL scenes with the built-in Hub, Chapter I and Showroom? Your edits will be lost (export first if you want a backup).',()=>{seedDefaults();persist();try{localStorage.removeItem('nca_prog_v1')}catch(e){}for(const k in PROG)if(k!=='_stars')delete PROG[k];openScene('hub');toast('Defaults restored')},'Reset')});
 function exportJSON(){if(RT.terr)saveTerrain();const blob=new Blob([JSON.stringify({ver:DB.ver,order:DB.order,scenes:DB.scenes,custom:PALS.custom,hero:Hero},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='neon-codex-scenes.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Exported '+DB.order.length+' scenes')}
 $('impfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.scenes||!j.order)throw 0;DB.scenes=j.scenes;DB.order=j.order;Object.assign(PALS.custom,j.custom||{});if(j.hero&&KITS[j.hero.key]){Hero.key=j.hero.key;Hero.pals=j.hero.pals||{};ensureHero()}persist();openScene(DB.order[0]);toast('Imported '+DB.order.length+' scenes')}catch(x){toast('That file is not a scene export.','bad')}};r.readAsText(f);e.target.value=''});
@@ -5105,6 +5105,7 @@ M.PMIN=PMIN;
 const UI=['journal','hsel','modal','chsel','stm','studio','complete','death','dlg','talk','setm','pausem','tutc','mainm'];
 M.ui=()=>UI.some(i=>{const q=document.getElementById(i);return q&&q.classList.contains('on')});
 M.locked=()=>M.fake||document.pointerLockElement===cv;
+M.requestLock=()=>{try{const result=cv.requestPointerLock&&cv.requestPointerLock();if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(e){}};
 M.active=()=>M.on&&playOn&&M.locked()&&!M.ui();
 let hint=null;
 function mkHint(){if(hint)return;const st=document.createElement('style');st.textContent='#mghint{position:fixed;left:50%;top:78px;transform:translateX(-50%);z-index:30;pointer-events:none;display:none;padding:8px 16px;border-radius:999px;background:rgba(10,16,36,.78);border:1px solid rgba(120,230,255,.55);color:#cfefff;font-weight:600;font-size:13px;line-height:1.2;font-family:inherit;letter-spacing:.04em;box-shadow:0 0 18px rgba(60,220,255,.25);backdrop-filter:blur(4px)}#mghint b{color:#ffe28a}#mghint.on{display:block;animation:mgh 1.6s ease-in-out infinite}@keyframes mgh{50%{box-shadow:0 0 28px rgba(60,220,255,.55)}}';document.head.appendChild(st);
@@ -5123,7 +5124,7 @@ M.tick=function(){mkHint();
  hint.classList.toggle('on',M.on&&playOn&&!M.locked()&&!M.ui()&&!transition&&!P.dead)};
 /* mouse buttons — returns true when the click was consumed */
 M.down=function(e){if(!M.on||!playOn)return false;
- if(!M.locked()){if(!M.ui()){try{cv.requestPointerLock&&cv.requestPointerLock()}catch(x){}M.lockAt=performance.now()}return true}
+ if(!M.locked()){if(!M.ui()){M.requestLock();M.lockAt=performance.now()}return true}
  if(e.button===2){M.rb=true;startBlock();return true}
  if(e.button===1){M.rcT=.5;e.preventDefault();return true}
  return false};
@@ -5345,7 +5346,7 @@ function mkUI(){if(ovEl)return;ovEl=document.createElement('div');ovEl.id='setm'
 O.open=function(t){mkUI();if(t)tab=t;pmEl.classList.remove('on');ovEl.classList.add('on');if(!paused){pausePrev=!!window.__pause;window.__pause=true;paused=true}render();if(document.pointerLockElement)document.exitPointerLock()};
 O.close=function(){if(!ovEl)return;ovEl.classList.remove('on');if(O.fromPause){pmEl.classList.add('on')}else{O.pauseOff()}};
 O.pause=function(){mkUI();const sk=document.getElementById('pm-skip');if(sk)sk.style.display=(typeof TUT!=='undefined'&&TUT.on)?'':'none';if(paused&&ovEl.classList.contains('on'))return;ovEl.classList.remove('on');pmEl.classList.add('on');if(!paused){pausePrev=!!window.__pause;window.__pause=true;paused=true}O.fromPause=true};
-O.pauseOff=function(relock){if(pmEl)pmEl.classList.remove('on');if(ovEl)ovEl.classList.remove('on');if(paused){window.__pause=pausePrev;paused=false}O.fromPause=false;O.hold(2500);if(relock&&typeof MGC!=='undefined'&&MGC.on&&playOn){try{cv.requestPointerLock&&cv.requestPointerLock()}catch(e){}MGC.lockAt=performance.now()}};
+O.pauseOff=function(relock){if(pmEl)pmEl.classList.remove('on');if(ovEl)ovEl.classList.remove('on');if(paused){window.__pause=pausePrev;paused=false}O.fromPause=false;O.hold(2500);if(relock&&typeof MGC!=='undefined'&&MGC.on&&playOn){MGC.requestLock();MGC.lockAt=performance.now()}};
 O.isOpen=()=>paused;
 O.reset=function(){Object.assign(O.q,D_Q);Object.assign(OPT,D_LOOK);Object.assign(O.ctl,D_CTL);Object.assign(O.gp,D_GP);Object.assign(AUD,D_AUD);O.lvl=0;try{MGC.set(true)}catch(e){}O.apply(true);applyOpt();ctlApply();gpApply();AUD.apply();save();render()};
 /* browser releases the mouse on Esc – turn that into the pause menu */
@@ -11057,7 +11058,7 @@ WIX.buy=function(sku,cb){
  const requestId='ncm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  active={requestId,cb,timer:setTimeout(()=>finish({ok:false,error:'Checkout timed out. Confirm your order status before purchasing again.'}),240000)};O.busy=true;O.message=null;
  if(WIX.test){if(!NET.devGrant)return finish({ok:false,error:'Test purchases require DEV_GRANT=1 on a test server.'});NET.send(p.stars?{t:'devgrant',n:p.stars}:{t:'devbuy',sku});return setTimeout(()=>finish({ok:true,test:true}),300);}
- if(WIX.embedded){try{post({type:'buy',sku,requestId,gameToken:token()});}catch(e){finish({ok:false,error:e.message})}O.refresh();return;}
+ if(WIX.embedded){try{if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock();post({type:'buy',sku,requestId,gameToken:token()});}catch(e){finish({ok:false,error:e.message})}O.refresh();return;}
  const url=(window.NCA_CONFIG||{}).shopUrl;
  if(url){const tab=window.open(url+(url.includes('?')?'&':'?')+'sku='+encodeURIComponent(sku),'_blank','noopener');finish({ok:true,external:true});return;}
  finish({ok:false,error:'The Wix checkout is not connected. Install the included Wix files and open the game on its Wix page.'});
