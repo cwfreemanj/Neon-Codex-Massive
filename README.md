@@ -1,6 +1,12 @@
+# v1.1.6 · Custom scene size
+
+See `CUSTOM-SCENE-SIZE-FIX.md` for installation, scope and validation. Custom map dimensions no longer have a configured maximum. Corrected Book III model-workspace files are included.
+
 # Neon Codex Massive — Cash Shop, Sky Enemies & NCM Towers
 
-Version 1.1.4 · Pickup animation and attack-warning cleanup correction, based on v1.1.3.
+Version 1.1.5 · Cash-shop UI correction, retaining the v1.1.4 pickup and warning fixes.
+
+For this update, read [`CHECKOUT-FIX.md`](CHECKOUT-FIX.md). Replace the game HTML; install the included corrected Wix `ncm-service.js` if the Secrets v2 correction is not already installed. The existing Wix page code already opens Wix’s standard payment popup. Railway server runtime files remain unchanged.
 
 **Book II verification update:** the shared fixes also cover all seven chapters of **The Rise of the Corinthians**. The included regression test now exercises health/XP/star drops, kill reward refreshes, exact-target XP absorption and native enemy warning cleanup in every Book II chapter, plus native boss warnings. This verification update changes no game runtime files.
 

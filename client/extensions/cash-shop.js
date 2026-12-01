@@ -19,7 +19,7 @@ WIX.buy=function(sku,cb){
  const requestId='ncm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  active={requestId,cb,timer:setTimeout(()=>finish({ok:false,error:'Checkout timed out. Confirm your order status before purchasing again.'}),240000)};O.busy=true;O.message=null;
  if(WIX.test){if(!NET.devGrant)return finish({ok:false,error:'Test purchases require DEV_GRANT=1 on a test server.'});NET.send(p.stars?{t:'devgrant',n:p.stars}:{t:'devbuy',sku});return setTimeout(()=>finish({ok:true,test:true}),300);}
- if(WIX.embedded){try{post({type:'buy',sku,requestId,gameToken:token()});}catch(e){finish({ok:false,error:e.message})}O.refresh();return;}
+ if(WIX.embedded){try{if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock();post({type:'buy',sku,requestId,gameToken:token()});}catch(e){finish({ok:false,error:e.message})}O.refresh();return;}
  const url=(window.NCA_CONFIG||{}).shopUrl;
  if(url){const tab=window.open(url+(url.includes('?')?'&':'?')+'sku='+encodeURIComponent(sku),'_blank','noopener');finish({ok:true,external:true});return;}
  finish({ok:false,error:'The Wix checkout is not connected. Install the included Wix files and open the game on its Wix page.'});

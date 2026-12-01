@@ -413,7 +413,7 @@ const KIND_RX = /^[a-z][a-z0-9_]{1,24}$/;
 function hubMeta(scenes) { // computed from the scenes themselves, never trusted from the client
   const mon = {}, boss = {}, obj = [], nm = []; let objs = 0, area = 0;
   for (const sc of scenes) {
-    if (!sc || typeof sc !== 'object') continue; const list = Array.isArray(sc.objs) ? sc.objs : []; objs += list.length; area += clamp(num(sc.w, 60), 10, 200) * clamp(num(sc.d, 60), 10, 200); nm.push(cleanText(sc.name, 40) || 'Scene');
+    if (!sc || typeof sc !== 'object') continue; const list = Array.isArray(sc.objs) ? sc.objs : []; objs += list.length; area += Math.max(10, num(sc.w, 60)) * Math.max(10, num(sc.d, 60)); nm.push(cleanText(sc.name, 40) || 'Scene');
     for (const o of list) { if (!o || typeof o.k !== 'string') continue; const d = o.d && typeof o.d === 'object' ? o.d : {};
       if (o.k === 'spawner') { const k = String(d.kind || 'mutant'); if (KIND_RX.test(k)) mon[k] = (mon[k] || 0) + clamp((d.count | 0) || 1, 1, 5); }
       else if (o.k === 'bossSpawn') { const k = String(d.kind || 'warrok'); if (KIND_RX.test(k)) boss[k] = (boss[k] || 0) + 1; }

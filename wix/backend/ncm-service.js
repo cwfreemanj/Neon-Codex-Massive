@@ -10,7 +10,17 @@ import { CATALOG } from 'backend/ncm-catalog';
 
 const COLLECTION = 'NcmOrders';
 const DATA = { suppressAuth: true, consistentRead: true };
-const readSecret = elevate(secrets.getSecretValue);
+const elevatedGetSecretValue = elevate(secrets.getSecretValue);
+// Secrets v2 returns GetSecretValueResponse, not the secret string itself.
+/** @param {string} name */
+async function readSecret(name) {
+  const response = await elevatedGetSecretValue(name);
+  const value = response && response.value;
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new Error('Missing or empty Wix secret: ' + name + '.');
+  }
+  return value;
+}
 const sign = (secret, body) => createHmac('sha256', secret).update(body).digest('hex');
 async function member() {
   const m = await currentMember.getMember();
