@@ -1,10 +1,16 @@
 # Neon Codex Massive — Cash Shop, Sky Enemies & NCM Towers
 
-Version 1.1.3 · Original story roster restored, sparse flyers, revised models and prestige persistence fix.
+Version 1.1.4 · Pickup animation and attack-warning cleanup correction, based on v1.1.3.
+
+**Book II verification update:** the shared fixes also cover all seven chapters of **The Rise of the Corinthians**. The included regression test now exercises health/XP/star drops, kill reward refreshes, exact-target XP absorption and native enemy warning cleanup in every Book II chapter, plus native boss warnings. This verification update changes no game runtime files.
 
 ## Install this correction
 
-**Deploy both the updated game HTML and the included Railway server files.** The prestige correction changes the server and browser save-merge rules. Keep your current Railway address, environment variables, accounts and persistent data volume. Reload the HTML after deployment; do not reset chapter or champion progress.
+**Updating from v1.1.3:** replace the deployed `index.html` with this version and reload the game. If Railway serves `/play/` from `nca_server/client/hub_showcase.html`, replace that HTML too. Both updated clients are included. This patch changes no Railway server logic, account data, configuration or save formats. Keep your current assets and persistent volume.
+
+The patch detaches XP animation meshes before save/stat refreshes clear their animation records, fixes absorption when an orb reaches the exact target position, and clears enemy warning lines on interruption, death, reset and multiplayer host handoff. Expired spell circles are removed before their callback runs, so a callback failure cannot strand or repeatedly trigger a warning. Health/XP/star pickup collection is covered by the new regression tests; reward amounts and pickup physics are unchanged. See [`PICKUP-TELEGRAPH-FIX.md`](PICKUP-TELEGRAPH-FIX.md).
+
+**Updating from an older version than v1.1.3:** also deploy the included v1.1.3 Railway server changes for the earlier prestige correction. Keep your Railway address, environment variables, accounts and persistent data volume. Do not reset chapter or champion progress.
 
 Both clients retain `wss://neon-codex-massive-production.up.railway.app`.
 
@@ -25,7 +31,7 @@ Read [`STORY-FLYER-FIX.md`](STORY-FLYER-FIX.md) for the placement counts, repair
 4. Choose **Campaign** for a local game or **Multiplayer** for online accounts and matchmaking.
 5. Visit the **Hub Atlas → Templates → NCM Towers**. Author: **NCM**.
 
-For an existing hosted game, replace **both the client and server**. Keep your existing `DATA_DIR`/Railway volume. This ZIP intentionally contains no player/account save files.
+For an existing hosted game, follow the version-specific update steps above. Keep your existing `DATA_DIR`/Railway volume. This ZIP intentionally contains no player/account save files.
 
 **Real-money checkout requires the included Wix installation.** Read [`docs/WIX-CASH-SHOP-SETUP.md`](docs/WIX-CASH-SHOP-SETUP.md). The supplied game contains the shop and working integration code; downloading this ZIP does not install code into your live Wix site or activate a payment provider.
 
@@ -85,4 +91,4 @@ New `economy.json` is an atomic checkpoint of accounts and purchase receipts. It
 
 ## Validation
 
-Run `npm test` from `nca_server` (Node plus Python 3 for the build-configuration regression checks). See [`docs/VALIDATION.md`](docs/VALIDATION.md) for the exact checks and the remaining live Wix/browser verification steps.
+Run `npm test` and `node test/pickups-telegraphs.js` from `nca_server` (Node plus Python 3 for the build-configuration regression checks). See [`docs/VALIDATION.md`](docs/VALIDATION.md) for the exact checks and the remaining live Wix/browser verification steps.
