@@ -400,6 +400,7 @@ function limited(c, k) { const t = now(); c.cd = c.cd || {}; if (c.cd[k] && t - 
 function applySave(c) { clearTimeout(c.saveT); c.saveT = null; const b = c.savePend; c.savePend = null; if (!b || !c.p) return;
  // Legacy WebSocket saves and /prog share the same prestige-aware champion records.
  try{if(b.nca_prog_v1){const inc=JSON.parse(b.nca_prog_v1);if(inc&&inc.PROG){const prev=getBlob('save',c.p.id);let data=prev&&prev.blob&&prev.blob.nca_prog_v1?mergeProgress(JSON.parse(prev.blob.nca_prog_v1),inc):inc;data=putProgress(c.p,'mp',data).data;b.nca_prog_v1=JSON.stringify(data);}}}catch(e){console.error('save progress merge',e.message);}
+ const previous=getBlob('save',c.p.id);if(previous&&previous.blob)for(const key of ['nca_studio_v3','nca_designs_v1','nca_heropicked'])if(b[key]==null&&previous.blob[key]!=null)b[key]=previous.blob[key];
  const t = now(); c.p.save = { t }; putBlob('save', c.p.id, { t, blob: b }); c.saveAt = t; send(c, { t: 'saved', at: t }); }
 function applyHub(c) {
   clearTimeout(c.hubT); c.hubT = null; const m = c.hubPend; c.hubPend = null; if (!m || !c.p) return; const p = c.p, h = hubStats(p), t = now();

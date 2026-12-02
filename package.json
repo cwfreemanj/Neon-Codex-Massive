@@ -1,18 +1,18 @@
 {
   "name": "neon-codex-server",
-  "version": "1.1.6",
-  "description": "Neon Codex Massive: restored story roster, sparse flyers and persistent prestige resets",
+  "version": "1.1.7",
+  "description": "Neon Codex Massive: safe recolored scene loading and durable large-map saves",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/connection-config.js && node test/smoke.js && node test/towers.js && node test/towers-combat.js && node test/expansion.js && node test/client-adapters.js && node test/story-flyers.js && node test/towers-client.js && node test/codex.js && node test/prestige.js && node test/wix-payments.js && node test/scene-sizes.js",
+    "test": "node test/connection-config.js && node test/smoke.js && node test/towers.js && node test/towers-combat.js && node test/expansion.js && node test/client-adapters.js && node test/story-flyers.js && node test/towers-client.js && node test/codex.js && node test/prestige.js && node test/wix-payments.js && node test/scene-sizes.js && node test/build-safety.js && node test/pickups-telegraphs.js && node test/checkout-ui.js",
     "test:legacy": "node test/smoke.js",
     "test:expansion": "node test/towers.js && node test/towers-combat.js && node test/expansion.js && node test/client-adapters.js && node test/story-flyers.js && node test/towers-client.js && node test/codex.js && node test/prestige.js && node test/wix-payments.js",
     "test:connection": "node test/connection-config.js",
     "test:towers": "node test/towers.js && node test/towers-combat.js && node test/towers-client.js",
     "test:story": "node test/story-flyers.js",
     "test:prestige": "node test/prestige.js",
-    "test:scenes": "node test/scene-sizes.js"
+    "test:scenes": "node test/scene-sizes.js && node test/build-safety.js"
   },
   "engines": {
     "node": ">=18"

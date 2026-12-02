@@ -1,3 +1,11 @@
+# Neon Codex Massive v1.1.7 — large-map loading and save correction
+
+Fixes the recolored-object loading crash shown in the Console screenshot, confirms browser save success before leaving the builder, adds durable build backups and renders terrain in smaller sections. Read [LARGE-MAP-LOADING-FIX.md](LARGE-MAP-LOADING-FIX.md) for installation and validation. **Before refreshing a still-open frozen tab**, read [RECOVER-YOUR-MAP.md](RECOVER-YOUR-MAP.md).
+
+Replace both deployed game HTML copies and deploy the included server preservation change while retaining Railway configuration and persistent data. No Wix payment changes are needed. Existing saves load without a reset; Book III models and other assets are retained from v1.1.6.
+
+The following sections document earlier features and fixes. For this release, use the installation steps in `LARGE-MAP-LOADING-FIX.md`.
+
 # v1.1.6 · Custom scene size
 
 See `CUSTOM-SCENE-SIZE-FIX.md` for installation, scope and validation. Custom map dimensions no longer have a configured maximum. Corrected Book III model-workspace files are included.

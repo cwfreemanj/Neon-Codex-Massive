@@ -73,7 +73,7 @@ html.mob.portrait #mob-rot{position:fixed;inset:0;z-index:2147483000;display:fle
      shopUrl : (optional) a Wix page that sells star packs, used when the game is NOT embedded in Wix
      wixOrigins : (optional) the origins allowed to talk to the game, e.g. ["https://www.yoursite.com"]
      packs   : (optional) override the shop's star packs, e.g. [{sku:"stars_100",stars:100,price:"$0.99"}]  -->
-<script id="nca-config">window.NCA_CONFIG={music:"../../music/",server:"wss://neon-codex-massive-production.up.railway.app",shopUrl:"",wixOrigins:["https://www.getfirstpage.com","https://getfirstpage.com"],packs:null};if(/^\/play\/?$/.test(location.pathname)&&!window.NCA_CONFIG.server)window.NCA_CONFIG.server=(location.protocol==='https:'?'wss://':'ws://')+location.host;</script>
+<script id="nca-config">window.NCA_CONFIG={music:"music/",server:"wss://neon-codex-massive-production.up.railway.app",shopUrl:"",wixOrigins:["https://www.getfirstpage.com","https://getfirstpage.com"],packs:null};if(/^\/play\/?$/.test(location.pathname)&&!window.NCA_CONFIG.server)window.NCA_CONFIG.server=(location.protocol==='https:'?'wss://':'ws://')+location.host;</script>
 <title>Neon Codex Massive · Hub Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -386,9 +386,9 @@ Storage.prototype.removeItem=function(k){return rI.call(this,this===window.local
 const raw=(p,k)=>{try{return gI.call(localStorage,p==='mp'?k+'__mp':k)}catch(e){return null}};
 O.has=p=>!!raw(p,'nca_prog_v1')||!!raw(p,'nca_studio_v3');
 O.info=p=>{try{const j=JSON.parse(raw(p,'nca_prog_v1')||'null');if(!j)return null;const H=j.PROG&&j.PROG._hero;return{stars:(j.PROG&&j.PROG._stars)|0,hero:j.Hero&&j.Hero.key,chapters:Object.keys(j.PROG||{}).filter(k=>/^ch\d/.test(k)&&j.PROG[k]&&j.PROG[k].done).length}}catch(e){return null}};
-O.wipe=p=>{for(const k of O.KEYS)try{rI.call(localStorage,p==='mp'?k+'__mp':k)}catch(e){}try{rI.call(localStorage,'nca_tut_v1')}catch(e){}};
+O.wipe=p=>{if(typeof NCM_BUILD_STORE!=='undefined')NCM_BUILD_STORE.clear(p);for(const k of O.KEYS)try{rI.call(localStorage,p==='mp'?k+'__mp':k)}catch(e){}try{rI.call(localStorage,'nca_tut_v1')}catch(e){}};
 O.choose=p=>{O.cur=p;O.chosen=true;try{ss&&ss.setItem('nca_prof',p);localStorage.setItem('nca_last_prof',p)}catch(e){}};
-O.toMenu=function(){try{if(typeof persist==='function')persist();if(typeof saveProg==='function')saveProg()}catch(e){}try{ss&&ss.removeItem('nca_prof')}catch(e){}location.reload()};
+O.toMenu=async function(){try{if(typeof confirmStudioSave==='function'&&!await confirmStudioSave()){toast('Build not saved. Export scene JSON before leaving.','bad');return}if(typeof saveProg==='function')saveProg()}catch(e){console.error('Save before main menu',e);return}try{ss&&ss.removeItem('nca_prof')}catch(e){}location.reload()};
 /* ---------- main menu ---------- */
 (function css(){const s=document.createElement('style');s.textContent=`
 #mainm{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;overflow:auto;padding:24px;font-family:var(--f);color:var(--tx);background:radial-gradient(90% 70% at 50% 25%,rgba(70,40,150,.55),rgba(8,10,30,.96) 60%,#03040c)}#mainm.on{display:flex}body.mm #top,body.mm #hud,body.mm #left,body.mm #right,body.mm #tools,body.mm #stats,body.mm #gear,body.mm #hint,body.mm #minimap,body.mm #quest,body.mm #fpsov{display:none!important}
@@ -508,10 +508,10 @@ function outlineify(root){const list=[];root.traverse(o=>{if(o.isMesh&&!o.userDa
  for(const o of list){const h=new THREE.Mesh(hullGeo(o.geometry),OLMAT);h.userData.hull=1;h.raycast=()=>{};h.frustumCulled=o.frustumCulled;o.add(h)}return list.length}
 
 /* ---------- per-object recolouring ---------- */
-function rolesOf(root,M){const s=new Set();root.traverse(o=>{if(o.userData.hull)return;if(o.isSprite&&o.userData.glowRole!==false){s.add('glow');return}const m=o.material;if(!m||!m.isMaterial)return;if(m.isMeshBasicMaterial)return;const r=M._role.get(m)||(m.userData&&m.userData.orig&&M._role.get(m.userData.orig))||'misc';s.add(r)});return[...s]}
+function rolesOf(root,M){const s=new Set();root.traverse(o=>{if(o.userData.hull)return;if(o.isSprite&&o.userData.glowRole!==false){s.add('glow');return}const m=o.material;if(!m||!m.isMaterial||!m.color||!m.color.isColor)return;if(m.isMeshBasicMaterial)return;const r=M._role.get(m)||(m.userData&&m.userData.orig&&M._role.get(m.userData.orig))||'misc';s.add(r)});return[...s]}
 function recolor(root,M,ov){ov=ov||{};root.traverse(o=>{if(o.userData.hull)return;
  if(o.isSprite){if(o.userData.base0===undefined)o.userData.base0=o.material.color.getHex();const c=ov.glow;if(c){if(!o.userData.own){o.material=o.material.clone();o.userData.own=1}o.material.color.set(c)}else if(o.userData.own)o.material.color.setHex(o.userData.base0);return}
- const m=o.material;if(!m||!m.isMaterial||m.isMeshBasicMaterial)return;
+ const m=o.material;if(!m||!m.isMaterial||m.isMeshBasicMaterial||!m.color||!m.color.isColor)return;
  if(!o.userData.orig)o.userData.orig=m;const om=o.userData.orig;const role=M._role.get(om)||'misc';const c=ov[role];
  if(c){const k='_c_'+role;if(!o.userData[k]){const cm=om.clone();cm.userData={orig:om};o.userData[k]=cm}const cm=o.userData[k];cm.color.set(c);if(EMIS.has(role)&&cm.emissive)cm.emissive.set(c);o.material=cm}else o.material=om})}
 
@@ -1702,35 +1702,37 @@ class Terrain{
  save(sc){const n=this.h.length;sc.w=this.w;sc.d=this.d;sc.h=new Array(n);sc.p=new Array(n);for(let i=0;i<n;i++){sc.h[i]=Math.round(this.h[i]/.05);sc.p[i]=this.p[i]}}
  H(x,z){let fx=x+this.w/2,fz=z+this.d/2;fx=fx<0?0:fx>this.w?this.w:fx;fz=fz<0?0:fz>this.d?this.d:fz;const i=Math.min(this.w-1,fx|0),j=Math.min(this.d-1,fz|0),tx=fx-i,tz=fz-j,o=j*this.vx+i,a=this.h[o],b=this.h[o+1],c=this.h[o+this.vx],e=this.h[o+this.vx+1];return tx>=tz?a+(b-a)*tx+(e-b)*tz:a+(e-c)*tx+(c-a)*tz}
  P(x,z){const i=clamp(Math.round(x+this.w/2),0,this.w),j=clamp(Math.round(z+this.d/2),0,this.d);return this.p[j*this.vx+i]}
- build(style,pal){const cols=groundCols(pal,style),w=this.w,d=this.d,vx=this.vx,nTri=w*d*2+(w+d)*4,pos=new Float32Array(nTri*9),col=new Float32Array(nTri*9),uv=new Float32Array(nTri*6);let k=0,u=0;const rn=rngS(11),cc=new THREE.Color(),paintC=[cols.base,cols.path,cols.grass,cols.dirt,cols.void,cols.rune].concat(typeof NCR_PAINT==='function'?NCR_PAINT(pal):[]);
-  const tri=(a,b,c,ia,ib,ic)=>{const pa=this.p[ia],pb=this.p[ib],pc=this.p[ic],pp=pa===pb?pa:pb===pc?pb:pa===pc?pa:Math.max(pa,pb,pc);
+ build(style,pal,region){const cols=groundCols(pal,style),w=this.w,d=this.d,vx=this.vx,x0=region?region[0]:0,z0=region?region[1]:0,x1=region?region[2]:w,z1=region?region[3]:d,nTri=(x1-x0)*(z1-z0)*2+((z0===0?x1-x0:0)+(z1===d?x1-x0:0)+(x0===0?z1-z0:0)+(x1===w?z1-z0:0))*2,pos=new Float32Array(nTri*9),col=new Float32Array(nTri*9),uv=new Float32Array(nTri*6);let k=0,u=0;const rn=rngS(11);if(!this.shade){this.shade=new Float32Array(w*d*2);for(let i=0;i<this.shade.length;i++)this.shade[i]=rn()-.5;}const cc=new THREE.Color(),paintC=[cols.base,cols.path,cols.grass,cols.dirt,cols.void,cols.rune].concat(typeof NCR_PAINT==='function'?NCR_PAINT(pal):[]);
+  const tri=(a,b,c,ia,ib,ic,tint)=>{const pa=this.p[ia],pb=this.p[ib],pc=this.p[ic],pp=pa===pb?pa:pb===pc?pb:pa===pc?pa:Math.max(pa,pb,pc);
    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx2=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];const nx=uy*vz-uz*vy,ny0=uz*vx2-ux*vz,nz=ux*vy-uy*vx2;const ny=ny0/(Math.hypot(nx,ny0,nz)||1);
-   cc.copy(paintC[pp]||cols.base);if(pp!==4){cc.lerp(cols.rock,clamp((1-ny-.12)/.35,0,1)*.85);cc.multiplyScalar(.92+clamp((a[1]+b[1]+c[1])/3*.03,-.15,.3)+(rn()-.5)*.09)}
+   cc.copy(paintC[pp]||cols.base);if(pp!==4){cc.lerp(cols.rock,clamp((1-ny-.12)/.35,0,1)*.85);cc.multiplyScalar(.92+clamp((a[1]+b[1]+c[1])/3*.03,-.15,.3)+tint*.09)}
    for(const q of[a,b,c]){pos[k]=q[0];pos[k+1]=q[1];pos[k+2]=q[2];col[k]=cc.r;col[k+1]=cc.g;col[k+2]=cc.b;uv[u++]=q[0]/4;uv[u++]=q[2]/4;k+=3}};
   const V=(i,j)=>[i-w/2,this.h[j*vx+i],j-d/2];
-  for(let j=0;j<d;j++)for(let i=0;i<w;i++){const o=j*vx+i,a=V(i,j),b=V(i+1,j),c=V(i,j+1),e=V(i+1,j+1);tri(a,e,b,o,o+vx+1,o+1);tri(a,c,e,o,o+vx,o+vx+1)}
+  for(let j=z0;j<z1;j++)for(let i=x0;i<x1;i++){const o=j*vx+i,a=V(i,j),b=V(i+1,j),c=V(i,j+1),e=V(i+1,j+1),shade=(j*w+i)*2;tri(a,e,b,o,o+vx+1,o+1,this.shade[shade]);tri(a,c,e,o,o+vx,o+vx+1,this.shade[shade+1])}
   const sk=cols.skirt,quad=(a,b)=>{const a2=[a[0],-7,a[2]],b2=[b[0],-7,b[2]];for(const t of[[a,b,b2],[a,b2,a2]])for(const q of t){pos[k]=q[0];pos[k+1]=q[1];pos[k+2]=q[2];col[k]=sk.r;col[k+1]=sk.g;col[k+2]=sk.b;uv[u++]=0;uv[u++]=0;k+=3}};
-  for(let i=0;i<w;i++){quad(V(i+1,0),V(i,0));quad(V(i,d),V(i+1,d))}for(let j=0;j<d;j++){quad(V(0,j),V(0,j+1));quad(V(w,j+1),V(w,j))}
+  for(let i=x0;i<x1;i++){if(z0===0)quad(V(i+1,0),V(i,0));if(z1===d)quad(V(i,d),V(i+1,d))}for(let j=z0;j<z1;j++){if(x0===0)quad(V(0,j),V(0,j+1));if(x1===w)quad(V(w,j+1),V(w,j))}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos.subarray(0,k),3));g.setAttribute('color',new THREE.BufferAttribute(col.subarray(0,k),3));g.setAttribute('uv',new THREE.BufferAttribute(uv.subarray(0,u),2));g.computeVertexNormals();g.computeBoundingSphere();g.computeBoundingBox();return g}}
 function terrainMat(style,pal){const m=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,metalness:0,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});if(style==='grid'){m.emissive=new THREE.Color(0xffffff);m.emissiveMap=gridTex(pal);m.emissiveIntensity=.5}return m}
 
 /* ---------- scene database ---------- */
-const DB={scenes:{},order:[],ver:3};
+const DB={scenes:{},order:[],ver:3};let buildEditRevision=0;
 function mkScene(o){return Object.assign({id:uid(),name:'New Scene',parent:null,type:'sandbox',theme:'codex',mood:'night',fog:1,amb:1,w:60,d:60,ground:'grid',h:null,p:null,objs:[],spawn:{x:0,z:0,r:Math.PI},quest:null,fx:{fireflies:1,dust:1,mist:0,leaves:0,snow:0,ash:0},load:'lazy',desc:''},o)}
 function flatTerrain(sc,fn){const w=sc.w,d=sc.d,vx=w+1,n=vx*(d+1);sc.h=new Array(n).fill(0);sc.p=new Array(n).fill(0);if(fn)for(let j=0;j<=d;j++)for(let i=0;i<=w;i++){const r=fn(i-w/2,j-d/2);if(r){sc.h[j*vx+i]=Math.round((r.h||0)/.05);sc.p[j*vx+i]=r.p||0}}}
 const sceneChildren=id=>DB.order.map(i=>DB.scenes[i]).filter(s=>s&&(s.parent||null)===id);
 function sceneList(){const out=[],seen=new Set(),walk=(pid,d)=>{for(const s of sceneChildren(pid)){if(seen.has(s.id))continue;seen.add(s.id);out.push({s,d});walk(s.id,d+1)}};walk(null,0);for(const id of DB.order)if(!seen.has(id)&&DB.scenes[id])out.push({s:DB.scenes[id],d:0});return out}
-function persist(){try{const sv=Object.fromEntries(Object.entries(DB.scenes).filter(([k,v])=>!v.gen||v.ed));localStorage.setItem('nca_studio_v3',JSON.stringify({ver:DB.ver,order:DB.order.filter(i=>sv[i]),scenes:sv,custom:PALS.custom,opt:OPT}));return true}catch(e){return false}}
-function restore(){try{const j=localStorage.getItem('nca_studio_v3');if(!j)return false;const o=JSON.parse(j);if(o.ver!==DB.ver||!o.order||!o.order.length)return false;DB.order=o.order;DB.scenes=o.scenes;if(typeof migrateDB==='function')migrateDB();Object.assign(PALS.custom,o.custom||{});Object.assign(OPT,o.opt||{});return true}catch(e){return false}}
+function studioStoredText(){let local=null;try{local=localStorage.getItem('nca_studio_v3')}catch(e){}return typeof NCM_BUILD_STORE!=='undefined'?NCM_BUILD_STORE.latest(local):local;}
+function persist(){try{if(S&&RT.terr&&S.mine&&!S.visit)saveTerrain();const sv=Object.fromEntries(Object.entries(DB.scenes).filter(([k,v])=>!v.gen||v.ed)),snapshot={ver:DB.ver,order:DB.order.filter(i=>sv[i]),scenes:sv,custom:PALS.custom,opt:OPT,savedAt:NCM_BUILD_STORE.stamp()};const text=NCM_SCENE_CODEC.stringify(snapshot);persist.text=text;persist.error='';let ok=false;try{localStorage.setItem('nca_studio_v3',text);ok=true}catch(e){persist.error=e.message||'Browser storage is full'}persist.pending=NCM_BUILD_STORE.record(text);return ok}catch(e){persist.error=e.message;persist.pending=Promise.resolve(false);return false}}
+async function confirmStudioSave(){const ok=persist();const backup=await persist.pending;return !!(ok||backup);}
+function restore(){try{const j=studioStoredText();if(!j)return false;const o=NCM_SCENE_CODEC.parse(j);if(o.ver!==DB.ver||!o.order||!o.order.length)return false;DB.order=o.order;DB.scenes=o.scenes;if(typeof migrateDB==='function')migrateDB();Object.assign(PALS.custom,o.custom||{});Object.assign(OPT,o.opt||{});return true}catch(e){console.warn('build restore',e);return false}}
 
 /* ---------- runtime ---------- */
 const RT={root:null,terr:null,tmesh:null,M:null,inst:new Map(),cols:[],anims:[],hidden:new Set(),amb:null,pal:null,baked:null};
 let S=null;
 const objById=id=>S&&S.objs.find(o=>o.id===id);
-function makeObj(o,M){const c=CATI[o.k];if(!c)return null;const g=c.make(M,o.d||{},o);g.userData.oid=o.id;if(OPT.outline)HUB.outlineify(g);if(o.c&&Object.keys(o.c).length)HUB.recolor(g,M,o.c);return g}
+function makeObj(o,M){const c=CATI[o.k];if(!c)return null;try{const g=c.make(M,o.d||{},o);if(!g)return null;g.userData.oid=o.id;if(OPT.outline)HUB.outlineify(g);if(o.c&&Object.keys(o.c).length)HUB.recolor(g,M,o.c);return g}catch(e){console.error('Could not load placed model; placement retained',o.id,o.k,e);return null}}
 function placeObj(o,g){g.position.set(o.x,RT.terr.H(o.x,o.z)+o.y,o.z);g.rotation.y=o.r;g.scale.setScalar(o.s)}
 function newObj(k,x,z,extra){const c=CATI[k];return Object.assign({id:uid(),k,x,z,y:0,r:0,s:c.ds||1,c:null,d:Object.assign({},c.dd)},extra||{})}
-function buildCols(){const cols=[],T=RT.terr;for(const o of S.objs){const c=CATI[o.k];if(!c||!c.col.length||RT.hidden.has(o.id))continue;const base=T.H(o.x,o.z)+o.y,cs=Math.cos(o.r),sn=Math.sin(o.r),s=o.s;
+function buildCols(){const cols=[],T=RT.terr;for(const o of S.objs){const c=CATI[o.k];if(!c||!c.col||!c.col.length||RT.hidden.has(o.id))continue;const base=T.H(o.x,o.z)+o.y,cs=Math.cos(o.r),sn=Math.sin(o.r),s=o.s;
   let qi=-1;for(const q of c.col){qi++;if(typeof DST!=='undefined'&&DST.skip(o.id,qi))continue;const lx=q[1],lz=q[2],wx=o.x+(lx*cs+lz*sn)*s,wz=o.z+(-lx*sn+lz*cs)*s;
    if(q[0]==='c')cols.push({t:0,x:wx,z:wz,r:q[3]*s,y0:base+q[5]*s,y1:base+(q[5]+q[4])*s,o,qi});
    else if(q[0]==='b'){const a=o.r+q[6];cols.push({t:1,x:wx,z:wz,hx:q[3]*s/2,hz:q[4]*s/2,c:Math.cos(a),s:Math.sin(a),y0:base+q[7]*s,y1:base+(q[7]+q[5])*s,o,qi})}
@@ -1763,8 +1765,13 @@ function rayTerrain(ray,maxD=500){const T=RT.terr,o=ray.origin,d=ray.direction,i
 
 /* ---------- scene load / unload ---------- */
 const Hooks={onLoad:()=>{},onUnload:()=>{},onObjChange:()=>{}};
-function rebuildTerrainMesh(){const pal=RT.pal;if(RT.tmesh){RT.root.remove(RT.tmesh);RT.tmesh.geometry.dispose();RT.tmesh.material.dispose()}
- const m=new THREE.Mesh(RT.terr.build(S.ground,pal),terrainMat(S.ground,pal));m.receiveShadow=true;m.castShadow=true;m.userData.terrain=1;m.userData.noPick=1;RT.root.add(m);RT.tmesh=m}
+function rebuildTerrainMesh(bounds){const T=RT.terr,pal=RT.pal,CELL=32;
+ if(!RT.tmesh){RT.tmesh=new THREE.Group();RT.tmesh.userData.terrain=1;RT.tmesh.userData.noPick=1;RT.tmesh.userData.chunks=new Map();RT.tmesh.userData.material=terrainMat(S.ground,pal);RT.tmesh.userData.style=S.ground;RT.tmesh.userData.pal=pal;RT.root.add(RT.tmesh);}
+ const data=RT.tmesh.userData,cells=data.chunks;if(data.style!==S.ground||data.pal!==pal){const old=data.material;data.material=terrainMat(S.ground,pal);data.style=S.ground;data.pal=pal;for(const mesh of cells.values())mesh.material=data.material;old.dispose();}const mat=data.material;
+ for(let z=0;z<T.d;z+=CELL)for(let x=0;x<T.w;x+=CELL){const xe=Math.min(T.w,x+CELL),ze=Math.min(T.d,z+CELL);if(bounds&&(xe<bounds[0]-1||x>bounds[2]+1||ze<bounds[1]-1||z>bounds[3]+1))continue;
+  const key=x+','+z,old=cells.get(key),mesh=new THREE.Mesh(T.build(S.ground,pal,[x,z,xe,ze]),mat);mesh.receiveShadow=true;mesh.castShadow=true;mesh.userData.terrain=1;mesh.userData.noPick=1;if(old){RT.tmesh.remove(old);old.geometry.dispose();}RT.tmesh.add(mesh);cells.set(key,mesh);
+ }}
+
 function refreshDyn(){buildCols();RT.anims=HUB.collect(RT.root);lightPool.set(RT.root)}
 function ambientFX(){if(RT.amb){RT.root.remove(RT.amb);HUB.disposeTree(RT.amb)}const g=new THREE.Group(),area=S.w*S.d/3600,pal=RT.pal;
  for(const k in S.fx){const v=S.fx[k],P=HUB.FXP[k];if(!v||!P)continue;const n=Math.round(clamp(P.n*area*v*(k==='mist'?.7:1.7),6,420)),o={n,box:[S.w*.96,(k==='fireflies'||k==='dust')?4:0,S.d*.96],seed:k.length*7+1,y:k==='mist'?.5:.3};
@@ -1772,7 +1779,7 @@ function ambientFX(){if(RT.amb){RT.root.remove(RT.amb);HUB.disposeTree(RT.amb)}c
   const e=HUB.emitter(k,o);e.userData.amb=1;g.add(e)}
  RT.root.add(g);RT.amb=g}
 function applyMoodScene(){const m=HUB.applyMood(CTX,RT.pal,S.mood,S.fog,S.amb);return m}
-function unloadScene(){if(!RT.root)return;if(typeof BATCH!=='undefined')BATCH.clear();Hooks.onUnload();if(RT.baked){RT.baked=null}SC.remove(RT.root);HUB.disposeTree(RT.root);RT.root=null;RT.inst.clear();RT.cols=[];RT.anims=[];RT.tmesh=null;RT.amb=null;RT.hidden=new Set();lightPool.clear();S=null}
+function unloadScene(){if(!RT.root)return;TB.active=false;TB.dirty=false;TB.bounds=null;if(typeof BATCH!=='undefined')BATCH.clear();Hooks.onUnload();if(RT.baked){RT.baked=null}SC.remove(RT.root);HUB.disposeTree(RT.root);RT.root=null;RT.inst.clear();RT.cols=[];RT.anims=[];RT.tmesh=null;RT.amb=null;RT.hidden=new Set();lightPool.clear();S=null}
 function loadScene(id,o={}){const sc=DB.scenes[id];if(!sc)return false;unloadScene();S=sc;RT.pal=PALS[S.theme]||PALS.codex;RT.M=HUB.mats(RT.pal);RT.terr=new Terrain(S);RT.root=new THREE.Group();SC.add(RT.root);RT.inst=new Map();RT.hidden=new Set();
  rebuildTerrainMesh();for(const o of S.objs){const g=makeObj(o,RT.M);if(!g)continue;placeObj(o,g);RT.root.add(g);RT.inst.set(o.id,g)}
  ambientFX();refreshDyn();applyMoodScene();HUB.fxSet(RT.root,OPT.fx,OPT.fxDensity*QFX);Hooks.onLoad(o);if(typeof BATCH!=='undefined'&&typeof MODE!=='undefined'&&MODE==='play'&&!(typeof Edit!=='undefined'&&Edit.on)){try{BATCH.build()}catch(e){console.error('batch',e);BATCH.clear()}}return true}
@@ -1782,7 +1789,7 @@ function addObj(o){S.objs.push(o);const g=makeObj(o,RT.M);if(!g)return;placeObj(
 function removeObj(id){const i=S.objs.findIndex(o=>o.id===id);if(i<0)return;S.objs.splice(i,1);const g=RT.inst.get(id);if(g){RT.root.remove(g);HUB.disposeTree(g);RT.inst.delete(id)}refreshDyn();Hooks.onObjChange()}
 function rebuildObj(o){const old=RT.inst.get(o.id);if(old){RT.root.remove(old);HUB.disposeTree(old)}const g=makeObj(o,RT.M);if(!g)return;placeObj(o,g);RT.root.add(g);RT.inst.set(o.id,g);HUB.fxSet(g,OPT.fx,OPT.fxDensity*QFX);refreshDyn();Hooks.onObjChange();return g}
 function moveObj(o){const g=RT.inst.get(o.id);if(g)placeObj(o,g);buildCols();Hooks.onObjChange()}
-function terrainChanged(full){rebuildTerrainMesh();for(const o of S.objs){const g=RT.inst.get(o.id);if(g)placeObj(o,g)}buildCols();if(full)ambientFX();lightPool.set(RT.root)}
+function terrainChanged(full,meshCurrent=false){if(!meshCurrent)rebuildTerrainMesh();for(const o of S.objs){const g=RT.inst.get(o.id);if(g)placeObj(o,g)}buildCols();if(full)ambientFX();lightPool.set(RT.root)}
 function saveTerrain(){RT.terr.save(S)}
 function resizeScene(w,d){w=sceneDimension(w);d=sceneDimension(d);const old=RT.terr,nt=new Terrain({w,d});const ox=(w-old.w)/2,oz=(d-old.d)/2;for(let j=0;j<=d;j++)for(let i=0;i<=w;i++){const x=i-w/2,z=j-d/2,oi=Math.round(x+old.w/2),oj=Math.round(z+old.d/2);if(oi>=0&&oi<=old.w&&oj>=0&&oj<=old.d){nt.h[j*nt.vx+i]=old.h[oj*old.vx+oi];nt.p[j*nt.vx+i]=old.p[oj*old.vx+oi]}else{const ci=clamp(oi,0,old.w),cj=clamp(oj,0,old.d);nt.h[j*nt.vx+i]=old.h[cj*old.vx+ci];nt.p[j*nt.vx+i]=old.p[cj*old.vx+ci]}}
  S.w=w;S.d=d;nt.save(S);for(const o of S.objs){o.x=clamp(o.x,-w/2+1,w/2-1);o.z=clamp(o.z,-d/2+1,d/2-1)}reloadScene()}
@@ -1947,11 +1954,11 @@ function beginPlay(o){o=o||{};playOn=true;if(typeof NET!=='undefined'&&NET.mp()&
    case'anchor':ANCH.push({o:ob,g,hp:ob.d.hp||160,max:ob.d.hp||160,dead:false,cd:6+Math.random()*4,flash:0});break}
   if(ob.k==='vpool')OB.haz.push(e)}
  applyObjState();
- for(const ob of S.objs){const c=CATI[ob.k];if(c.ent==='spawner'){const n=typeof DIFF!=='undefined'?DIFF.count(ob.d.count||1):(ob.d.count||1),rr=rngS(Math.abs([...ob.id].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7)));for(let i=0;i<n;i++){const a=rr()*6.283,d=Math.sqrt(rr())*(ob.d.radius||4),key=ob.id+':'+i;if(PS.killed[key])continue;spawnEnemy(ob.d.kind||'mutant',ob.x+Math.sin(a)*d,ob.z+Math.cos(a)*d,ob.d.tag,key,ob.d.rm!=null?{rm:ob.d.rm}:undefined)}}
+ for(const ob of S.objs){const c=CATI[ob.k];if(!c)continue;if(c.ent==='spawner'){const n=typeof DIFF!=='undefined'?DIFF.count(ob.d.count||1):(ob.d.count||1),rr=rngS(Math.abs([...ob.id].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7)));for(let i=0;i<n;i++){const a=rr()*6.283,d=Math.sqrt(rr())*(ob.d.radius||4),key=ob.id+':'+i;if(PS.killed[key])continue;spawnEnemy(ob.d.kind||'mutant',ob.x+Math.sin(a)*d,ob.z+Math.cos(a)*d,ob.d.tag,key,ob.d.rm!=null?{rm:ob.d.rm}:undefined)}}
   else if(c.ent==='boss'&&!PS.killed[ob.id])spawnEnemy(ob.d.kind||'warrok',ob.x,ob.z,ob.d.tag,ob.id,Object.assign(ob.d.hp&&ob.d.hp!==900?{hp:ob.d.hp}:{},ob.d.name?{bname:ob.d.name}:{}))}
  // placement
  let sp=S.spawn||{x:0,z:0,r:Math.PI},pos=null;
- if(o.from){const cn=S.objs.find(q=>CATI[q.k].ent==='connector'&&q.d.target===o.from);if(cn){pos={x:cn.x+Math.sin(cn.r)*6.2,z:cn.z+Math.cos(cn.r)*6.2,f:cn.r,arr:1}}}
+ if(o.from){const cn=S.objs.find(q=>CATI[q.k]&&CATI[q.k].ent==='connector'&&q.d.target===o.from);if(cn){pos={x:cn.x+Math.sin(cn.r)*6.2,z:cn.z+Math.cos(cn.r)*6.2,f:cn.r,arr:1}}}
  if(o.at)pos=o.at;
  if(PS.cp&&!o.from&&!o.at)pos={x:PS.cp.x,z:PS.cp.z,f:sp.r};
  pos=pos||{x:sp.x,z:sp.z,f:sp.r};
@@ -2152,7 +2159,7 @@ function objectiveTargets(){const Q=S.quest;if(!Q||PS.done)return[];const s=Q.st
 
 /* ---------- connectors & travel ---------- */
 function travel(id){if(transition||!DB.scenes[id])return;transition={t:0,to:id,from:S.id,ph:0};$('fade').classList.add('on')}
-function updTransition(dt){if(!transition)return;transition.t+=dt;if(transition.ph===0&&transition.t>.45){transition.ph=1;PS.t+=0;saveProg();const from=transition.from;loadScene(transition.to,{from});transition.t=0;setTimeout(()=>$('fade').classList.remove('on'),60)}else if(transition.ph===1&&transition.t>.5)transition=null}
+function updTransition(dt){if(!transition)return;transition.t+=dt;if(transition.ph===0&&transition.t>.45){const next=transition;next.ph=1;PS.t+=0;saveProg();try{loadScene(next.to,{from:next.from});next.t=0;}catch(e){console.error('Portal scene load failed',e);transition=null;try{loadScene(next.from,{})}catch(x){console.error('Portal recovery failed',x)}toast('This scene could not load. Your saved build is retained; check the Console error.','bad');}finally{$('fade').classList.remove('on');}}else if(transition.ph===1&&transition.t>.5)transition=null}
 function updInteract(dt){nearI=null;if(P.dead||transition)return;let best=1e9;const cand=(type,o,range,label,act)=>{const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<range&&d<best){best=d;nearI={type,o,label,act}}};
  for(const cn of OB.conns){if(RT.hidden.has(cn.o.id))continue;const t=cn.o.d.target,sc=DB.scenes[t];cand('conn',cn.o,4.2*Math.max(.7,cn.o.s),sc?((typeof isChapterPortal==='function'&&isChapterPortal(cn.o))?'Open the <b>Chapter list</b> <i>'+CHAPTERS.length+' chapters of the Order</i>':`Enter <b>${esc(cn.o.d.label||sc.name)}</b> <i>${esc(sc.name)}</i>`):`<b>${esc(cn.o.d.label||'Portal')}</b> <i>not linked to a scene yet</i>`,()=>{if(sc){if(typeof isChapterPortal==='function'&&isChapterPortal(cn.o))openChapters();else travel(t)}else toast('This connector has no destination. Link it in Build mode.','bad')})}
  if(typeof storyInteract==='function')storyInteract(cand);
@@ -3246,7 +3253,7 @@ const rc=new THREE.Raycaster();rc.params.Points={threshold:0};
 const ndc=new THREE.Vector2();let mouse={x:0,y:0,in:false};
 const esc2=esc;
 /* ---------- tiny UI helpers ---------- */
-let dirtyT=0;function dirty(){if(S&&S.gen)S.ed=1;clearTimeout(dirtyT);$('saved').textContent='Saving…';dirtyT=setTimeout(()=>{persist();$('saved').textContent='Saved ✓'},500)}
+let dirtyT=0;function dirty(){buildEditRevision++;if(S&&S.gen)S.ed=1;clearTimeout(dirtyT);$('saved').textContent='Saving…';dirtyT=setTimeout(async()=>{const ok=await confirmStudioSave();$('saved').textContent=ok?'Saved ✓':'Not saved — export a backup';if(!ok)toast('Build not saved: browser storage is unavailable. Export your scene JSON before closing this tab.','bad')},500)}
 function modal(title,body,btns,cls){const m=$('modal');m.innerHTML=`<div class="mb ${cls||''}"><div class="mh">${title}</div><div class="mbody">${body}</div><div class="mf"></div></div>`;const f=m.querySelector('.mf');for(const b of btns||[]){const e=document.createElement('button');e.className='pb '+(b.cls||'');e.textContent=b.t;e.onclick=()=>{const r=b.fn?b.fn(m):true;if(r!==false)closeModal()};f.appendChild(e)}m.classList.add('on');const i=m.querySelector('input,select');if(i&&i.type!=='color')setTimeout(()=>i.focus(),30);return m}
 function closeModal(){$('modal').classList.remove('on')}
 function askText(title,val,cb,ok='OK'){modal(title,`<input id="at" class="tin" value="${esc(val)}" maxlength="40">`,[{t:'Cancel',cls:'ghost'},{t:ok,fn:m=>{const v=m.querySelector('#at').value.trim();if(!v)return false;cb(v)}}]);$('at').onkeydown=e=>{if(e.key==='Enter')$('modal').querySelector('.mf .pb:last-child').click()}}
@@ -3315,8 +3322,8 @@ function brushApply(x,z,dt){const T=RT.terr,r=TB.r,w=T.w,d=T.d,vx=T.vx,i0=Math.m
    case'plateau':if(dd<=r*.8)T.h[k]=TB.height;else T.h[k]+=(TB.height-T.h[k])*Math.min(1,(1-(dd-r*.8)/(r*.2))*dt*10);break;
    case'terrace':if(f>.25){const t=Math.round(T.h[k]/TB.step)*TB.step;T.h[k]+=(t-T.h[k])*Math.min(1,dt*14)}break;
    case'paint':if(f>.2)T.p[k]=TB.paint;break}ch=true}
- if(ch)TB.dirty=true}
-function terrainFlush(force){if(!TB.dirty)return;const n=performance.now();if(!force&&n-TB.t<80)return;TB.t=n;TB.dirty=false;rebuildTerrainMesh()}
+ if(ch){buildEditRevision++;TB.dirty=true;const b=TB.bounds;TB.bounds=b?[Math.min(b[0],i0),Math.min(b[1],j0),Math.max(b[2],i1),Math.max(b[3],j1)]:[i0,j0,i1,j1];}}
+function terrainFlush(force){if(!TB.dirty)return;const n=performance.now();if(!force&&n-TB.t<80)return;TB.t=n;TB.dirty=false;const bounds=TB.bounds;TB.bounds=null;rebuildTerrainMesh(bounds)}
 let brushRing=null;function updBrushRing(){if(!brushRing){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(65*3),3));brushRing=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xffc94a,depthTest:false,transparent:true}));brushRing.frustumCulled=false;brushRing.renderOrder=998;brushRing.userData.noPick=1;brushRing.raycast=()=>{};SC.add(brushRing)}
  const show=Edit.on&&Edit.tool==='terrain'&&mouse.in;brushRing.visible=false;if(!show)return;const p=groundAt(mouse.x,mouse.y,false);if(!p)return;brushRing.visible=true;const a=brushRing.geometry.attributes.position;for(let i=0;i<=64;i++){const t=i/64*6.283,x=p.p.x+Math.cos(t)*TB.r,z=p.p.z+Math.sin(t)*TB.r;a.setXYZ(i,x,RT.terr.H(x,z)+.2,z)}a.needsUpdate=true;brushRing.userData.hit=p.p}
 
@@ -3340,7 +3347,7 @@ cv.addEventListener('pointerdown',e=>{if(!Edit.on)return;mouse.x=e.clientX;mouse
  if(Edit.tool==='place'){placeGhost();return}
  const h=pickAt(e.clientX,e.clientY);if(h){select(h.id);const o=objById(h.id),r=groundAt(e.clientX,e.clientY,false);if(r){Edit.dragO={o,dx:r.p.x-o.x,dz:r.p.z-o.z};Edit.pending=snap()}}else select(null)});
 cv.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.in=true;if(!Edit.on)return;if(EC.drag){const dx=e.clientX-EC.drag.x,dy=e.clientY-EC.drag.y;EC.drag.x=e.clientX;EC.drag.y=e.clientY;if(EC.drag.pan){const sy=Math.sin(EC.yaw),cy=Math.cos(EC.yaw),k=EC.dist*.0016;EC.tx+=(-cy*dx*-1)*k*-1+(-sy*dy)*k*-1*-1;EC.tz+=(sy*dx)*k+(-cy*dy)*k*-1*-1}else{EC.yaw-=dx*.006;EC.pitch=clamp(EC.pitch+dy*.005,.08,1.5)}}});
-cv.addEventListener('pointerup',e=>{if(!Edit.on)return;EC.drag=null;if(TB.active){TB.active=false;terrainFlush(true);saveTerrain();terrainChanged(false);dirty();buildTerrainTab()}if(Edit.dragO){Edit.dragO=null;Edit.pending=null}});
+cv.addEventListener('pointerup',e=>{if(!Edit.on)return;EC.drag=null;if(TB.active){TB.active=false;terrainFlush(true);saveTerrain();terrainChanged(false,true);dirty();buildTerrainTab()}if(Edit.dragO){Edit.dragO=null;Edit.pending=null}});
 cv.addEventListener('pointerleave',()=>{mouse.in=false});
 cv.addEventListener('wheel',e=>{if(!Edit.on)return;EC.dist=clamp(EC.dist*(1+e.deltaY*.0012),4,170);e.preventDefault()},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -3415,7 +3422,7 @@ $('rbody').addEventListener('click',e=>{const o=selObj(),t=e.target.closest('[da
  else if(a==='goto'){const id=o.d.target;if(DB.scenes[id])openScene(id)}
  else if(a==='newdest')newSceneModal({parent:S.id,fromConn:o.id});
  else if(a==='backlink'){addReturn(o)}});
-function addReturn(o){const t=DB.scenes[o.d.target];if(!t)return;if(t.objs.some(q=>CATI[q.k].ent==='connector'&&q.d.target===S.id)){toast('The destination already has a connector back here.');return}pushUndo();const sp=t.spawn||{x:0,z:0,r:Math.PI};const q=newObj('portalS',sp.x+Math.sin(sp.r+Math.PI)*0+0,sp.z-Math.cos(sp.r)*-0,{r:sp.r});q.x=sp.x-Math.sin(sp.r)*5;q.z=sp.z-Math.cos(sp.r)*5;q.r=sp.r+Math.PI;q.d={label:'BACK TO '+S.name.toUpperCase().slice(0,16),target:S.id};t.objs.push(q);dirty();toast('Return portal added in <b>'+esc(t.name)+'</b>')}
+function addReturn(o){const t=DB.scenes[o.d.target];if(!t)return;if(t.objs.some(q=>CATI[q.k]&&CATI[q.k].ent==='connector'&&q.d.target===S.id)){toast('The destination already has a connector back here.');return}pushUndo();const sp=t.spawn||{x:0,z:0,r:Math.PI};const q=newObj('portalS',sp.x+Math.sin(sp.r+Math.PI)*0+0,sp.z-Math.cos(sp.r)*-0,{r:sp.r});q.x=sp.x-Math.sin(sp.r)*5;q.z=sp.z-Math.cos(sp.r)*5;q.r=sp.r+Math.PI;q.d={label:'BACK TO '+S.name.toUpperCase().slice(0,16),target:S.id};t.objs.push(q);dirty();toast('Return portal added in <b>'+esc(t.name)+'</b>')}
 
 /* ---------- terrain tab ---------- */
 const TMODES=[['raise','▲','Raise'],['lower','▼','Lower'],['smooth','≈','Smooth'],['flatten','▬','Flatten'],['plateau','▇','Plateau'],['terrace','☰','Steps'],['paint','◐','Paint']];
@@ -3491,7 +3498,7 @@ function buildScenes(soft){if(Edit.ltab!=='scn')return;const host=$('lbody');con
  host.innerHTML=`<div class="shead"><button class="pb" id="addscene">＋ Scene</button><span>${DB.order.length} scenes</span></div><div class="stree">${rows}</div><p class="iuse pad">Click a scene to edit it. Connectors (portals &amp; doors) pick their destination from this hierarchy. Each scene loads on its own in-game, so nothing else needs to be in memory.</p>`;
  $('addscene').onclick=()=>newSceneModal({parent:S.id});
  host.querySelector('.stree').onclick=e=>{const r=e.target.closest('.sr');if(!r)return;const id=r.dataset.id,a=e.target.closest('[data-a]');if(a){const k=a.dataset.a;if(k==='ren')askText('Rename scene',DB.scenes[id].name,v=>{DB.scenes[id].name=v;dirty();if(id===S.id)$('sname').textContent=v;buildScenes();buildRight()},'Rename');else if(k==='dup')dupScene(id);else delScene(id);return}if(id!==S.id)openScene(id)}}
-function openScene(id){if(!DB.scenes[id])return;if(S){if(RT.terr)saveTerrain();persist()}Edit.undo=[];Edit.redo=[];loadScene(id,{});}
+function openScene(id,buildSaved=false){if(!DB.scenes[id])return;if(S&&!buildSaved){if(RT.terr)saveTerrain();const ok=persist();if(!ok){const from=S.id,stamp=persist.text,revision=buildEditRevision;Promise.resolve(persist.pending).then(saved=>{if(!saved){toast('Scene change cancelled: build could not be saved. Export scene JSON before closing.','bad');return}if(S&&S.id===from){if(persist.text===stamp&&revision===buildEditRevision)openScene(id,true);else openScene(id)}});return false;}}Edit.undo=[];Edit.redo=[];return loadScene(id,{});} 
 function newId(base){let id=base.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,18)||'scene';while(DB.scenes[id])id+='-'+Math.random().toString(36).slice(2,4);return id}
 function sceneDimension(value){const n=Number(value);if(!Number.isSafeInteger(n)||n<20)throw new RangeError('Scene dimensions must be whole numbers of at least 20 metres.');return n}
 function newSceneModal(pre={}){const T0=TYPES[pre.type||'dungeon'];
@@ -3514,7 +3521,7 @@ function createScene(o){o.w=sceneDimension(o.w);o.d=sceneDimension(o.d);const T=
  DB.scenes[sc.id]=sc;DB.order.push(sc.id);
  const par=o.parent&&DB.scenes[o.parent];
  if(o.fromConn&&par){const co=par.objs.find(q=>q.id===o.fromConn);if(co)co.d.target=sc.id}
- else if(o.door&&par){const spn=par.spawn||{x:0,z:0},ex=par.objs.filter(q=>CATI[q.k]&&CATI[q.k].ent==='connector');let k=0,pos=null;for(;k<40;k++){const a=Math.PI+(k%2?1:-1)*Math.ceil(k/2)*.5,rr=8+Math.floor(k/6)*3,x=clamp(spn.x+Math.sin(a+spn.r)*rr,-par.w/2+4,par.w/2-4),z=clamp(spn.z+Math.cos(a+spn.r)*rr,-par.d/2+4,par.d/2-4);if(ex.every(q=>Math.hypot(q.x-x,q.z-z)>6)){pos={x,z};break}}pos=pos||{x:spn.x+8,z:spn.z};const dr=newObj('doorway',pos.x,pos.z,{r:Math.atan2(-pos.x+spn.x,-pos.z+spn.z)});dr.d={label:o.name.toUpperCase().slice(0,16),target:sc.id};par.objs.push(dr)}
+ else if(o.door&&par){const spn=par.spawn||{x:0,z:0},ex=par.objs.filter(q=>CATI[q.k]&&CATI[q.k]&&CATI[q.k].ent==='connector');let k=0,pos=null;for(;k<40;k++){const a=Math.PI+(k%2?1:-1)*Math.ceil(k/2)*.5,rr=8+Math.floor(k/6)*3,x=clamp(spn.x+Math.sin(a+spn.r)*rr,-par.w/2+4,par.w/2-4),z=clamp(spn.z+Math.cos(a+spn.r)*rr,-par.d/2+4,par.d/2-4);if(ex.every(q=>Math.hypot(q.x-x,q.z-z)>6)){pos={x,z};break}}pos=pos||{x:spn.x+8,z:spn.z};const dr=newObj('doorway',pos.x,pos.z,{r:Math.atan2(-pos.x+spn.x,-pos.z+spn.z)});dr.d={label:o.name.toUpperCase().slice(0,16),target:sc.id};par.objs.push(dr)}
  persist();openScene(sc.id);setLTab('scn');setTab('scn');toast('Created <b>'+esc(sc.name)+'</b>')}
 function dupScene(id){const s=DB.scenes[id],n=JSON.parse(JSON.stringify(s));if(id===(S&&S.id)&&RT.terr)saveTerrain();const c=JSON.parse(JSON.stringify(DB.scenes[id]));c.id=newId(s.name+' copy');c.name=s.name+' copy';DB.scenes[c.id]=c;DB.order.push(c.id);persist();openScene(c.id);setLTab('scn');toast('Duplicated')}
 function delScene(id){if(DB.order.length<=1){toast('You need at least one scene.','bad');return}const s=DB.scenes[id];confirmBox('Delete scene',`Delete <b>${esc(s.name)}</b>? Its children move up one level and any portal pointing to it is unlinked.`,()=>{for(const q of Object.values(DB.scenes)){if(q.parent===id)q.parent=s.parent||null;for(const o of q.objs)if(o.d&&o.d.target===id)o.d.target=''}delete DB.scenes[id];DB.order=DB.order.filter(x=>x!==id);delete PROG[id];persist();if(S&&S.id===id)openScene(DB.order[0]);else{buildScenes();buildRight()}toast('Scene deleted')})}
@@ -3528,7 +3535,7 @@ $('tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');
 Edit.onLoad=function(o){o=o||{};rebuildGhost();if(!o.keep){Edit.sel=null;const sp=S.spawn||{x:0,z:0};camFocus(sp.x,RT.terr.H(sp.x,sp.z),sp.z,Math.max(30,Math.min(S.w,S.d)*.55));EC.yaw=.75;EC.pitch=.75}
  for(const g of RT.inst.values())g.visible=true;if(selBox)selBox.visible=false;$('sname').textContent=S.name;buildLeft();buildRight();const sel=Edit.sel;if(sel&&objById(sel))select(sel);else Edit.sel=null;syncTools();updateStats()};
 function enterEdit(){Edit.on=true;Edit.undo=[];Edit.redo=[];document.body.classList.add('build');document.body.classList.remove('play');syncTools();thumbInit()}
-function leaveEdit(){Edit.on=false;document.body.classList.remove('build');if(Edit.ghost){SC.remove(Edit.ghost);Edit.ghost=null}if(selBox)selBox.visible=false;if(brushRing)brushRing.visible=false;closePicker();if(S&&RT.terr)saveTerrain();persist()}
+function leaveEdit(){TB.active=false;TB.dirty=false;TB.bounds=null;Edit.on=false;document.body.classList.remove('build');if(Edit.ghost){SC.remove(Edit.ghost);Edit.ghost=null}if(selBox)selBox.visible=false;if(brushRing)brushRing.visible=false;closePicker();if(S&&RT.terr)saveTerrain()}
 let stT=0;function updateStats(){const s=sceneStats();$('stats').textContent=`${s.objs} objects · ${(s.tris/1000).toFixed(0)}k tris · ${s.calls} draws · ${fps|0} fps`}
 let fps=60;
 
@@ -6374,7 +6381,7 @@ const mine=s=>!!(s&&s.mine&&!s.visit);
 const mineList=()=>DB.order.map(i=>DB.scenes[i]).filter(mine);
 (function css(){const s=document.createElement('style');s.textContent=`
 .pc .pr{position:absolute;right:5px;top:4px;font:700 10.5px var(--f);font-style:normal;color:#10142b;background:var(--go);border-radius:6px;padding:1px 6px;letter-spacing:.03em}.pc{position:relative}.pc .pr.no{background:#3a3f63;color:#aab}.pc:has(.pr.no) img{opacity:.5}
-#bstars,#b-save,#b-disc{display:none}body.build #bstars{display:inline-block;font:700 14px var(--f);color:var(--go);background:rgba(255,201,74,.1);border:1px solid rgba(255,201,74,.4);border-radius:8px;padding:4px 10px}body.build.mine #b-save,body.build.mine #b-disc{display:inline-block}
+#bstars,#b-save,#b-disc,#b-export{display:none}body.build #bstars{display:inline-block;font:700 14px var(--f);color:var(--go);background:rgba(255,201,74,.1);border:1px solid rgba(255,201,74,.4);border-radius:8px;padding:4px 10px}body.build.mine #b-save,body.build.mine #b-disc,body.build.mine #b-export{display:inline-block}
 #b-save.dirty{box-shadow:0 0 14px rgba(255,201,74,.7);border-color:var(--go)}#b-save:disabled,#b-disc:disabled{opacity:.45}
 body.nodev.build #chbtn,body.nodev.build #jbtn,body.nodev.build #studiobtn{display:none}`;document.head.appendChild(s)})();
 if(!O.dev)document.body.classList.add('nodev');
@@ -6389,7 +6396,7 @@ O.ensure=function(){if(!DB.scenes.hub)return;if(!DB.scenes[O.baseId]){DB.scenes[
 /* ---------- restrictions (players) ---------- */
 {const _sl=sceneList;sceneList=function(){const l=_sl();return O.dev?l:l.filter(x=>x.s.mine)};
  const _so=sceneOpts;sceneOpts=function(sel,ex){let h=_so(sel,ex);if(!O.dev)h=h.replace('<option value="">— none —</option>','<option value="">— none —</option><option value="hub" '+(sel==='hub'?'selected':'')+'>🏰 Central Hub</option>');return h};
- const _os=openScene;openScene=function(id){if(!O.dev&&!mine(DB.scenes[id])){toast('You can only edit your own dungeon scenes.','bad');return}_os(id)};
+ const _os=openScene;openScene=function(id){if(!O.dev&&!mine(DB.scenes[id])){toast('You can only edit your own dungeon scenes.','bad');return}return _os.apply(this,arguments)};
  const _ms=mkScene;mkScene=function(o){const s=_ms(o);if(O.creating)s.mine=1;return s};
  const _cs=createScene;createScene=function(o){if(!O.dev){if(mineList().length>=O.MAX){toast(`You can build up to ${O.MAX} scenes in your dungeon.`,'bad');return}o.w=sceneDimension(o.w);o.d=sceneDimension(o.d);O.creating=true}try{return _cs(o)}finally{O.creating=false}};
  const _ds=delScene;delScene=function(id){if(id===O.baseId&&!O.dev){toast('Your starting scene can’t be deleted — you can still rebuild it.','bad');return}delete O.snaps[id];_ds(id)};
@@ -6407,11 +6414,11 @@ O.onLoad=function(){ECON.xp=0;const b=document.body.classList;b.toggle('mine',mi
  if(MODE==='build'&&mine(S)&&!O.snaps[S.id]){O.snaps[S.id]=cap();O.dirty=false}
  if(O.pend&&S.id===O.pend){O.pend=null;setTimeout(()=>{if(MODE!=='build')setMode('build')},60)}
  ECON.sync(true)};
-O.save=function(){if(!mine(S))return;const c=cap();if(!c)return;O.snaps[S.id]=c;O.dirty=false;persist();toast('Dungeon saved ✓');O.ui()};
+O.save=async function(){if(!mine(S))return false;const id=S.id,c=cap();if(!c)return false;O.saving=true;O.ui();const ok=await confirmStudioSave();O.saving=false;if(!ok){O.dirty=true;toast('Dungeon not saved. Export scene JSON now to keep your work.','bad');O.ui();return false;}O.snaps[id]=c;if(S&&S.id===id&&cap()===c)O.dirty=false;toast('Dungeon saved ✓');O.ui();return true};
 O.discard=function(){if(!mine(S)||!O.snaps[S.id])return;const id=S.id;confirmBox('Discard changes',`Revert <b>${esc(S.name)}</b> to its last saved state? Everything you changed since then is lost (★ already spent stays spent).`,()=>{DB.scenes[id]=JSON.parse(O.snaps[id]);Edit.undo=[];Edit.redo=[];Edit.sel=null;O.dirty=false;persist();loadScene(id,{});toast('Changes discarded');O.ui()},'Discard')};
-O.ui=function(){const sv=document.getElementById('b-save'),dc=document.getElementById('b-disc');if(!sv)return;const d=O.dirty;sv.classList.toggle('dirty',d);sv.disabled=!d;dc.disabled=!d;if(Edit.on&&mine(S))document.getElementById('saved').textContent=d?'● Unsaved changes':'Saved ✓'};
-(function ui(){const t=document.getElementById('saved');if(!t)return;t.insertAdjacentHTML('beforebegin','<span id="bstars">★ 0</span><button class="pb sm" id="b-save" title="Checkpoint this dungeon">💾 Save</button><button class="ib2" id="b-disc" title="Revert to the last save">↩ Discard</button>');
- document.getElementById('b-save').onclick=O.save;document.getElementById('b-disc').onclick=O.discard})();
+O.ui=function(){const sv=document.getElementById('b-save'),dc=document.getElementById('b-disc');if(!sv)return;const d=O.dirty;sv.classList.toggle('dirty',d);sv.disabled=!d;dc.disabled=!d;if(Edit.on&&mine(S))document.getElementById('saved').textContent=O.saving?'Saving…':d?'● Unsaved changes':'Saved ✓'};
+(function ui(){const t=document.getElementById('saved');if(!t)return;t.insertAdjacentHTML('beforebegin','<span id="bstars">★ 0</span><button class="pb sm" id="b-save" title="Checkpoint this dungeon">💾 Save</button><button class="ib2" id="b-disc" title="Revert to the last save">↩ Discard</button><button class="ib2" id="b-export" title="Download a complete backup of your scenes">↓ Backup</button>');
+ document.getElementById('b-save').onclick=O.save;document.getElementById('b-disc').onclick=O.discard;document.getElementById('b-export').onclick=exportJSON})();
 setInterval(()=>{ECON.sync();O.ui()},400);
 O.mine=mine;O.mineList=mineList;
 return O})();
@@ -6662,13 +6669,13 @@ setInterval(()=>{if(O.authed&&typeof TIME!=='undefined'){const p=Math.PI;window.
 const KEYS=['nca_prog_v1','nca_designs_v1','nca_studio_v3','nca_heropicked'];
 O.hold=false;O.cloudState=null;
 /* builds the blob; the progress key always goes, the big optional keys (build hub / designs) are dropped if the whole thing would be too large for the server */
-function cloudBlob(){const b={};for(const k of KEYS){const v=ls(k);if(v)b[k]=v}if(!b.nca_prog_v1)return null;
- const size=()=>{let n=0;for(const k in b)n+=b[k].length;return n};for(const k of['nca_designs_v1','nca_studio_v3']){if(size()<1.6e6)break;delete b[k]}return b}
+function cloudBlob(){const b={};for(const k of KEYS){const v=k==='nca_studio_v3'?studioStoredText():ls(k);if(v)b[k]=v}if(!b.nca_prog_v1)return null;
+ const size=()=>new Blob([JSON.stringify({t:'save',blob:b})]).size;for(const k of['nca_designs_v1','nca_studio_v3']){if(size()<1.6e6)break;delete b[k];O.buildSaveOmitted=true;console.warn('Cloud save omitted '+k+'; the complete build remains on this device')}return b}
 O.cloudPush=function(force){if(!O.authed||O.hold||O.merging)return false;if(O.srvSave&&!meaningful())return false;try{const b=cloudBlob();if(!b)return false;const sig=Object.keys(b).map(k=>k+':'+b[k].length+':'+hashStr(b[k])).join('|');
  if(!force&&sig===O.lastSig&&Date.now()-(O.lastPushT||0)<600000){O.dirtySave=false;return true}
  O.pendingSig=sig;O.dirtySave=false;O.send({t:'save',blob:b});clearTimeout(O._ackT);O._ackT=setTimeout(()=>{if(O.lastSig!==O.pendingSig){O.dirtySave=true;if(O.schedulePush)O.schedulePush()}},12000);return true}catch(e){return false}};
 function hashStr(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h>>>0}
-O.on_('saved',m=>{if(m.ok===false){if(m.why!=='empty')O.dirtySave=true;O.emit('cloudsaved',m);return}ls('nca_cloud_t',String(m.at));O.lastSig=O.pendingSig;O.lastPushT=Date.now();O.emit('cloudsaved',m)});
+O.on_('saved',m=>{if(m.ok===false){if(m.why!=='empty')O.dirtySave=true;O.emit('cloudsaved',m);return}if(O.buildSaveOmitted){toast('Progress saved; this build is too large for account sync. Keep an exported scene backup.','bad');O.buildSaveOmitted=false;}ls('nca_cloud_t',String(m.at));O.lastSig=O.pendingSig;O.lastPushT=Date.now();O.emit('cloudsaved',m)});
 /* login on this device: decide whether the account's cloud save or this device's progress wins */
 /* does this device hold real progress (not just the empty default a fresh browser writes at boot)? */
 function meaningful(){try{const j=JSON.parse(ls('nca_prog_v1')||'null');if(!j||!j.PROG)return false;const P=j.PROG,H=P._hero||{};
@@ -10137,7 +10144,7 @@ O.capture=function(){if(!S||!RT||!RT.root||typeof R==='undefined'||typeof post==
 O.publish=function(force){if(!MP())return;try{if(S&&BLD.mine(S)&&(S.id===BLD.baseId||!shotData||force)){const d=O.capture();if(d){shotData=d;shotDirty=true;ls('nca_atlas_shot',d)}}}catch(e){}
  if(!NET.authed){toast('Saved on this device — connect to the server to publish it to the <b>Hub Atlas</b>.','bad');return}
  const pub=pubPref();NET.publishHub(pub,()=>toast(pub?'🗺 Saved · your hub is <b>live in the Hub Atlas</b>':'Saved on the server · unlisted (Hub Atlas → My hub to list it)','done'))};
-if(typeof BLD!=='undefined'){const _s=BLD.save;BLD.save=function(){const was=!!(S&&BLD.mine(S));const r=_s.apply(this,arguments);if(was)setTimeout(()=>O.publish(false),60);return r};const b=document.getElementById('b-save');if(b)b.onclick=BLD.save}
+if(typeof BLD!=='undefined'){const _s=BLD.save;BLD.save=function(){const was=!!(S&&BLD.mine(S));const r=_s.apply(this,arguments);if(was)Promise.resolve(r).then(ok=>{if(ok)setTimeout(()=>O.publish(false),60)});return r};const b=document.getElementById('b-save');if(b)b.onclick=BLD.save}
 return O})();
 </script>
 <script id="nca-realms">
@@ -11461,15 +11468,46 @@ return O;
 })();
 
 </script>
+<script id="ncm-build-safety">
+/* Lossless terrain compression at storage boundaries. Runtime scene data stays unchanged. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.NCM_SCENE_CODEC=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ function encode(a){if(!a||!a.length)return a;const r=[];for(let i=0;i<a.length;){const v=a[i];let j=i+1;while(j<a.length&&a[j]===v)j++;r.push(v,j-i);i=j;}return r.length+4<a.length?{codec:'rle1',length:a.length,runs:r}:Array.from(a);}
+ function decode(a,n){if(!a||a.codec!=='rle1')return a;if(a.length!==n||!Number.isSafeInteger(n)||n<0||!Array.isArray(a.runs)||a.runs.length%2)throw Error('Invalid terrain backup');let count=0;for(let i=0;i<a.runs.length;i+=2){if(!Number.isFinite(a.runs[i])||!Number.isSafeInteger(a.runs[i+1])||a.runs[i+1]<1)throw Error('Invalid terrain run');count+=a.runs[i+1];}if(count!==n)throw Error('Incomplete terrain backup');const out=new Array(n);let p=0;for(let i=0;i<a.runs.length;i+=2){out.fill(a.runs[i],p,p+a.runs[i+1]);p+=a.runs[i+1];}return out;}
+ function packScene(s){return Object.assign({},s,{h:encode(s.h),p:encode(s.p)});}
+ function unpackScene(s){const n=(s.w+1)*(s.d+1);return Object.assign({},s,{h:decode(s.h,n),p:decode(s.p,n)});}
+ function stringify(o){return JSON.stringify(Object.assign({},o,{terrainCodec:1,scenes:Object.fromEntries(Object.entries(o.scenes).map(([id,s])=>[id,packScene(s)]))}));}
+ function parse(text){const o=JSON.parse(text);if(o.terrainCodec===1)o.scenes=Object.fromEntries(Object.entries(o.scenes||{}).map(([id,s])=>[id,unpackScene(s)]));return o;}
+ return{encode,decode,stringify,parse};
+});
+if(typeof window!=='undefined')window.NCM_BUILD_STORE=(()=>{
+ let dbPromise,last=Promise.resolve(true),stamp=0;const records=new Map();
+ const slot=()=>typeof PROF!=='undefined'?PROF.cur:'camp';
+ const time=text=>{try{return JSON.parse(text).savedAt||0}catch(e){return 0}};
+ function open(){if(dbPromise)return dbPromise;return dbPromise=new Promise(resolve=>{try{const q=indexedDB.open('ncm_builds',1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('snapshots'))q.result.createObjectStore('snapshots');};q.onsuccess=()=>resolve(q.result);q.onerror=q.onblocked=()=>resolve(null);}catch(e){resolve(null)}});}
+ async function recover(){await last.catch(()=>false);const p=slot(),d=await open();if(!d)return false;return new Promise(resolve=>{try{const q=d.transaction('snapshots','readonly').objectStore('snapshots').get('current:'+p);q.onsuccess=()=>{if(q.result){records.set(p,q.result);stamp=Math.max(stamp,q.result.at||0);}resolve(true)};q.onerror=()=>resolve(false)}catch(e){resolve(false)}});}
+ function record(text){const p=slot(),rec={text,at:time(text)};last=last.catch(()=>false).then(async()=>{const d=await open();if(!d)return false;return new Promise(resolve=>{try{const tx=d.transaction('snapshots','readwrite'),s=tx.objectStore('snapshots'),q=s.get('current:'+p);q.onsuccess=()=>{if(q.result&&q.result.text!==text)s.put(q.result,'previous:'+p);s.put(rec,'current:'+p)};tx.oncomplete=()=>{records.set(p,rec);resolve(true)};tx.onabort=tx.onerror=()=>resolve(false);}catch(e){resolve(false)}});});return last;}
+ function clear(p=slot()){records.delete(p);last=last.catch(()=>false).then(async()=>{const d=await open();if(!d)return false;return new Promise(resolve=>{try{const tx=d.transaction('snapshots','readwrite'),s=tx.objectStore('snapshots');s.delete('current:'+p);s.delete('previous:'+p);tx.oncomplete=()=>resolve(true);tx.onabort=tx.onerror=()=>resolve(false);}catch(e){resolve(false)}})});return last;}
+ function latest(local){const rec=records.get(slot());return rec&&rec.at>time(local)?rec.text:local;}
+ return{recover,record,clear,latest,stamp:()=>stamp=Math.max(Date.now(),stamp+1),slot};
+})();
+
+// Flush an in-progress stroke when the tab is hidden; do not depend only on a debounce timer.
+if(typeof window!=='undefined'){
+ const flush=()=>{try{if(typeof Edit!=='undefined'&&Edit.on&&typeof persist==='function')persist();}catch(e){console.warn('Build save on hide',e);}};
+ addEventListener('pagehide',flush);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
+}
+
+</script>
 <script>
 /* ============ MAIN · boot, mode switching, render loop ============ */
 let MODE='play',last=performance.now(),objT=0;
 Hooks.onLoad=o=>{if(typeof SET!=='undefined')SET.hold(4500);if(typeof BLD!=='undefined')BLD.onLoad();if(MODE==='play')beginPlay(o);else Edit.onLoad(o);$('sname').textContent=S.name;$('minin').textContent=S.name;applyOpt()};
 Hooks.onUnload=()=>{if(MODE==='play')endPlay()};
 Hooks.onObjChange=()=>{if(MODE!=='build')return;clearTimeout(objT);objT=setTimeout(()=>{dirty();if(Edit.ltab==='obj')refreshObjList();updateStats()},120)};
-function setMode(m){if(m===MODE)return;try{if(m!=='play'&&typeof cv!=='undefined')cv.style.cursor=''}catch(e){}if(m==='build'&&typeof BLD!=='undefined'&&BLD.gate())return;if(MODE==='build')leaveEdit();else endPlay();MODE=m;for(const b of document.querySelectorAll('#modebtns button'))b.classList.toggle('on',b.dataset.mode===m);
+function setMode(m,buildSaved=false){if(m===MODE)return;if(MODE==='build'&&!buildSaved){if(S&&RT.terr)saveTerrain();const ok=persist();if(!ok){const id=S&&S.id,stamp=persist.text,revision=buildEditRevision;Promise.resolve(persist.pending).then(saved=>{if(!saved){toast('Play cancelled: build could not be saved. Export scene JSON before closing.','bad');return}if(MODE==='build'&&S&&S.id===id){if(persist.text===stamp&&revision===buildEditRevision)setMode(m,true);else setMode(m)}});return false;}}try{if(m!=='play'&&typeof cv!=='undefined')cv.style.cursor=''}catch(e){}if(m==='build'&&typeof BLD!=='undefined'&&BLD.gate())return;if(MODE==='build')leaveEdit();else endPlay();MODE=m;for(const b of document.querySelectorAll('#modebtns button'))b.classList.toggle('on',b.dataset.mode===m);
  document.body.classList.toggle('play',m==='play');document.body.classList.toggle('build',m==='build');document.body.classList.remove('lookopen');$('modal').classList.remove('on');$('journal').classList.remove('on');closePicker();
- if(m==='build'){enterEdit();setLTab(Edit.ltab);setTab(Edit.tab);const was=S&&S.id;reloadScene({})}else{Edit.on=false;reloadScene({})}}
+ if(m==='build'){enterEdit();setLTab(Edit.ltab);setTab(Edit.tab);reloadScene({})}else{const sceneId=S&&S.id;Edit.on=false;try{reloadScene({})}catch(e){console.error('Playtest failed',e);MODE='build';enterEdit();document.body.classList.remove('play');for(const b of document.querySelectorAll('#modebtns button'))b.classList.toggle('on',b.dataset.mode==='build');document.body.classList.add('build');try{loadScene(sceneId,{})}catch(x){console.error('Build recovery',x)}toast('Playtest could not start. Your build is retained; export scene JSON and check the Console error.','bad');return false;}}}
 document.querySelectorAll('#modebtns button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $('sname').onclick=()=>{if(MODE!=='build')setMode('build');setLTab('scn')};
 $('addscn').onclick=()=>{if(MODE!=='build')setMode('build');newSceneModal({parent:S.id})};
@@ -11496,7 +11534,7 @@ function frame(now){requestAnimationFrame(frame);if(typeof SET!=='undefined'&&SE
 const transitionBusy=()=>typeof transition!=='undefined'&&transition;
 
 /* ---------- boot ---------- */
-PROF.gate(function boot(){try{loadLib()}catch(e){}loadProg();try{UNL.migrate()}catch(e){console.error('unl',e)}if(!restore())seedDefaults();else{for(const id of['hub','ch1','showroom'])if(!DB.scenes[id]){}}try{ensureChapters()}catch(e){console.error('chapters',e)}try{BLD.ensure()}catch(e){console.error('forge',e)}
+PROF.gate(async function boot(){await NCM_BUILD_STORE.recover();try{loadLib()}catch(e){}loadProg();try{UNL.migrate()}catch(e){console.error('unl',e)}if(!restore())seedDefaults();else{for(const id of['hub','ch1','showroom'])if(!DB.scenes[id]){}}try{ensureChapters()}catch(e){console.error('chapters',e)}try{BLD.ensure()}catch(e){console.error('forge',e)}
  if(typeof SET!=='undefined')SET.boot();resize();applyOpt();const start=DB.scenes.hub?'hub':DB.order[0];loadScene(start,{});
  setTimeout(()=>{const l=$('loading');l.style.opacity=0;setTimeout(()=>l.remove(),700)},400);
  $('hint').style.opacity=1;setTimeout(()=>{$('hint').style.opacity=0},16000);requestAnimationFrame(frame)});
