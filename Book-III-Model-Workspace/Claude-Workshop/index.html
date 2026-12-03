@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book III Model Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a game studio's model bench — the Neon Codex's own UI, dressed for Book III.
+   IDEA: the codex atelier — a lit stage in the middle, the collection shelf on the left, the craftsman's notes on the right.
+   PICTURE: the live 3D model, large, on a jade-ringed stage; everything else serves it.
+   COLOUR and TYPE: night ink ground, ivory text, jade (Book III's testimony light) as the one accent, gold for craft; Cinzel + Rajdhani, the game's fonts.
+   LAYOUT: three columns over 1100px; stage first and full-width below it, shelf as a scroller on phones. */
+:root{color-scheme:dark;--bg:#100d18;--bg2:#17131f;--panel:#1b1626;--line:#2e2740;--ink:#efe8da;--mute:#a59cb4;--jade:#4dffc3;--jade2:#2a8f72;--gold:#ffc35a;--ember:#ff5a3a;--ink2:#8f7ce0}
+:root[data-theme=light]{color-scheme:light;--bg:#f3eee4;--bg2:#e9e2d4;--panel:#fbf8f2;--line:#d7ccb8;--ink:#1d1826;--mute:#625a70;--jade:#0f8f6c;--jade2:#0f8f6c;--gold:#a8700e;--ember:#c0391e;--ink2:#5a45b8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rajdhani,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;margin:0;line-height:1.08;text-wrap:balance}
+.top{display:flex;align-items:center;gap:16px;padding:12px max(2vw,14px);border-bottom:1px solid var(--line);background:var(--bg2);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand svg{flex:none}
+.brand b{font-family:Cinzel,serif;font-size:19px;letter-spacing:.02em}
+.brand span{display:block;color:var(--mute);font-size:14px;line-height:1.1}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--jade2)}.btn:focus-visible,.chip:focus-visible,.item:focus-visible,.tab:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.btn.on{background:color-mix(in srgb,var(--jade) 18%,var(--panel));border-color:var(--jade);color:var(--ink)}
+.btn.pri{background:var(--jade);border-color:var(--jade);color:#08130f}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr) 370px;height:calc(100vh - 69px);min-height:620px}
+.shelf{border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;background:var(--bg2)}
+.shelf .hd{padding:14px 14px 8px}
+.search{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 10px}
+.chip{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{overflow:auto;padding:4px 8px 16px;flex:1}
+.grp{color:var(--mute);font-size:13px;font-weight:700;padding:10px 8px 4px}
+.item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:10px;border:1px solid transparent;background:none;cursor:pointer;min-height:52px}
+.item:hover{background:var(--panel)}.item.on{background:var(--panel);border-color:var(--jade2)}
+.item i{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;background:var(--line)}
+.item i.enemy{background:#3a2240;color:#e9b6ff}.item i.boss{background:#4a2a12;color:var(--gold)}.item i.character{background:#123a32;color:var(--jade)}.item i.arena{background:#26304a;color:#bcd2ff}.item i.ref{background:#2a2530;color:var(--mute)}.item i.chapter{background:#3a2a10;color:#ffd08a}
+.cast{display:flex;flex-wrap:wrap;gap:6px}.chip.mdl{border-color:var(--jade2)}.route{padding-left:20px;margin:0}.route li{margin:0 0 10px}.route p{margin:4px 0 0;font-size:15px;line-height:1.4}.route i{font-style:normal;font-weight:700;color:var(--gold)}
+:root[data-theme=light] .item i.enemy{background:#eddcf3;color:#6a2a80}:root[data-theme=light] .item i.boss{background:#f6e3c4;color:#7a4a00}:root[data-theme=light] .item i.character{background:#d2f0e6;color:#0b6b50}:root[data-theme=light] .item i.arena{background:#dbe4f7;color:#2a3f78}
+.item b{display:block;font-size:16px;line-height:1.15}.item small{color:var(--mute);font-size:13px}
+.stage{display:flex;flex-direction:column;overflow:hidden}
+.stagehd{display:flex;align-items:flex-end;gap:12px;padding:14px 18px 10px;flex-wrap:wrap}
+.stagehd h1{font-size:clamp(26px,3vw,38px)}
+.stagehd .sub{color:var(--mute);font-size:15px;margin-top:4px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tools .btn{min-height:38px;padding:0 11px;font-size:14px}
+.view{position:relative;flex:1;min-height:340px;margin:0 18px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 30%,#2a2140 0%,#120e1c 70%)}
+:root[data-theme=light] .view{background:radial-gradient(120% 90% at 50% 30%,#3a3052 0%,#1a1526 70%)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vlab{position:absolute;left:12px;bottom:10px;font-size:13px;color:#cfc6dc;background:rgba(10,8,16,.6);padding:4px 9px;border-radius:8px;pointer-events:none}
+.vtag{position:absolute;top:10px;font-size:13px;font-weight:700;color:#fff;background:rgba(10,8,16,.66);padding:4px 10px;border-radius:8px;pointer-events:none;display:none}
+.r5{position:absolute;top:10px;right:10px;width:min(40%,280px);margin:0;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18);background:#0a0812;box-shadow:0 8px 24px rgba(0,0,0,.45)}.r5 img{display:block;width:100%;aspect-ratio:1}.r5 figcaption{font-size:13px;font-weight:700;color:#ffb39a;padding:5px 9px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#cfc6dc;font-size:15px}
+.anim{display:grid;grid-template-columns:auto auto auto auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 18px 14px}
+.anim select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:16px;max-width:240px}
+.anim input[type=range]{width:100%;accent-color:var(--jade)}
+.anim .t{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-space:nowrap}
+.anim label{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--mute);white-space:nowrap}
+.anim .opts{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.note{color:var(--mute);font-size:14px}
+.side{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;background:var(--bg2)}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{flex:1;min-height:46px;background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;font-weight:700;font-size:15px;color:var(--mute);padding:0 10px;white-space:nowrap}
+.tab.on{color:var(--ink);border-bottom-color:var(--jade)}
+.pane{overflow:auto;padding:16px 18px 28px;flex:1}
+.pane h2{font-size:22px;margin-bottom:8px}.pane h3{font-size:16px;margin:18px 0 8px}
+.pane p{margin:0 0 10px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.tags span{font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--mute)}
+.cmp{display:grid;gap:10px}
+.cmp div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.cmp b{display:block;font-size:14px;margin-bottom:4px}
+.cmp ul{margin:0;padding-left:18px}.cmp li{margin:3px 0;font-size:15px;line-height:1.35}
+.cmp .was b{color:var(--ember)}.cmp .now b{color:var(--jade)}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pal label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--panel);font-size:15px;font-weight:600;min-height:44px}
+.pal input[type=color]{width:34px;height:30px;border:0;padding:0;background:none;cursor:pointer;flex:none}
+.pal code{margin-left:auto;font-size:12px;color:var(--mute)}
+.sl{display:grid;grid-template-columns:3.6em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px}
+.sl input{accent-color:var(--gold)}.sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+pre{background:#0c0a12;color:#e8e0f4;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;line-height:1.45;max-height:52vh;overflow:auto;white-space:pre;tab-size:2}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.stats div{border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;background:var(--panel)}
+.stats b{display:block;font-size:18px}.stats small{color:var(--mute);font-size:13px}
+.ab{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--panel)}
+.ab header{display:flex;align-items:center;gap:8px}
+.ab kbd{flex:none;min-width:28px;height:28px;border-radius:7px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:700 14px Rajdhani,sans-serif}
+.ab b{font-size:16px}.ab .meta{margin-left:auto;color:var(--mute);font-size:13px;white-space:nowrap}
+.ab p{font-size:15px;margin:6px 0 0;line-height:1.4}
+.play{min-height:36px;padding:0 10px;font-size:13px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);max-width:min(760px,94vw);padding:0}
+dialog::backdrop{background:rgba(6,4,12,.7)}
+.dlg{padding:20px 22px 22px;max-height:84vh;overflow:auto}
+.dlg h2{font-size:28px;margin-bottom:6px}
+.chap{display:grid;grid-template-columns:3em minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.chap em{font:700 22px Cinzel,serif;color:var(--gold);font-style:normal}
+.chap b{font-size:17px}.chap p{margin:2px 0;color:var(--mute);font-size:15px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.sw span{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.sw i{width:20px;height:20px;border-radius:5px;border:1px solid rgba(255,255,255,.2)}
+.snap img{width:100%;border-radius:10px;display:block}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:1100px){.app{grid-template-columns:minmax(0,1fr);height:auto}.shelf{border-right:0;border-bottom:1px solid var(--line)}.list{display:flex;overflow-x:auto;gap:6px;padding:4px 12px 12px;scroll-snap-type:x mandatory}.grp{display:none}.item{flex:none;width:auto;scroll-snap-align:start;border-color:var(--line)}.view{min-height:62vh;flex:none;height:62vh}.side{border-left:0;border-top:1px solid var(--line)}.pane{max-height:none}}
+@media(max-width:600px){.top{gap:8px}.brand b{font-size:16px}.stagehd{padding:12px}.view{margin:0 10px;height:56vh;min-height:300px}.anim{grid-template-columns:auto auto auto minmax(0,1fr);padding:10px 12px}.anim .t{grid-column:1/-1}.anim select{grid-column:1/-1;max-width:none}.pal{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="#ffc35a" stroke-width="2"/><path d="M17 2a15 15 0 0 1 0 30a7.5 7.5 0 0 1 0-15a7.5 7.5 0 0 0 0-15z" fill="#f2ead8"/><path d="M17 2a15 15 0 0 0 0 30a7.5 7.5 0 0 0 0-15a7.5 7.5 0 0 1 0-15z" fill="#1e1418"/><circle cx="17" cy="9.5" r="2.2" fill="#1e1418"/><circle cx="17" cy="24.5" r="2.2" fill="#f2ead8"/></svg>
+  <div><b>Book III Model Workshop</b><span>Ethopraxia · The Sembalist Perspective</span></div></div>
+ <button class="btn" id="storyBtn" type="button">Story &amp; style guide</button>
+ <button class="btn" id="exportBtn" type="button">Copy model pack</button>
+</header>
+<main class="app">
+ <aside class="shelf" aria-label="Collection">
+  <div class="hd"><input class="search" id="search" type="search" placeholder="Find a model" aria-label="Find a model"></div>
+  <div class="chips" id="filters"></div>
+  <div class="list" id="list"></div>
+ </aside>
+ <section class="stage">
+  <div class="stagehd">
+   <div><h1 id="title">Loading the workshop…</h1><div class="sub" id="sub"></div></div>
+   <div class="tools">
+    <button class="btn on" id="tTurn" type="button" aria-pressed="true">Turntable</button>
+    <button class="btn on" id="tOut" type="button" aria-pressed="true">Outlines</button>
+    <button class="btn on" id="tBloom" type="button" aria-pressed="true">Glow</button>
+    <button class="btn" id="tWire" type="button" aria-pressed="false">Wireframe</button>
+    <button class="btn" id="tLine" type="button" aria-pressed="false">Line-up</button>
+    <button class="btn" id="tBefore" type="button" aria-pressed="false">Before / after</button>
+    <button class="btn" id="tFrame" type="button">Frame</button>
+    <select id="light" class="btn" aria-label="Lighting"></select>
+    <button class="btn" id="tSnap" type="button">Snapshot</button>
+   </div>
+  </div>
+  <div class="view" id="view"><div class="loading" id="loading">Loading three.js…</div><figure class="r5" id="r5" hidden><img id="r5img" alt="The ChatGPT r5 version of this model"><figcaption>ChatGPT r5 · before</figcaption></figure><div class="vtag" id="tagA" style="left:12px">Claude r1 · now</div><div class="vtag" id="tagB" style="right:12px"></div><div class="vlab" id="vlab">Drag to orbit · scroll to zoom · right-drag to pan</div></div>
+  <div class="anim">
+   <select id="clip" aria-label="Animation clip"></select>
+   <button class="btn" id="play" type="button">Pause</button>
+   <button class="btn" id="restart" type="button">Restart</button>
+   <select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+   <input id="scrub" type="range" min="0" max="1" step=".001" value="0" aria-label="Scrub">
+   <span class="t" id="time">0.00 / 0.00 s</span>
+   <div class="opts"><label><input type="checkbox" id="loop" checked> Repeat action</label><label><input type="checkbox" id="fx" checked> Ability effects</label><span class="note" id="clipNote"></span></div>
+  </div>
+ </section>
+ <aside class="side">
+  <div class="tabs" role="tablist" id="tabs">
+   <button class="tab on" data-t="design" role="tab" type="button">Design</button>
+   <button class="tab" data-t="palette" role="tab" type="button">Palette</button>
+   <button class="tab" data-t="pose" role="tab" type="button">Pose</button>
+   <button class="tab" data-t="kit" role="tab" type="button">Kit</button>
+   <button class="tab" data-t="code" role="tab" type="button">Code</button>
+  </div>
+  <div class="pane" id="pane"></div>
+ </aside>
+</main>
+<dialog id="story"><div class="dlg" id="storyBody"></div></dialog>
+<dialog id="snapDlg"><div class="dlg snap"><h2>Snapshot</h2><p class="note">Right-click or long-press the image to save it.</p><img id="snapImg" alt="Snapshot of the current model"><p style="margin-top:12px"><button class="btn" type="button" onclick="this.closest('dialog').close()">Close</button></p></div></dialog>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="kit_core.js"></script>
+<script src="kit_refs.js"></script>
+<script src="book3-models.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

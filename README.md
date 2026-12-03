@@ -1,4 +1,17 @@
-# Neon Codex Massive v1.1.7 — large-map loading and save correction
+# Neon Codex Massive v1.1.9 — Book III · Ethopraxia, Chapters I–III
+
+- **Chapter III · The Identical Rule:** boss Aequivar, the Concordant, in the Court of Equal Measure.
+- **Five new champions:** Velis Parrhen, Rennick Stant, Mirelle Thresh, Aequa Lis and Kael Enduran. Together with Lexa and Ethon, Book III has seven.
+- **New enemies:** Ledger Warden, Witness Moth and Contrition Golem.
+- **New behaviours:** every Book III enemy and boss has its own attacks and movement.
+- **Mixed rosters:** earlier enemies now appear alongside the new ones in Chapters I and II.
+
+Read [BOOK-III-ETHOPRAXIA.md](BOOK-III-ETHOPRAXIA.md). To deploy, replace both game HTML copies (`index.html` and `nca_server/client/hub_showcase.html`). There are no server, Railway or Wix payment changes, and existing saves load without a reset.
+
+# v1.1.8 — Book III Chapters I–II
+Chapters I–II, Lexa Pactwright and Ethon, six enemies, two bosses (now described in BOOK-III-ETHOPRAXIA.md).
+
+# v1.1.7 — large-map loading and save correction
 
 Fixes the recolored-object loading crash shown in the Console screenshot, confirms browser save success before leaving the builder, adds durable build backups and renders terrain in smaller sections. Read [LARGE-MAP-LOADING-FIX.md](LARGE-MAP-LOADING-FIX.md) for installation and validation. **Before refreshing a still-open frozen tab**, read [RECOVER-YOUR-MAP.md](RECOVER-YOUR-MAP.md).
 

@@ -1,0 +1,474 @@
+{
+  "format": "ncm-champion-specification",
+  "revision": 2,
+  "status": "Proposed designs and animation previews; not installed into the live game",
+  "champions": [
+    {
+      "assetId": "lexa-pactwright",
+      "id": "lexa",
+      "name": "Lexa Pactwright",
+      "role": "Pactwright · support / artificer",
+      "status": "Playable champion specification · workshop preview",
+      "st": {
+        "hp": 145,
+        "armor": 18,
+        "phys": 12,
+        "magic": 29,
+        "move": 1.02,
+        "as": 1
+      },
+      "mana": 125,
+      "mrate": 10,
+      "lineage": [
+        "Brigid: deployable devices and repair",
+        "Seraphine: healing, wards and support targeting",
+        "Cassian: bounded build-and-spend passive",
+        "Elara: ranged three-hit spell chain and repositioning"
+      ],
+      "passive": {
+        "name": "Kept Word",
+        "description": "A cast earns one Commitment only when it damages an enemy or restores missing health. Maximum 3; at most one gain per cast, not per target or damage-over-time tick. At 3, the next eligible ability is empowered and consumes all 3. Empty casts and overhealing earn nothing.",
+        "maxStacks": 3,
+        "grant": "confirmed effective impact",
+        "consume": "next eligible paid cast"
+      },
+      "combo": [
+        {
+          "name": "Quill Bolt",
+          "clip": "quill-bolt",
+          "d0": 0.46,
+          "releaseAt": 0.23,
+          "damage": 9,
+          "scaling": "P.mm",
+          "range": 18,
+          "description": "A narrow aimed ink projectile."
+        },
+        {
+          "name": "Seal Bolt",
+          "clip": "seal-bolt",
+          "d0": 0.48,
+          "releaseAt": 0.25,
+          "damage": 10,
+          "scaling": "P.mm",
+          "range": 18,
+          "description": "A second directed seal projectile."
+        },
+        {
+          "name": "Closed Clause",
+          "clip": "closed-clause",
+          "d0": 0.65,
+          "releaseAt": 0.36,
+          "damage": 15,
+          "scaling": "P.mm",
+          "range": 18,
+          "description": "A larger seal projectile that pierces one additional enemy."
+        }
+      ],
+      "defense": {
+        "block": {
+          "clip": "codex-guard",
+          "parry": 0.22,
+          "cd": 0.65,
+          "description": "Front-facing codex guard using the native block/parry rules."
+        },
+        "roll": {
+          "clip": "pact-step",
+          "description": "Use the normal player R-roll controller, stamina-free cooldown and invulnerability rules; this is an in-place visual."
+        }
+      },
+      "ab": [
+        {
+          "slot": 1,
+          "key": "1",
+          "id": "binding-clause",
+          "name": "Binding Clause",
+          "cd": 7,
+          "mp": 18,
+          "d0": 0.65,
+          "releaseAt": 0.32,
+          "clip": "binding-clause",
+          "description": "Send a 14 m seal-line for 22 × magic power damage and a 35% slow for 2 s. Empowered: replace the slow with a 0.8 s root; bosses receive the native resistance-scaled control.",
+          "mechanics": {
+            "target": "aimed line",
+            "range": 14,
+            "width": 0.75,
+            "damage": 22,
+            "scaling": "P.mm",
+            "slow": 0.35,
+            "slowSeconds": 2,
+            "empoweredRootSeconds": 0.8
+          },
+          "preview": {
+            "kind": "line",
+            "color": "jade",
+            "range": 5
+          }
+        },
+        {
+          "slot": 2,
+          "key": "2",
+          "id": "promise-ward",
+          "name": "Promise Ward",
+          "cd": 12,
+          "mp": 24,
+          "d0": 0.7,
+          "releaseAt": 0.28,
+          "clip": "promise-ward",
+          "description": "Ward yourself and the lowest-health ally within 6 m for 3 s: 40% less incoming damage. Empowered: add 1 s and restore 10 × magic power health. Wards refresh; they do not multiply with themselves.",
+          "mechanics": {
+            "target": "self + eligible ally",
+            "range": 6,
+            "damageReduction": 0.4,
+            "seconds": 3,
+            "empoweredExtraSeconds": 1,
+            "empoweredHeal": 10,
+            "scaling": "P.mm"
+          },
+          "preview": {
+            "kind": "ward",
+            "color": "gold",
+            "radius": 1.25
+          }
+        },
+        {
+          "slot": 3,
+          "key": "3",
+          "id": "restoration-matrix",
+          "name": "Restoration Matrix",
+          "cd": 14,
+          "mp": 30,
+          "d0": 0.9,
+          "releaseAt": 0.4,
+          "clip": "restoration-matrix",
+          "description": "Place a 3 m repair field within 12 m for 4 s. Allies regain 8 × magic power health each second, up to missing health. Empowered: its first pulse also clears one slow. No revival or overheal.",
+          "mechanics": {
+            "target": "ground",
+            "range": 12,
+            "radius": 3,
+            "seconds": 4,
+            "healPerSecond": 8,
+            "scaling": "P.mm",
+            "empoweredCleanse": "one slow"
+          },
+          "preview": {
+            "kind": "heal",
+            "color": "jade",
+            "radius": 2.1
+          }
+        },
+        {
+          "slot": 4,
+          "key": "4",
+          "id": "revised-path",
+          "name": "Revised Path",
+          "cd": 8,
+          "mp": 16,
+          "d0": 0.48,
+          "releaseAt": 0.1,
+          "clip": "revised-path",
+          "description": "Move 6 m toward your aim using the native dash/collision controller. Leave an ink trail that slows enemies 30% for 2 s. Empowered: gain 1 s of knockback resistance. This ability adds no extra invulnerability.",
+          "mechanics": {
+            "target": "direction",
+            "distance": 6,
+            "trailSeconds": 2,
+            "slow": 0.3,
+            "empoweredStabilitySeconds": 1
+          },
+          "preview": {
+            "kind": "dash",
+            "color": "ink",
+            "range": 3
+          }
+        },
+        {
+          "slot": 5,
+          "key": "E",
+          "id": "pact-beacon",
+          "name": "Pact Beacon",
+          "cd": 16,
+          "mp": 28,
+          "d0": 0.85,
+          "releaseAt": 0.45,
+          "clip": "pact-beacon",
+          "description": "Place one beacon within 10 m for 8 s. Every 2 s, pulse for 6 × magic power damage to enemies and heal allies for 6 × magic power within 4 m. A new beacon replaces the old one. Empowered: lasts 2 s longer.",
+          "mechanics": {
+            "target": "ground",
+            "range": 10,
+            "radius": 4,
+            "seconds": 8,
+            "pulseEvery": 2,
+            "pulseDamage": 6,
+            "pulseHeal": 6,
+            "scaling": "P.mm",
+            "cap": 1,
+            "empoweredExtraSeconds": 2
+          },
+          "preview": {
+            "kind": "beacon",
+            "color": "jade",
+            "radius": 1.8
+          }
+        },
+        {
+          "slot": 6,
+          "key": "F",
+          "id": "grand-amendment",
+          "name": "Grand Amendment",
+          "cd": 24,
+          "mp": 45,
+          "d0": 1.45,
+          "releaseAt": 0.78,
+          "clip": "grand-amendment",
+          "description": "Unfold the codex into a 6 m amendment seal: 36 × magic power damage to enemies and 32 × magic power healing to allies. Clear one poison or slow from each affected ally. Empowered: allies receive 1.5 s of 40% damage reduction. Cannot revive or erase boss phases.",
+          "mechanics": {
+            "target": "self area",
+            "radius": 6,
+            "damage": 36,
+            "heal": 32,
+            "scaling": "P.mm",
+            "cleanse": "one poison or slow",
+            "empoweredWardSeconds": 1.5
+          },
+          "preview": {
+            "kind": "nova",
+            "color": "gold",
+            "radius": 3.5
+          }
+        }
+      ]
+    },
+    {
+      "assetId": "ethon-witness",
+      "id": "ethon",
+      "name": "Ethon, the Unsworn Witness",
+      "role": "Witness Sentinel · polearm / lantern",
+      "status": "Playable champion specification · workshop preview",
+      "st": {
+        "hp": 185,
+        "armor": 26,
+        "phys": 22,
+        "magic": 20,
+        "move": 1.02,
+        "as": 0.98
+      },
+      "mana": 110,
+      "mrate": 9,
+      "lineage": [
+        "Leander: polearm chains, reach and movement",
+        "Dante: directional block and conditional riposte",
+        "Lucia: short-lived ally support and readable light effects",
+        "Cassian: one confirmed finisher reward, not per-frame gains"
+      ],
+      "passive": {
+        "name": "Confirmed Account",
+        "description": "An ability’s direct damage marks its target for 4 s. The next basic-chain finisher against that mark adds 8 × magic power damage and restores 4 mana, then consumes the mark. One reward per finisher, with a 1 s internal cooldown. Periodic fields cannot refresh marks every tick.",
+        "markSeconds": 4,
+        "finisherBonus": 8,
+        "scaling": "P.mm",
+        "manaRefund": 4,
+        "internalCooldown": 1
+      },
+      "combo": [
+        {
+          "name": "Outer Sweep",
+          "clip": "outer-sweep",
+          "d0": 0.5,
+          "releaseAt": 0.25,
+          "damage": 10,
+          "scaling": "P.pm",
+          "range": 3,
+          "description": "An outward 110° glaive sweep."
+        },
+        {
+          "name": "Returning Edge",
+          "clip": "returning-edge",
+          "d0": 0.53,
+          "releaseAt": 0.27,
+          "damage": 11,
+          "scaling": "P.pm",
+          "range": 3,
+          "description": "A returning cut that keeps the blade outside the torso."
+        },
+        {
+          "name": "Attested Finish",
+          "clip": "attested-finish",
+          "d0": 0.7,
+          "releaseAt": 0.38,
+          "damage": 18,
+          "scaling": "P.pm",
+          "range": 3.5,
+          "description": "A direct thrust; consumes Confirmed Account on a marked target."
+        }
+      ],
+      "defense": {
+        "block": {
+          "clip": "sentinel-guard",
+          "parry": 0.25,
+          "cd": 0.65,
+          "description": "Directional glaive-and-lantern guard using native block/parry rules."
+        },
+        "roll": {
+          "clip": "bearing-dodge",
+          "description": "Uses the normal R-roll controller and defense rules; its visual is a controlled lateral evade."
+        }
+      },
+      "ab": [
+        {
+          "slot": 1,
+          "key": "1",
+          "id": "attesting-thrust",
+          "name": "Attesting Thrust",
+          "cd": 6,
+          "mp": 14,
+          "d0": 0.65,
+          "releaseAt": 0.32,
+          "clip": "attesting-thrust",
+          "description": "Thrust through a 3.8 m line for 26 × physical power damage and moderate knockback. Direct hits apply Confirmed Account.",
+          "mechanics": {
+            "target": "aimed melee line",
+            "range": 3.8,
+            "width": 1,
+            "damage": 26,
+            "scaling": "P.pm",
+            "knockback": 3
+          },
+          "preview": {
+            "kind": "thrust",
+            "color": "gold",
+            "range": 3.5
+          }
+        },
+        {
+          "slot": 2,
+          "key": "2",
+          "id": "witness-lantern",
+          "name": "Witness Lantern",
+          "cd": 12,
+          "mp": 24,
+          "d0": 0.8,
+          "releaseAt": 0.36,
+          "clip": "witness-lantern",
+          "description": "Send a spectral copy of the held lantern to a point within 12 m for 6 s. Allies within 5 m take 15% less damage; enemies are revealed while inside. One field per Ethon; copies do not stack. The real lantern stays in the hand.",
+          "mechanics": {
+            "target": "ground",
+            "range": 12,
+            "radius": 5,
+            "seconds": 6,
+            "allyDamageReduction": 0.15,
+            "reveal": true,
+            "cap": 1
+          },
+          "preview": {
+            "kind": "beacon",
+            "color": "jade",
+            "radius": 2.5
+          }
+        },
+        {
+          "slot": 3,
+          "key": "3",
+          "id": "countertestimony",
+          "name": "Countertestimony",
+          "cd": 10,
+          "mp": 18,
+          "d0": 0.95,
+          "releaseAt": 0.12,
+          "clip": "countertestimony",
+          "description": "Brace for 0.28 s. A valid frontal incoming hit during that window triggers a 3.5 m lantern riposte for 18 × magic power damage and a 0.65 s stun, scaled by native boss/elite resistance. A miss gives no counter-hit. Preview shows the successful branch.",
+          "mechanics": {
+            "target": "self / conditional counter",
+            "guardWindow": 0.28,
+            "radius": 3.5,
+            "damage": 18,
+            "scaling": "P.mm",
+            "stun": 0.65,
+            "conditional": "valid frontal incoming hit",
+            "counterAt": 0.47
+          },
+          "preview": {
+            "kind": "counter",
+            "color": "gold",
+            "radius": 2
+          }
+        },
+        {
+          "slot": 4,
+          "key": "4",
+          "id": "bearing-step",
+          "name": "Bearing Step",
+          "cd": 7,
+          "mp": 16,
+          "d0": 0.55,
+          "releaseAt": 0.1,
+          "clip": "bearing-step",
+          "description": "Drive 5 m forward with the glaive using the native dash/collision controller. The landing sweep deals 18 × physical power damage in 2.2 m. Uses a short 0.2 s roll-equivalent dodge window.",
+          "mechanics": {
+            "target": "direction",
+            "distance": 5,
+            "radius": 2.2,
+            "damage": 18,
+            "scaling": "P.pm",
+            "invSeconds": 0.2
+          },
+          "preview": {
+            "kind": "dash",
+            "color": "jade",
+            "range": 3.5
+          }
+        },
+        {
+          "slot": 5,
+          "key": "E",
+          "id": "unbroken-record",
+          "name": "Unbroken Record",
+          "cd": 16,
+          "mp": 28,
+          "d0": 1,
+          "releaseAt": 0.48,
+          "clip": "unbroken-record",
+          "description": "Lift the lantern and cast a 12 m testimony cone for 24 × magic power damage. Reveal struck enemies for 3 s and slow them 35% for 2 s. Direct hits apply Confirmed Account.",
+          "mechanics": {
+            "target": "aimed cone",
+            "range": 12,
+            "angle": 70,
+            "damage": 24,
+            "scaling": "P.mm",
+            "revealSeconds": 3,
+            "slow": 0.35,
+            "slowSeconds": 2
+          },
+          "preview": {
+            "kind": "cone",
+            "color": "light",
+            "range": 4
+          }
+        },
+        {
+          "slot": 6,
+          "key": "F",
+          "id": "testament-unsworn",
+          "name": "Testament of the Unsworn",
+          "cd": 24,
+          "mp": 40,
+          "d0": 1.6,
+          "releaseAt": 0.9,
+          "clip": "testament-unsworn",
+          "description": "Plant the glaive and raise the lantern: a 6 m pulse deals 36 × magic power damage. You and allies in the pulse take 30% less damage for 4 s. Refreshes rather than multiplies with its own field. No forced healing, revival or immunity.",
+          "mechanics": {
+            "target": "self area",
+            "radius": 6,
+            "damage": 36,
+            "scaling": "P.mm",
+            "allyDamageReduction": 0.3,
+            "seconds": 4
+          },
+          "preview": {
+            "kind": "nova",
+            "color": "jade",
+            "radius": 3.6
+          }
+        }
+      ]
+    }
+  ]
+}
