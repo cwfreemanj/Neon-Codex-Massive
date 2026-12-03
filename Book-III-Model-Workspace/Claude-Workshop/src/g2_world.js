@@ -15,12 +15,18 @@ const MK=(key,s)=>()=>{const g=B3.BUILD[key](B3.mats(B3.PAL[key]));const R=rigFo
 Object.assign(H.PALS,{
  atelier:{n:'The Commons Atelier',acc:0xe7924e,acc2:0x4dffc3,roof:0xd8cfbe,wall:0x8a7d6c,wood:0x6a4428,stone:0x6c645a,glow:0x4dffc3,sky:0x2a2234},
  concord:{n:'The Court of Equal Measure',acc:0xffc35a,acc2:0xff3a1a,roof:0xe8e2d4,wall:0x8a8296,wood:0x3a2a22,stone:0x6c6478,glow:0xffd98a,sky:0x26346a},
+ garden:{n:'The Witness Garden',acc:0x4dffc3,acc2:0xb9b4ff,roof:0x2f4a33,wall:0x1d3a2a,wood:0x3a2a1a,stone:0x4a4a52,glow:0x4dffc3,sky:0x0c1a22},
+ foundry:{n:'The Lexipact Foundry',acc:0xff8a3a,acc2:0x4dffc3,roof:0x2e2a30,wall:0x3a3030,wood:0x4a2f22,stone:0x3e3638,glow:0xff8a3a,sky:0x1a0e0c},
+ pardon:{n:'The Pardon Exchange',acc:0xff6a8a,acc2:0xffc35a,roof:0xe8e2d4,wall:0x6a1a2a,wood:0x4a1020,stone:0x8a7a7e,glow:0xffc35a,sky:0x3a1424},
+ trial:{n:'The Court Remade',acc:0xffe6a0,acc2:0x4dffc3,roof:0xf2ead8,wall:0xcfc6b6,wood:0x6a5a4a,stone:0xb8b0a4,glow:0x4dffc3,sky:0x5a7ab0},
  echomarket:{n:'The Market of Echoes',acc:0x9f7bff,acc2:0xffc35a,roof:0x241a44,wall:0x1c1530,wood:0x2a1f3a,stone:0x3a3450,glow:0xb48bff,sky:0x0c0a1c}});
 
 /* ---------- props ---------- */
 const C_=(x,z,r,h,y)=>['c',x,z,r,h,y||0],B_=(x,z,w,d,h,r,y)=>['b',x,z,w,d,h,r||0,y||0];
 const PCOL={workbench:[B_(0,0,2.5,1.1,1.1)],toolrack:[B_(0,0,1.9,.5,2.1)],unkeptdoor:[C_(-1.3,0,.4,5.4),C_(1.3,0,.4,5.4),B_(0,0,2.3,.4,4.6)],scaffold:[B_(0,0,2.5,1.4,4.3)],lanternpost:[C_(0,0,.3,3)],supplycrate:[B_(0,0,2,1.2,1.4)],vowpost:[C_(0,0,.45,3.3)],
- mirrorstall:[B_(0,0,2.5,1.1,2.6)],echobell:[C_(-.9,0,.2,3.3),C_(.9,0,.2,3.3)],mirrorpillar:[C_(0,0,.6,4)],grandscales:[C_(0,0,1.2,4.2)],ledgerstack:[B_(0,0,2.6,.9,1.6)],wordbanner:[C_(0,0,.15,4.6)],lanternstring:[C_(-2.2,0,.15,3.4),C_(2.2,0,.15,3.4)],maskrack:[B_(0,0,1.6,.4,2.1)]};
+ mirrorstall:[B_(0,0,2.5,1.1,2.6)],echobell:[C_(-.9,0,.2,3.3),C_(.9,0,.2,3.3)],mirrorpillar:[C_(0,0,.6,4)],grandscales:[C_(0,0,1.2,4.2)],ledgerstack:[B_(0,0,2.6,.9,1.6)],wordbanner:[C_(0,0,.15,4.6)],lanternstring:[C_(-2.2,0,.15,3.4),C_(2.2,0,.15,3.4)],maskrack:[B_(0,0,1.6,.4,2.1)],
+ hedgewall:[B_(0,0,3.6,1.1,2.2)],testimonytree:[C_(0,0,.5,4)],mutebell:[C_(-.8,0,.15,2.9),C_(.8,0,.15,2.9)],gardenarch:[C_(-1.5,0,.3,3.2),C_(1.5,0,.3,3.2)],jadeforge:[B_(0,0,2.4,1.8,2)],chaincrane:[C_(0,0,.4,4.8)],mendbridge:[C_(-1.6,-.8,.25,1.2),C_(1.6,-.8,.25,1.2),C_(-1.6,.8,.25,1.2),C_(1.6,.8,.25,1.2)],anvilblock:[C_(0,0,.6,1.2)],
+ pardonbooth:[B_(0,0,2.3,1.2,3)],coinheap:[C_(0,0,1.1,1)],waxaltar:[B_(0,0,2,1.1,1.3)],stainedwindow:[B_(0,0,2.3,.5,4.6)],revisionpillar:[C_(0,0,.6,4.2)],jurybench:[B_(0,0,3.2,1,1.5)],mendedscales:[C_(0,0,1.2,4.2)]};
 for(const[id,n,d]of B3.PROPS)H.def(id,'Ethopraxia',n,d,M=>{const g=B3.PR[id]();return g},{col:PCOL[id]||[]});
 /* the three arena model types from the Book III package */
 {const AP=()=>B3.mats(B3.ARENA_PAL),liv=(g,fn)=>{const R=g.userData.rig;const o=new THREE.Object3D();o.userData.anim=(x,t)=>{try{fn(R,t)}catch(e){}};g.add(o);return g};
@@ -58,12 +64,12 @@ const BOSS3={
 for(const[k,n]of Object.entries(Object.assign({},NE3,BOSS3))){const boss=!!BOSS3[k];H.NE[k]={n:n.n,d:n.d,mk:n.mk,D:n.D,boss};EDEF[k]=Object.assign({},n.D);H.ENB[k]=M=>n.mk();H.def(k,'Creatures',n.n,n.d,H.ENB[k],{});(boss?H.BOSS_KINDS:H.ENEMY_KINDS).push(k)}
 /* summoned minions inside Book III chapters belong to the new realm */
 const BOOK3_MIN={ch15:['vowling','apprentice'],ch16:['murmur','barker'],ch17:['witnessmoth','ledgerwarden']};
-{const _s=spawnEnemy;spawnEnemy=function(kind,x,z,tag,key,opt){try{const m=S&&BOOK3_MIN[S.id];if(m&&(tag==='minion'||tag==='summon')){if(kind==='mutant'||kind==='razor')kind=m[0];else if(kind==='bulwark')kind=m[1]}}catch(e){}return _s.call(this,kind,x,z,tag,key,opt)}}
+{const _s=spawnEnemy;spawnEnemy=function(kind,x,z,tag,key,opt){try{const m=S&&BOOK3_MIN[S.id];if(m&&(tag==='minion'||tag==='summon')){if(kind==='mutant'||kind==='razor')kind=m[0];else if(kind==='bulwark'||kind==='stalker')kind=m[1]}}catch(e){}return _s.call(this,kind,x,z,tag,key,opt)}}
 
 /* ---------- chapters ---------- */
-const FX3={concord:{fireflies:0,dust:1,mist:1,leaves:0,snow:0,ash:0,runes:1},atelier:{fireflies:1,dust:1,mist:0,leaves:0,snow:0,ash:0},echomarket:{fireflies:0,dust:0,mist:1,leaves:0,snow:0,ash:0,runes:1}};
-const THEME={atelier:'atelier',echo:'echomarket',concord:'concord'};
-ROMAN[15]='I';ROMAN[16]='II';ROMAN[17]='III';
+const FX3={garden:{fireflies:1,dust:0,mist:1,leaves:1,snow:0,ash:0,runes:0},foundry:{fireflies:0,dust:1,mist:0,leaves:0,snow:0,ash:1},pardon:{fireflies:0,dust:1,mist:0,leaves:0,snow:0,ash:0,runes:1},trial:{fireflies:1,dust:1,mist:0,leaves:0,snow:0,ash:0,runes:1},concord:{fireflies:0,dust:1,mist:1,leaves:0,snow:0,ash:0,runes:1},atelier:{fireflies:1,dust:1,mist:0,leaves:0,snow:0,ash:0},echomarket:{fireflies:0,dust:0,mist:1,leaves:0,snow:0,ash:0,runes:1}};
+const THEME={atelier:'atelier',echo:'echomarket',concord:'concord',garden:'garden',foundry:'foundry',pardon:'pardon',trial:'trial'};
+ROMAN[15]='I';ROMAN[16]='II';ROMAN[17]='III';ROMAN[18]='IV';ROMAN[19]='V';ROMAN[20]='VI';ROMAN[21]='VII';
 for(const c of B3.B3CH){const C={id:c.id,n:c.n,tier:c.tier,book:3,title:c.title,place:c.place,icon:c.icon,accent:c.accent,theme:THEME[c.theme],mood:c.mood,ground:c.ground,boss:c.boss,rec:c.rec,pool:c.pool.slice(),len:c.len,blurb:c.blurb,intro:c.intro,outro:c.outro,fx:FX3[THEME[c.theme]]};
  if(!CHI[C.id]){CHAPTERS.push(C);CHI[C.id]=C}
  const segs=[{t:'entry',npc:c.npc.map(n=>n.slice())},COR()];
@@ -79,16 +85,26 @@ Object.assign(DRESS,{
   sc_(A,R,rng,['mirrorpillar','wordbanner','maskrack','lanternstring','brazier'],Math.round(ar/120),{minX:8});A('echobell',0,R.z0+3.5,{});A('mirrorpillar',o.i%2?-10:10,cz)},
  concord(A,R,rng,o){const cz=(R.z0+R.z1)/2,ar=(R.x1-R.x0)*(R.z1-R.z0);for(const z of rowsZ(R,10)){A('marblecol',R.x0+2.5,z);A('corobelisk',R.x1-2.5,z,{r:-Math.PI/2})}
   sc_(A,R,rng,['ledgerstack','ledgerstack','emberbloom','feathers','seraphstat'],Math.round(ar/110),{minX:8});A('grandscales',o.i%2?-10:10,cz-2);if(o.i===3)A('concordgate',0,R.z0+4,{});else if(o.i%2)A('witnesscairn',o.i%4===1?10:-10,cz+6);else A('lexicrucible',o.i%4===0?-10:10,cz+6)}});
+Object.assign(DRESS,{
+ garden(A,R,rng,o){const cz=(R.z0+R.z1)/2,ar=(R.x1-R.x0)*(R.z1-R.z0);for(const z of rowsZ(R,10)){A('hedgewall',R.x0+2.4,z,{r:Math.PI/2});A('hedgewall',R.x1-2.4,z,{r:-Math.PI/2})}
+  sc_(A,R,rng,['testimonytree','gardenarch','hedgewall','lanternpost'],Math.round(ar/130),{minX:8});A('testimonytree',o.i%2?-10:10,cz-2);if(o.i===3)A('mutebell',0,R.z0+3.5,{});else if(o.i%2)A('witnesscairn',o.i%4===1?10:-10,cz+6);else A('gardenarch',0,R.z0+3.5,{})},
+ foundry(A,R,rng,o){const cz=(R.z0+R.z1)/2,ar=(R.x1-R.x0)*(R.z1-R.z0);for(const z of rowsZ(R,11)){A('jadeforge',R.x0+2.6,z,{r:Math.PI/2});A('chaincrane',R.x1-2.4,z,{r:-Math.PI/2})}
+  sc_(A,R,rng,['anvilblock','supplycrate','anvilblock','toolrack'],Math.round(ar/120),{minX:8});A('mendbridge',o.i%2?-10:10,cz-2,{r:Math.PI/2});if(o.i%2===0)A('lexicrucible',o.i%4===0?-10:10,cz+6)},
+ pardon(A,R,rng,o){const cz=(R.z0+R.z1)/2,ar=(R.x1-R.x0)*(R.z1-R.z0);for(const z of rowsZ(R,10)){A('pardonbooth',R.x0+2.6,z,{r:Math.PI/2});A('stainedwindow',R.x1-1.6,z,{r:-Math.PI/2})}
+  sc_(A,R,rng,['coinheap','waxaltar','ledgerstack','coinheap'],Math.round(ar/120),{minX:8});A('waxaltar',0,R.z0+3.5,{});A('coinheap',o.i%2?-10:10,cz)},
+ trial(A,R,rng,o){const cz=(R.z0+R.z1)/2,ar=(R.x1-R.x0)*(R.z1-R.z0);for(const z of rowsZ(R,10)){A('revisionpillar',R.x0+2.5,z);A('revisionpillar',R.x1-2.5,z)}
+  sc_(A,R,rng,['jurybench','grandscales','revisionpillar','testimonytree'],Math.round(ar/130),{minX:8});A('mendedscales',o.i%2?-10:10,cz-2);if(o.i===3)A('concordgate',0,R.z0+4,{});else A('jurybench',0,R.z0+3.5,{})}});
 {const _g=genChapter;genChapter=function(C){const sc=_g.apply(this,arguments);try{if(C.book===3&&sc.quest)sc.quest.chapter='BOOK III · CHAPTER '+ROMAN[C.n]}catch(e){}return sc}}
 (function(){const s=document.createElement('style');s.textContent='.cs-book.b3{color:#7dffd6;border-top:1px solid #ffffff22;margin-top:6px}';document.head.appendChild(s)})();
 {const _r=renderChapters;renderChapters=function(){_r.apply(this,arguments);try{const el=$('chsel');const L=el.querySelector('.cs-list');if(!L)return;const c15=L.querySelector('[data-id="ch15"]');
   if(c15&&!L.querySelector('.cs-book.b3')){const h=document.createElement('div');h.className='cs-book b3';h.textContent='Book III · Ethopraxia · The Sembalist Perspective';L.insertBefore(h,c15)}
   const C=CHI[CSEL];if(C&&C.book===3){const k=el.querySelector('.cs-k');if(k)k.textContent='BOOK III · CHAPTER '+ROMAN[C.n];const b=el.querySelector('.cs-det button.pb[disabled]');if(b)b.textContent=C.n===15?'🔒 Finish Book II · Chapter VII to unlock':'🔒 Finish Book III · Chapter '+ROMAN[C.n-1]+' to unlock'}}catch(e){}}}
-/* Lexa and Ethon wait in the hub near Lucia and Luxio */
-{const _e=ensureChapters;ensureChapters=function(){const r=_e.apply(this,arguments);try{const hub=DB.scenes.hub;if(hub&&!hub.objs.some(o=>o.k==='npc'&&o.d&&o.d.hero==='aequa')){hub.objs=hub.objs.filter(o=>!(o.k==='npc'&&o.d&&['lexa','ethon'].includes(o.d.hero)));const A=adder(hub);
-  const lu=hub.objs.find(o=>o.k==='npc'&&o.d&&o.d.hero==='lucia'),bx=lu?lu.x:-11,bz=lu?lu.z:-21;
-  B3.B3CH.forEach((c,i)=>{const[hero,name,title,text]=c.hub,xx=[bx-4,-bx+4,0][i]??0,zz=i===2?bz-7:bz-3;A('npc',xx,zz,{r:typeof fc==='function'?fc(xx,zz):Math.atan2(-xx,-zz),d:{hero,name,title,text}})})}}catch(e){console.warn('[b3] hub',e)}return r}}
+/* the Book III company waits in the hub near Lucia and Luxio: one guide per chapter, in a half-ring */
+{const HUB3=B3.B3CH.map(c=>c.hub[0]);const _e=ensureChapters;ensureChapters=function(){const r=_e.apply(this,arguments);try{const hub=DB.scenes.hub;const last=HUB3[HUB3.length-1];
+ if(hub&&!hub.objs.some(o=>o.k==='npc'&&o.d&&o.d.hero===last&&o.d.b3v===2)){hub.objs=hub.objs.filter(o=>!(o.k==='npc'&&o.d&&(HUB3.includes(o.d.hero)||['lexa','ethon','aequa'].includes(o.d.hero))));const A=adder(hub);
+  const lu=hub.objs.find(o=>o.k==='npc'&&o.d&&o.d.hero==='lucia'),bx=lu?lu.x:-11,bz=lu?lu.z:-21,n=B3.B3CH.length;
+  B3.B3CH.forEach((c,i)=>{const[hero,name,title,text]=c.hub,a=(i/(n-1)-.5)*2.4,xx=bx+5+Math.sin(a)*7,zz=bz-6+Math.cos(a)*-4;A('npc',xx,zz,{r:typeof fc==='function'?fc(xx,zz):Math.atan2(-xx,-zz),d:{hero,name,title,text,b3v:2}})})}}catch(e){console.warn('[b3] hub',e)}return r}}
 
 /* the title screen counts the new book */
-{const fix=()=>{try{const W=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const R=[[/TWENTY-TWO CHAMPIONS/i,'Twenty-nine champions'],[/FOURTEEN CHAPTERS/i,'seventeen chapters'],[/two books, fourteen chapters/i,'three books, seventeen chapters'],[/the Rift and the rise of the Corinthians/i,'the Rift, the rise of the Corinthians and Ethopraxia'],[/BOOK II NOW LIVE/i,'Book III now live']];let n;while(n=W.nextNode()){let t=n.nodeValue,c=t;for(const[a,b]of R)if(a.test(t))t=t.replace(a,m=>m===m.toUpperCase()?b.toUpperCase():b);if(t!==c)n.nodeValue=t}}catch(e){}};
+{const fix=()=>{try{const W=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const R=[[/TWENTY-TWO CHAMPIONS/i,'Twenty-nine champions'],[/FOURTEEN CHAPTERS/i,'twenty-one chapters'],[/two books, fourteen chapters/i,'three books, twenty-one chapters'],[/the Rift and the rise of the Corinthians/i,'the Rift, the rise of the Corinthians and Ethopraxia'],[/BOOK II NOW LIVE/i,'Book III now live']];let n;while(n=W.nextNode()){let t=n.nodeValue,c=t;for(const[a,b]of R)if(a.test(t))t=t.replace(a,m=>m===m.toUpperCase()?b.toUpperCase():b);if(t!==c)n.nodeValue=t}}catch(e){}};
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',fix);else fix();setTimeout(fix,1500);setTimeout(fix,5000)}

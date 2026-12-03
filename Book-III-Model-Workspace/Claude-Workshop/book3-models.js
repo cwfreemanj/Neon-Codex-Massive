@@ -979,6 +979,465 @@ B3CH.push({id:'ch17',n:17,num:3,tier:7,book:3,title:'The Identical Rule',place:'
    {t:'arena',name:'the Concordance Gate',dress:'concord',g:[['ledgerwarden',3],['contrition',1],['paragon',1],['witnessmoth',2],['sniper',1]],alt:{side:'W',title:'Repair Forge',relic:'the Broken Seal',altar:'Reforge the seal at the Lexipact Crucible',hard:1,say:['lexa','The seal was mine: the promise I broke in the Commons. I can’t un-break it. I can reforge it smaller, into something I’ll actually keep.']},chest:1},
    {t:'boss',kind:'aequivar',tag:'aequivar',dress:'concord',say:['ethon','Aequivar, the Concordant. Light down one side, fire down the other, and not one witness. He is not cruel. He is certain. Make him listen!']}],
   hub:['aequa','Aequa Lis','The Even Hand','The Court of Equal Measure is waiting past the market. Equal is not the same as even. Come and see what grows when somebody finally weighs the difference.']});
+/* =====================================================================  BOOK III · CHAPTER IV · THE WITNESS GARDEN  (Parrhecura · voice under pressure)
+   A night garden grown through the stone of the court. Hedge-green and moss, moon silver, jade testimony light, and the grey-violet
+   veils of the Hush: everything here has been told to be quiet. */
+/* ---------- HUSHWARDEN: a veiled usher of silence. Stitched porcelain mask, a lantern wrapped shut with cloth. Plants domes of Hush. */
+/* a hanging cloth panel (cape/train), pivot at the top edge */
+function veil(m,w,h,y,z,mat){const g=new THREE.Group();g.position.set(0,y,z);g.add(B(Bx(w,h,.04),mat||m.cloth,0,-h/2,0),B(Bx(w,.06,.06),m.trim,0,-h,0));return g}
+const HUSH_PAL={armor:0xd9d4e6,trim:0x9fc8ff,cloth:0x5c5878,glow:0xb9b4ff,hair:0x3a3650,skin:0x1a1828,paper:0xf1e8d0,ghost:0xb9b4ff};
+function mkHushwarden(m){const R=humanoid(m,{tw:.46,th:.54,hs:.34,hw:.18,sw:.3,ul:.3,fl:.29,by0:.8,noFace:1,am:m.cloth,fm:m.cloth,gm:m.armor,brc:m.trim,lm:m.cloth,sm:m.cloth,bm:m.hair,btr:m.trim,tm:m.cloth,belt:m.trim}),{chest,head,body}=R,G=new THREE.Group();
+ /* layered veils fall from the shoulders to the floor */
+ for(let i=0;i<3;i++){const s=1+i*.08;body.add(B(Co(.34*s,1.0-i*.12,8,1),i%2?m.hair:m.cloth,0,-.38-i*.04,0,0,i*.3,0))}
+ chest.add(B(Bx(.5,.08,.44),m.trim,0,.5,0),B(Bx(.12,.4,.03),m.paper,0,.28,.21));for(let i=0;i<4;i++)chest.add(B(Bx(.1,.012,.034),m.hair,0,.4-i*.07,.226,0,0,(i%2?.3:-.3)));
+ /* the hood and the stitched mask: a mouth sewn shut with silver thread */
+ head.add(B(Sp(.27,8),m.cloth,0,.24,-.04),B(Co(.24,.3,8),m.cloth,0,.48,-.08,-.3,0,0),B(Bx(.24,.3,.05),m.armor,0,.18,.15),B(Bx(.06,.02,.02),m.glow,.06,.24,.18),B(Bx(.06,.02,.02),m.glow,-.06,.24,.18));
+ for(let i=0;i<5;i++)head.add(B(Bx(.012,.06,.02),m.trim,-.06+i*.03,.08,.18));head.add(B(Bx(.15,.01,.02),m.trim,0,.08,.182));
+ /* a long veil-train down the back */
+ const tr=veil(m,.5,1.25,.48,-.21,m.hair);chest.add(tr);tr.userData.anim=(o,t)=>{o.rotation.x=.08+Math.sin(t*1.3)*.05};
+ /* the hush lantern: a cage wrapped shut, violet light leaking through */
+ const ln=new THREE.Group();ln.position.set(0,-.12,.04);R.handL.add(ln);ln.add(B(Cy(.02,.02,.3,6),m.trim,0,.1,0),B(Cy(.13,.15,.04,6),m.trim,0,-.08,0),B(Cy(.15,.13,.04,6),m.trim,0,-.38,0));
+ for(let i=0;i<5;i++)ln.add(B(Cy(.15,.15,.05,8),i%2?m.cloth:m.paper,0,-.13-i*.05,0,0,i*.4,0));ln.add(B(Oc(.06),m.glow,0,-.23,0),HL(m,0xb9b4ff,.7,0,-.23,0,.45));ln.userData.anim=(o,t)=>{o.rotation.z=Math.sin(t*1.7)*.1};
+ /* a long silver usher's rod */
+ const rd=new THREE.Group();rd.position.y=-.06;rd.add(B(Cy(.025,.025,1.5,6),m.trim,0,0,.45,PI/2,0,0),B(Sp(.06,6),m.armor,0,0,1.22),B(Tr(.08,.015,4,10),m.trim,0,0,1.22,0,PI/2,0),B(Bx(.18,.02,.02),m.glow,0,0,1.33));R.handR.add(rd);R.weapon=rd;R.tip=addTip(rd,1.3);
+ return cmFinish(R,m,G)}
+const HUSH_ST={Rx:-.35,re:-.6,Rz:.1,wx:.3,Lx:-.7,le:-.9,Lz:-.05,rk:.06,lk:.06,hx:.12,h:-.02};
+/* ---------- BRIAR SENTINEL: a root-mound that guards the garden by burrowing. Thorn crown, one lantern eye, root tendrils. */
+const BRIAR_PAL={armor:0x3f6b3a,trim:0xc9b27a,cloth:0x2a3a24,glow:C3.jade,hair:0x1d2a1a,skin:0x141626,paper:0xf1e8d0,stone:0x4a4a52};
+function mkBriar(m){const G=new THREE.Group(),R={},root=new THREE.Group();G.add(root);R.root=root;const body=new THREE.Group();body.position.y=.55;root.add(body);R.body=body;
+ body.add(B(roughIco(.75,5,0),m.cloth,0,0,0),B(roughIco(.55,9,0),m.armor,.15,.35,.05),B(roughIco(.4,13,0),m.hair,-.25,.3,-.1));body.children[0].scale.set(1.1,.7,1);
+ /* thorn crown */
+ for(let i=0;i<9;i++){const a=i/9*PI*2;body.add(B(Co(.06,.42+(i%3)*.12,4),i%2?m.trim:m.hair,Math.cos(a)*.42,.62,Math.sin(a)*.42,Math.sin(a)*.5,0,-Math.cos(a)*.5))}
+ /* the lantern eye, set in bark, with testimony papers caught in the thorns */
+ const head=new THREE.Group();head.position.set(0,.48,.52);body.add(head);R.head=head;head.add(B(Bx(.34,.24,.12),m.hair,0,0,0),B(Oc(.1),m.glow,0,0,.07),HL(m,C3.jade,.9,0,0,.12,.5));
+ for(const[x,y,z,a]of[[.4,.4,.3,.3],[-.45,.35,.2,-.4],[.1,.7,-.3,.1]])body.add(B(Bx(.16,.2,.01),m.paper,x,y,z,0,a,a*.5));
+ /* root tendrils, which are its "arms" */
+ R.roots=[];for(let i=0;i<6;i++){const a=i/6*PI*2+.3,t=new THREE.Group();t.position.set(Math.cos(a)*.6,-.25,Math.sin(a)*.6);t.rotation.y=-a;body.add(t);let p=t;for(let j=0;j<3;j++){const s=new THREE.Group();s.position.x=j?.3:0;p.add(s);s.add(B(Bx(.32,.09-j*.02,.09-j*.02),j===2?m.armor:m.cloth,.16,0,0));s.rotation.z=-.25;p=s}R.roots.push(t)}
+ R.shL=R.roots[1];R.shR=R.roots[4];
+ G.userData.rig=R;R.m=m;outlineify(G);return G}
+function briarWrithe(R,t,k){R.roots.forEach((r,i)=>{let c=r,j=0;while(c){c.rotation.z=-.25+Math.sin(t*2+i+j)*.2*k;c=c.children.find(q=>q.isGroup);j++}})}
+/* ---------- QUIETLING: a little stitched mouth on thread legs. It clings to whoever speaks and makes them small. */
+const QUIET_PAL={armor:0xf1e8d0,trim:0x9fc8ff,cloth:0x5c5878,glow:0xb9b4ff,hair:0x3a3650,skin:0x1a1828};
+function mkQuietling(m){const G=new THREE.Group(),R={},root=new THREE.Group();G.add(root);R.root=root;const body=new THREE.Group();body.position.y=.55;root.add(body);R.body=body;
+ body.add(B(Sp(.28,8),m.armor,0,0,0),B(Bx(.36,.03,.06),m.hair,0,-.02,.26));body.children[0].scale.set(1,.8,1.1);
+ for(let i=0;i<6;i++)body.add(B(Bx(.014,.1,.02),m.trim,-.15+i*.06,-.02,.28));
+ const head=new THREE.Group();head.position.set(0,.14,.18);body.add(head);R.head=head;head.add(B(Bx(.07,.02,.02),m.glow,.07,0,.05),B(Bx(.07,.02,.02),m.glow,-.07,0,.05));
+ R.legs=[];for(let i=0;i<6;i++){const s=i<3?-1:1,k=i%3,l=new THREE.Group();l.position.set(s*.2,-.05,-.12+k*.14);body.add(l);l.add(B(Bx(.32,.025,.025),m.cloth,s*.16,.08,0,0,0,s*-.5),B(Bx(.025,.36,.025),m.cloth,s*.32,-.12,0,0,0,s*.25));l.userData.s=s;l.userData.k=k;R.legs.push(l)}
+ body.add(HL(m,0xb9b4ff,.4,0,0,.2,.3));R.shL=R.legs[0];R.shR=R.legs[3];
+ G.userData.rig=R;R.m=m;outlineify(G);return G}
+function quietScuttle(R,t,sp){for(const l of R.legs){const ph=l.userData.k*2.1+(l.userData.s>0?PI:0);l.rotation.z=Math.sin(t*sp+ph)*.3;l.rotation.y=Math.cos(t*sp+ph)*.25}}
+/* ---------- SILENTIA, THE HUSH REGENT (boss · ch IV): the garden's queen, who was silenced first and now silences everyone. A gown of
+   layered veils, a hedge crown hung with paper lanterns, a stitched mask, and the Mute Bell sceptre, its clapper bound in cloth. */
+const SIL_PAL={armor:0xe6e0ee,trim:0x9fc8ff,cloth:0x4a4666,glow:0xb9b4ff,hair:0x1d3a2a,skin:0x1a1828,paper:0xf1e8d0,ghost:0xb9b4ff,jade:C3.jade};
+function mkSilentia(m){const R=humanoid(m,{tw:.6,th:.6,hs:.36,hw:.22,sw:.4,ul:.34,fl:.32,by0:.9,noFace:1,am:m.cloth,fm:m.armor,gm:m.armor,brc:m.trim,lm:m.cloth,sm:m.cloth,bm:m.hair,btr:m.trim,tm:m.armor,belt:m.trim}),{chest,head,body}=R,G=new THREE.Group();
+ /* the gown: four layers of veil, the outer one hedge-green with leaf hems */
+ const gw=new THREE.Group();body.add(gw);for(let i=0;i<4;i++){const s=1+i*.12;gw.add(B(Co(.45*s,1.2-i*.1,10,1),[m.armor,m.cloth,m.hair,m.cloth][i],0,-.45-i*.03,0,0,i*.2,0))}
+ for(let i=0;i<10;i++){const a=i/10*PI*2;gw.add(B(Bx(.14,.06,.2),m.hair,Math.cos(a)*.78,-1.02,Math.sin(a)*.78,0,-a,0))}gw.userData.anim=(o,t)=>{o.rotation.y=Math.sin(t*.7)*.06};R.gown=gw;
+ /* bodice of pale porcelain with silver stitches; high collar of folded paper */
+ chest.add(B(Bx(.62,.08,.44),m.trim,0,.62,0),B(Bx(.4,.16,.05),m.trim,0,.3,.21));for(let i=0;i<6;i++)chest.add(B(Bx(.05,.18,.03),m.paper,Math.cos(i/5*PI)*.28,.72,-.02+Math.sin(i/5*PI)*.2,0,i/5*PI-PI/2,0));
+ /* face: the stitched mask, two violet eyes, a crown of hedge with hanging lanterns */
+ head.add(B(Bx(.32,.36,.32),m.armor,0,.2,0),B(Bx(.07,.025,.02),m.glow,.07,.26,.17),B(Bx(.07,.025,.02),m.glow,-.07,.26,.17));for(let i=0;i<7;i++)head.add(B(Bx(.012,.07,.02),m.trim,-.09+i*.03,.1,.165));
+ const cr=new THREE.Group();cr.position.y=.42;head.add(cr);for(let i=0;i<10;i++){const a=i/10*PI*2;cr.add(B(roughIco(.1,i+3,0),m.hair,Math.cos(a)*.24,(i%2)*.08,Math.sin(a)*.24));if(i%3===0){const c=chain(2,.02,m.trim,Math.cos(a)*.3,-.02,Math.sin(a)*.3);c.add(B(Cy(.05,.05,.1,6),m.paper,0,-.12,0),HL(m,0xffe6a0,.3,0,-.12,0,.5));cr.add(c)}}
+ cr.add(B(Co(.04,.3,4),m.jade,0,.2,0),HL(m,C3.jade,.6,0,.32,0,.4));
+ /* a train of hedge vines behind her */
+ const tr=new THREE.Group();tr.position.set(0,-.2,-.3);body.add(tr);for(let i=0;i<5;i++)tr.add(B(roughIco(.18,20+i,0),m.hair,(i%2?.12:-.12),-.8+i*.05,-.25-i*.22));
+ /* the Mute Bell sceptre */
+ const sc=new THREE.Group();sc.position.y=-.08;sc.add(B(Cy(.035,.035,2.1,6),m.trim,0,0,.7,PI/2,0,0),B(Oc(.08),m.armor,0,0,-.35));const bl=new THREE.Group();bl.position.z=1.85;sc.add(bl);
+ bl.add(B(Cy(.16,.36,.5,10,1),m.armor,0,0,0,PI/2,0,0),B(Tr(.36,.03,4,16),m.trim,0,0,.25),B(Sp(.12,6),m.cloth,0,0,.22));for(let i=0;i<4;i++)bl.add(B(Bx(.4,.03,.05),m.cloth,0,0,-.1+i*.1,0,0,i*.7));bl.add(HL(m,0xb9b4ff,1.2,0,0,0,.4));
+ R.handR.add(sc);R.weapon=sc;R.tip=addTip(sc,1.9);
+ /* a lantern of testimony she holds closed in her left hand */
+ const ln=new THREE.Group();ln.position.set(0,-.15,.04);R.handL.add(ln);ln.add(B(Cy(.12,.14,.3,6),m.paper,0,0,0),B(Cy(.15,.15,.03,6),m.trim,0,.16,0),B(Cy(.15,.15,.03,6),m.trim,0,-.16,0),B(Oc(.06),m.jade,0,0,0),HL(m,C3.jade,.8,0,0,0,.35));
+ return cmFinish(R,m,G)}
+const SIL_ST={Rx:-.3,re:-.6,Rz:.15,wx:.2,Lx:-.6,le:-.9,Lz:.1,rk:0,lk:0,hx:.08,h:0};
+/* ---------- Chapter IV props (garden) ---------- */
+Object.assign(PR,{
+ hedgewall(){const m=PM(),g=new THREE.Group(),hm=std(0x1d3a2a,{roughness:.9}),hm2=std(0x2f5a33,{roughness:.9});g.add(B(Bx(3.6,.3,1.1),m.stone2,0,.15,0));for(let i=0;i<6;i++)g.add(B(roughIco(.7,i+40,0),i%2?hm:hm2,-1.4+i*.56,.95+(i%2)*.2,0));
+  for(let i=0;i<5;i++)g.add(B(roughIco(.55,i+60,0),i%2?hm2:hm,-1.2+i*.6,1.7,(i%2?.1:-.1)));for(const[x,y]of[[-.9,1.3],[.4,1.9],[1.2,1.1]])g.add(B(Bx(.2,.26,.01),m.paper,x,y,.62,0,0,(x*.3)));return g},
+ testimonytree(){const m=PM(),g=new THREE.Group();g.add(B(Cy(.7,.9,.3,8),m.stone2,0,.15,0),B(Cy(.22,.36,3,7),m.hair,0,1.6,0));const lf=std(0x2f5a33,{roughness:.8});
+  for(const[a,y,l]of[[.4,2.6,1.4],[2.4,2.9,1.2],[4.2,2.5,1.3],[1.4,3.3,1.0],[3.3,3.4,1.0]]){const br=new THREE.Group();br.position.y=y;br.rotation.y=a;g.add(br);br.add(B(Cy(.06,.12,l,5),m.hair,l*.45,.2,0,0,0,-1.1),B(roughIco(.5,Math.round(a*10),0),lf,l*.85,.55,0));
+   for(let i=0;i<3;i++){const c=chain(2,.02,m.trim,l*.5+i*.18,.25,(i-1)*.2);c.add(i%2?B(Bx(.14,.2,.01),m.paper,0,-.15,0):B(Cy(.06,.06,.12,6),m.paper,0,-.15,0));if(!(i%2))c.add(halo(C3.jade,.5,0,-.15,0,.5));br.add(c);c.userData.anim=(o,t)=>{o.rotation.z=Math.sin(t*1.4+i+a)*.12}}}
+  g.add(B(roughIco(1.1,77,0),lf,0,3.8,0));lightAt(g,C3.jade,1.8,8,0,2.6,0);return g},
+ mutebell(){const m=PM(),g=new THREE.Group();for(const x of[-.8,.8])g.add(B(Bx(.16,2.8,.16),m.hair,x,1.4,0));g.add(B(Bx(1.9,.16,.24),m.hair,0,2.85,0),B(Bx(2,.04,.28),m.trim,0,2.95,0));
+  const b=new THREE.Group();b.position.y=2.7;g.add(b);b.add(B(Cy(.25,.5,.75,10,1),m.armor,0,-.45,0),B(Tr(.5,.04,4,16),m.trim,0,-.82,0,PI/2,0,0));for(let i=0;i<5;i++)b.add(B(Cy(.5-i*.04,.52-i*.04,.06,10),i%2?std(0x5c5878,{roughness:.9}):m.paper,0,-.3-i*.1,0));
+  b.add(halo(0xb9b4ff,1.2,0,-.6,0,.35));b.userData.anim=(o,t)=>{o.rotation.z=Math.sin(t*.7)*.04};return g},
+ gardenarch(){const m=PM(),g=new THREE.Group(),hm=std(0x2f5a33,{roughness:.9});for(const x of[-1.5,1.5])g.add(B(Bx(.4,3.2,.4),m.marble,x,1.6,0),B(Bx(.5,.12,.5),m.trim,x,.1,0));
+  for(let i=0;i<9;i++){const a=i/8*PI;g.add(B(Bx(.42,.4,.42),m.marble,-Math.cos(a)*1.5,3.2+Math.sin(a)*1.1,0,0,0,a-PI/2))}for(let i=0;i<8;i++){const a=i/7*PI;g.add(B(roughIco(.35,i+90,0),hm,-Math.cos(a)*1.55,3.3+Math.sin(a)*1.2,.2))}
+  const l=chain(3,.03,m.trim,0,4.1,.1);l.add(B(Cy(.12,.12,.24,6),m.paper,0,-.3,0),halo(C3.jade,.9,0,-.3,0,.5));g.add(l);return g}});
+PROPS.push(['hedgewall','Hedge wall','A garden wall of dark hedge on a stone kerb, with testimony slips caught in the leaves.',4,'garden'],['testimonytree','Testimony tree','An old tree hung with paper slips and jade lanterns: every one a thing someone was afraid to say aloud.',4,'garden'],
+ ['mutebell','The Mute Bell','A great bell bound in layers of cloth so it can never ring.',4,'garden'],['gardenarch','Garden arch','A marble arch overgrown with hedge, a single jade lantern hanging at its crown.',4,'garden']);
+/* =====================================================================  BOOK III · CHAPTER V · THE WORK OF REPAIR  (Reparastantia · error and repair)
+   The Lexipact Foundry, under the court: soot iron, copper, ember, and the molten jade of the Crucible. Its enemies are false
+   repairs: broken seals that only split, smiths who forge bigger promises, and gilders who paint gold over cracks. */
+/* ---------- SHARDLING: a shard of a broken seal that scuttles on wax legs. Break it and it breaks in two. */
+const SHARD_PAL={armor:0xa8202a,trim:0xffc35a,cloth:0x5a1a20,glow:0xff8a3a,hair:0x2e2a30,skin:0x141626};
+function mkShardling(m){const G=new THREE.Group(),R={},root=new THREE.Group();G.add(root);R.root=root;const body=new THREE.Group();body.position.y=.55;root.add(body);R.body=body;
+ /* a jagged wedge of seal wax, the gold stamp half-visible, cracked through */
+ body.add(B(CyP(.42,.42,.16,10,0,PI*1.25),m.armor,0,0,0,PI/2,0,0),B(Tr(.42,.03,4,12,PI*1.25),m.trim,0,0,.085),B(Bx(.05,.5,.18),m.glow,.05,0,0,0,0,.4));
+ body.add(B(Bx(.18,.04,.03),m.trim,-.12,.1,.1),B(Bx(.04,.18,.03),m.trim,-.12,.1,.1));
+ const head=new THREE.Group();head.position.set(.1,.16,.12);body.add(head);R.head=head;head.add(B(Oc(.06),m.glow,0,0,0),HL(m,0xff8a3a,.4,0,0,.05,.4));
+ R.legs=[];for(let i=0;i<4;i++){const s=i<2?-1:1,l=new THREE.Group();l.position.set(s*.25,-.2,i%2?.06:-.06);body.add(l);l.add(B(Co(.05,.36,4),m.cloth,s*.1,-.12,0,0,0,s*.5));l.userData.s=s;l.userData.k=i%2;R.legs.push(l)}
+ R.shL=R.legs[0];R.shR=R.legs[2];G.userData.rig=R;R.m=m;outlineify(G);return G}
+function shardHop(R,t,sp){for(const l of R.legs)l.rotation.x=Math.sin(t*sp+l.userData.k*PI+(l.userData.s>0?1.5:0))*.5;R.body.position.y=.55+Math.abs(Math.sin(t*sp))*.08}
+/* ---------- OATHSMITH: a forge-priest who answers every failure with a bigger promise. Chimney-hood helm, apron, tongs and hammer.
+   It sets down Vow Anvils, small forges that fire until you break them. */
+const SMITH_PAL={armor:0x2e2a30,trim:0xe7924e,cloth:0x4a2f22,glow:0xff8a3a,hair:0x1a1618,skin:0x141626,leather:0x6a4428,jade:C3.jade};
+function mkOathsmith(m){const R=humanoid(m,{tw:.62,th:.54,hs:.34,hw:.22,sw:.4,ul:.31,fl:.3,noFace:1,am:m.leather,fm:m.leather,gm:m.armor,brc:m.trim,lm:m.cloth,sm:m.armor,bm:m.armor,btr:m.trim,tm:m.armor,belt:m.trim}),{chest,head,body}=R,G=new THREE.Group();
+ chest.add(B(Bx(.66,.1,.46),m.trim,0,.52,0),B(Bx(.4,.3,.05),m.leather,0,.25,.22));body.add(B(Bx(.48,.7,.04),m.leather,0,-.3,.22),B(Bx(.5,.04,.05),m.trim,0,-.64,.23));
+ for(let i=0;i<3;i++)chest.add(B(Bx(.16,.05,.05),m.trim,.0,.12+i*.11,.25));
+ /* the chimney-hood helm: a riveted iron flue, ember light where a face should be, smoke rising */
+ head.add(B(Bx(.36,.36,.36),m.armor,0,.2,0),B(Bx(.26,.12,.04),m.glow,0,.18,.17),B(Cy(.1,.14,.18,6),m.armor,0,.45,-.06),B(Cy(.12,.12,.04,6),m.trim,0,.54,-.06));
+ for(let i=0;i<4;i++)head.add(B(Sp(.02,4),m.trim,-.12+i*.08,.36,.18));const sm=new THREE.Group();sm.position.set(0,.6,-.06);head.add(sm);for(let i=0;i<3;i++)sm.add(B(Sp(.08+i*.03,5),std(0x3a3436,{roughness:1,transparent:true,opacity:.6}),0,i*.16,0));sm.userData.anim=(o,t)=>{o.children.forEach((c,i)=>{c.position.y=((t*.4+i/3)%1)*.5;c.scale.setScalar(.6+((t*.4+i/3)%1))})};
+ /* shoulder bellows and a jade coal-pan on the back */
+ for(const s of[-1,1]){const sh=R[s<0?'shR':'shL'];sh.add(B(Bx(.3,.16,.32),m.leather,s*.04,.06,0),B(Bx(.32,.03,.34),m.trim,s*.04,.15,0))}
+ const bk=new THREE.Group();bk.position.set(0,.35,-.3);chest.add(bk);bk.add(B(Cy(.22,.18,.16,8),m.armor,0,0,0,PI/2,0,0),B(Cy(.18,.18,.03,8),m.jade,0,0,.08,PI/2,0,0),HL(m,C3.jade,.7,0,0,.12,.4));
+ /* the hammer (right) and the tongs holding a glowing seal (left) */
+ const hm=new THREE.Group();hm.position.y=-.06;hm.add(B(Cy(.035,.04,.8,6),m.leather,0,0,.3,PI/2,0,0));const hh=new THREE.Group();hh.position.z=.72;hm.add(hh);hh.add(B(Bx(.24,.22,.4),m.armor,0,0,0),B(Bx(.25,.23,.06),m.trim,0,0,.16),B(Bx(.25,.23,.06),m.trim,0,0,-.16));hh.rotation.x=PI/2;R.handR.add(hm);R.weapon=hm;R.tip=addTip(hm,.8);
+ const tg=new THREE.Group();tg.position.y=-.08;R.handL.add(tg);tg.add(B(Bx(.03,.03,.5),m.armor,.03,0,.25),B(Bx(.03,.03,.5),m.armor,-.03,0,.25),B(Cy(.09,.09,.04,10),m.glow,0,0,.52,0,0,PI/2),HL(m,0xff8a3a,.5,0,0,.52,.4));
+ return cmFinish(R,m,G)}
+const SMITH_ST={Rx:-.5,re:-.8,Rz:.12,wx:.4,Lx:-.6,le:-.7,Lz:.05,rk:.12,lk:.12,cx:.1,h:-.03};
+/* ---------- VOW ANVIL: the Oathsmith's forge-turret. An anvil on a brazier, a jade promise-crystal turning over it. */
+const ANVIL_PAL={armor:0x2e2a30,trim:0xe7924e,cloth:0x4a2f22,glow:C3.jade,hair:0x1a1618,skin:0x141626,ember:0xff8a3a};
+function mkVowAnvil(m){const G=new THREE.Group(),R={},root=new THREE.Group();G.add(root);R.root=root;const body=new THREE.Group();body.position.y=0;root.add(body);R.body=body;
+ body.add(B(Cy(.5,.6,.35,8),m.armor,0,.18,0),B(Cy(.52,.52,.05,8),m.trim,0,.36,0),B(Bx(.3,.4,.3),m.armor,0,.56,0),B(Bx(.8,.24,.36),m.armor,0,.86,0),B(Co(.18,.4,4),m.armor,.5,.86,0,0,0,-PI/2),B(Bx(.82,.03,.38),m.trim,0,.99,0));
+ for(let i=0;i<6;i++){const a=i/6*PI*2;body.add(B(Bx(.08,.1,.02),m.ember,Math.cos(a)*.52,.22,Math.sin(a)*.52,0,-a+PI/2,0))}
+ const cr=new THREE.Group();cr.position.y=1.4;body.add(cr);cr.add(B(Oc(.2),m.glow),HL(m,C3.jade,1.2,0,0,0,.5));R.head=cr;cr.userData.anim=(o,t)=>{o.rotation.y=t*2;o.position.y=1.4+Math.sin(t*3)*.06};
+ G.userData.rig=R;R.m=m;outlineify(G);return G}
+/* ---------- GILDER: a floating gilding pot with brush arms and a single gold-leaf wing. It paints gold over the cracks of its allies. */
+const GILD_PAL={armor:0xe0a030,trim:0xfff0c0,cloth:0x6a4428,glow:0xffe080,hair:0x2e2a30,skin:0x141626,gold:0xffc35a};
+function mkGilder(m){const G=new THREE.Group(),R={},root=new THREE.Group();G.add(root);R.root=root;const body=new THREE.Group();body.position.y=1.6;root.add(body);R.body=body;
+ body.add(B(Cy(.24,.18,.32,10),m.armor,0,0,0),B(Tr(.24,.03,4,14),m.trim,0,.16,0,PI/2,0,0),B(Cy(.2,.2,.02,10),m.glow,0,.15,0),HL(m,0xfff0a0,.45,0,.2,0,.3));
+ const head=new THREE.Group();head.position.set(0,0,.22);body.add(head);R.head=head;head.add(B(Cy(.06,.06,.04,8),m.hair,0,0,0,PI/2,0,0),B(Oc(.04),m.glow,0,0,.03));
+ for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.24,0,0);body.add(a);a.add(B(Bx(.4,.03,.03),m.hair,s*.2,0,0),B(Bx(.03,.03,.3),m.hair,s*.4,0,.15),B(Co(.05,.14,5),m.cloth,s*.4,0,.36,PI/2,0,0),B(Co(.04,.08,5),m.armor,s*.4,0,.46,PI/2,0,0));R[s<0?'shR':'shL']=a}
+ const w=new THREE.Group();w.position.set(0,.1,-.2);body.add(w);for(let i=0;i<4;i++)w.add(B(Bx(.18,.5-i*.08,.01),m.armor,(i-1.5)*.12,.25,0,0,0,(i-1.5)*.25));w.userData.anim=(o,t)=>{o.rotation.x=-.3+Math.sin(t*6)*.25};
+ const dr=new THREE.Group();dr.position.y=-.2;body.add(dr);for(let i=0;i<3;i++)dr.add(B(Sp(.03,4),m.armor,(i-1)*.08,-i*.08,0));dr.userData.anim=(o,t)=>{o.children.forEach((c,i)=>{c.position.y=-((t*.8+i/3)%1)*.5})};
+ G.userData.rig=R;R.m=m;outlineify(G);return G}
+/* ---------- MAGNIFEX, THE GRAND VOW (boss · ch V): a colossus built out of one magnificent promise. Its gold plates are hollow and
+   bolted over nothing; the Grand Seal on its chest still bears the vow. When the plating comes away, a small cracked iron frame is all
+   that was ever inside, holding a forge-heart of jade. */
+const MAG_PAL={armor:0xffc35a,trim:0xfff0c0,cloth:0x2e2a30,glow:C3.jade,hair:0x1a1618,skin:0x141626,ember:0xff8a3a,seal:0xa8202a,paper:0xf1e8d0};
+function mkMagnifex(m){const R=humanoid(m,{tw:.74,th:.64,hs:.34,hw:.26,sw:.5,ul:.34,fl:.33,by0:.82,noFace:1,am:m.armor,fm:m.armor,gm:m.cloth,brc:m.trim,lm:m.armor,sm:m.armor,bm:m.cloth,btr:m.trim,tm:m.cloth,belt:m.trim}),{chest,head,body}=R,G=new THREE.Group();
+ for(const lg of[R.legL,R.legR])lg.scale.set(1.2,1.1,1.2);
+ /* the inner frame (always there) and the jade forge-heart */
+ chest.add(B(Bx(.4,.5,.3),m.cloth,0,.3,0));const ht=new THREE.Group();ht.position.set(0,.34,.1);chest.add(ht);ht.add(B(Oc(.12),m.glow),HL(m,C3.jade,1.2,0,0,.08,.5));R.heart=ht;ht.userData.anim=(o,t)=>{o.scale.setScalar(1+Math.sin(t*3)*.08)};
+ /* the gold plating: chest cuirass, the Grand Seal, pauldrons, a crown of promise scrolls. R.plates can be dropped. */
+ const pl=new THREE.Group();chest.add(pl);R.plates=pl;
+ pl.add(B(Bx(.8,.62,.46),m.armor,0,.32,.02),B(Bx(.84,.06,.5),m.trim,0,.64,.02),B(Bx(.84,.06,.5),m.trim,0,.02,.02));
+ const sl=new THREE.Group();sl.position.set(0,.34,.26);pl.add(sl);sl.add(B(Cy(.24,.24,.06,14),m.seal,0,0,0,PI/2,0,0),B(Tr(.24,.03,4,16),m.trim,0,0,.03),B(Bx(.22,.03,.02),m.trim,0,.05,.04),B(Bx(.16,.03,.02),m.trim,0,-.02,.04),B(Bx(.18,.03,.02),m.trim,0,-.09,.04));
+ for(let i=0;i<8;i++){const a=i/8*PI*2;pl.add(B(Sp(.03,4),m.trim,Math.cos(a)*.36,.32+Math.sin(a)*.26,.25))}
+ for(const s of[-1,1]){const sh=R[s<0?'shR':'shL'],p=new THREE.Group();sh.add(p);p.add(B(Sp(.3,7),m.armor,s*.06,.06,0),B(Tr(.28,.03,4,14),m.trim,s*.06,.02,0,PI/2,0,0),B(Co(.08,.3,4),m.trim,s*.2,.3,0,0,0,-s*.5));p.userData.plate=1;sh.userData.pl=p}
+ head.add(B(Bx(.32,.34,.32),m.cloth,0,.18,0),B(Bx(.24,.06,.04),m.ember,0,.2,.16));const hp=new THREE.Group();head.add(hp);R.helm=hp;hp.add(B(Bx(.4,.4,.38),m.armor,0,.2,0),B(Bx(.3,.05,.04),m.glow,0,.22,.2),B(Bx(.42,.04,.4),m.trim,0,.4,0));
+ for(let i=0;i<7;i++){const a=-1.1+i*(2.2/6);hp.add(B(Cy(.045,.045,.36,6),m.paper,Math.sin(a)*.2,.58,Math.cos(a)*.08-.04,0,0,a*.6),B(Cy(.05,.05,.04,6),m.seal,Math.sin(a)*.2+Math.sin(a*.6)*.17,.75,Math.cos(a)*.08-.04))}
+ /* smoke and ember from the seams */
+ const ch=new THREE.Group();ch.position.set(0,.6,-.28);chest.add(ch);for(const x of[-.22,.22])ch.add(B(Cy(.07,.09,.4,6),m.cloth,x,.2,0),B(Cy(.08,.08,.03,6),m.trim,x,.4,0));ch.add(HL(m,0xff8a3a,.8,0,.45,0,.35));
+ /* the Promise Maul: a great hammer whose head is a second gold seal */
+ const ml=new THREE.Group();ml.position.y=-.06;ml.add(B(Cy(.05,.055,1.9,6),m.cloth,0,0,.6,PI/2,0,0),B(Oc(.09),m.trim,0,0,-.4));const mh=new THREE.Group();mh.position.z=1.5;ml.add(mh);
+ mh.add(B(Cy(.34,.34,.5,10),m.armor,0,0,0,0,0,PI/2),B(Tr(.34,.04,4,16),m.trim,.25,0,0,0,PI/2,0),B(Tr(.34,.04,4,16),m.trim,-.25,0,0,0,PI/2,0),B(Cy(.22,.22,.04,12),m.seal,.27,0,0,0,0,PI/2),B(Cy(.22,.22,.04,12),m.seal,-.27,0,0,0,0,PI/2));ml.add(HL(m,0xffc35a,.9,0,0,1.5,.3));
+ R.handR.add(ml);R.weapon=ml;R.tip=addTip(ml,1.6);
+ R.handL.add(B(Bx(.18,.16,.2),m.armor,0,-.05,0));
+ return cmFinish(R,m,G)}
+const MAG_ST={Rx:-.4,re:-.7,Rz:.15,wx:.3,Lx:-.3,le:-.5,Lz:.2,rk:.14,lk:.14,cx:.08,h:-.04};
+/* drop or restore Magnifex's gold plating (phase two) */
+function magPlates(R,on){if(R.plates)R.plates.visible=on;if(R.helm)R.helm.visible=on;for(const k of['shL','shR'])if(R[k]&&R[k].userData.pl)R[k].userData.pl.visible=on}
+/* ---------- Chapter V props (foundry) ---------- */
+Object.assign(PR,{
+ jadeforge(){const m=PM(),g=new THREE.Group(),ir=std(0x2e2a30,{roughness:.6,metalness:.5});g.add(B(Bx(2.4,.3,1.8),m.stone2,0,.15,0),B(Bx(2,1.6,1.4),ir,0,1.1,0),B(Bx(2.1,.1,1.5),m.trim,0,1.92,0),B(Bx(1.1,.7,.1),emi(C3.jade,1.6),0,.95,.71));
+  for(const x of[-.7,.7])g.add(B(Cy(.16,.2,1.8,6),ir,x,2.8,-.3),B(Cy(.2,.2,.08,6),m.trim,x,3.7,-.3));for(let i=0;i<5;i++)g.add(B(Bx(.05,.6,.04),m.trim,-.4+i*.2,.95,.74));
+  g.add(halo(C3.jade,2.2,0,1,.9,.5));lightAt(g,C3.jade,2.5,9,0,1.2,1.2);return g},
+ chaincrane(){const m=PM(),g=new THREE.Group(),ir=std(0x2e2a30,{roughness:.6,metalness:.5});g.add(B(Bx(.8,.3,.8),m.stone2,0,.15,0),B(Bx(.3,4.6,.3),ir,0,2.5,0),B(Bx(3.2,.25,.25),ir,1.3,4.7,0),B(Bx(.6,.6,.6),m.trim,0,4.7,0));
+  for(let i=0;i<5;i++)g.add(B(Bx(.04,.8,.04),m.trim,0,.8+i*.8,0,0,0,.6),B(Bx(.04,.8,.04),m.trim,0,.8+i*.8,0,0,0,-.6));const c=chain(10,.07,m.trim,2.6,4.55,0);c.add(B(Bx(.5,.5,.5),m.seal,0,-1.65,0),B(Bx(.52,.05,.52),m.trim,0,-1.42,0));g.add(c);c.userData.anim=(o,t)=>{o.rotation.z=Math.sin(t*.8)*.06};return g},
+ mendbridge(){const m=PM(),g=new THREE.Group();for(const x of[-1.6,1.6])g.add(B(Bx(.4,1.2,.4),m.stone2,x,.6,-.8),B(Bx(.4,1.2,.4),m.stone2,x,.6,.8));
+  for(let i=0;i<9;i++){const x=-1.6+i*.4,broken=i===4||i===5;if(broken)continue;g.add(B(Bx(.36,.1,1.8),i>5?emi(C3.jade,.5):m.hair,x,1.25,0,0,0,(i%3-1)*.03))}
+  g.add(B(Bx(3.6,.08,.08),m.trim,0,1.6,.9),B(Bx(3.6,.08,.08),m.trim,0,1.6,-.9));for(const[x,z]of[[0,.6],[.2,-.3]])g.add(B(Bx(.4,.08,.2),m.hair,x,.05,z,0,(x*3),.3));g.add(halo(C3.jade,1.2,1.2,1.3,0,.4));return g},
+ anvilblock(){const m=PM(),g=new THREE.Group(),ir=std(0x2e2a30,{roughness:.5,metalness:.6});g.add(B(Cy(.55,.65,.6,8),m.hair,0,.3,0),B(Bx(.3,.36,.3),ir,0,.78,0),B(Bx(.9,.22,.36),ir,0,1.06,0),B(Co(.18,.45,4),ir,.62,1.06,0,0,0,-PI/2),B(Bx(.92,.03,.38),m.trim,0,1.18,0));
+  g.add(B(Cy(.03,.03,.6,6),m.hair,-.2,1.25,.1,0,.6,PI/2),B(Bx(.14,.12,.2),ir,-.45,1.25,-.05),B(Cy(.12,.12,.04,10),m.seal,.15,1.22,0),B(Bx(.6,.05,.5),m.trim,.9,.03,.4,0,.4,0));return g}});
+PROPS.push(['jadeforge','Jade forge','An iron furnace whose fire burns jade: the Crucible’s heat, piped up to every bench in the foundry.',5,'foundry'],['chaincrane','Chain crane','A foundry crane hauling a block of seal-wax on a long chain.',5,'foundry'],
+ ['mendbridge','Mending bridge','A bridge with the middle planks missing; the new ones glow jade where somebody has started the repair.',5,'foundry'],['anvilblock','Anvil','An anvil on a stump, a hammer and a half-struck seal left on top.',5,'foundry']);
+/* =====================================================================  BOOK III · CHAPTER VI · THE UNBOUGHT PARDON  (responsibility without the reward of forgiveness)
+   The Pardon Exchange: a cathedral turned counting-house. Crimson and ivory, gold coin, red wax and rose-glass light. Everything here
+   can be bought, including forgiveness, which is exactly the problem. */
+/* ---------- INDULGENT: a pardoner in coin-studded robes and a tall mitre. Lobs purses of coin that burst where they land. */
+const INDUL_PAL={armor:0xf2ead8,trim:0xffc35a,cloth:0x8a1a2a,glow:0xff6a8a,hair:0x4a1020,skin:0x141626,gold:0xffc35a,seal:0xa8202a};
+function mkIndulgent(m){const R=humanoid(m,{tw:.54,th:.5,hs:.34,hw:.21,sw:.33,ul:.29,fl:.28,noFace:1,am:m.cloth,fm:m.cloth,gm:m.armor,brc:m.trim,lm:m.cloth,sm:m.cloth,bm:m.hair,btr:m.trim,tm:m.cloth,belt:m.trim}),{chest,head,body}=R,G=new THREE.Group();
+ body.add(B(Co(.42,.9,8,1),m.cloth,0,-.4,0));for(let i=0;i<10;i++){const a=i/10*PI*2;body.add(B(Cy(.04,.04,.015,8),m.trim,Math.cos(a)*.34,-.6,Math.sin(a)*.34,PI/2,0,-a))}
+ chest.add(B(Bx(.14,.6,.04),m.armor,0,.22,.21),B(Bx(.58,.08,.44),m.trim,0,.5,0));for(let i=0;i<4;i++)chest.add(B(Cy(.035,.035,.02,8),m.trim,0,.08+i*.12,.235,PI/2,0,0));
+ head.add(B(Bx(.32,.32,.32),m.armor,0,.18,0),B(Bx(.24,.04,.02),m.glow,0,.2,.165),B(Bx(.04,.1,.02),m.trim,0,.1,.165));
+ const mt=new THREE.Group();mt.position.y=.36;head.add(mt);mt.add(B(Co(.2,.55,4),m.armor,0,.28,0,0,PI/4,0),B(Bx(.05,.45,.21),m.trim,0,.22,.0),B(Bx(.3,.05,.21),m.trim,0,.04,0));mt.add(B(Cy(.06,.06,.015,8),m.trim,0,.32,.11,PI/2,0,0));
+ /* a coin censer swinging from the left hand, a ledger of sold pardons in the right */
+ const cs=chain(4,.03,m.trim,0,-.1,0);cs.add(B(Sp(.12,6),m.trim,0,-.25,0),B(Tr(.12,.02,4,10),m.trim,0,-.25,0,PI/2,0,0),HL(m,0xffc35a,.5,0,-.25,0,.4));R.handL.add(cs);cs.userData.anim=(o,t)=>{o.rotation.x=Math.sin(t*2.2)*.4};
+ const lb=new THREE.Group();lb.position.set(0,-.1,.08);R.handR.add(lb);lb.add(B(Bx(.24,.32,.06),m.cloth,0,0,0),B(Bx(.22,.3,.065),m.armor,.012,0,0),B(Cy(.04,.04,.02,8),m.seal,0,-.08,.04,PI/2,0,0));R.weapon=lb;R.tip=addTip(lb,.2);
+ return cmFinish(R,m,G)}
+const INDUL_ST={Rx:-.6,re:-.9,Rz:.05,wx:.2,Lx:-.3,le:-.4,Lz:.1,rk:.05,lk:.05,cy:-.1,h:-.01};
+/* ---------- ABSOLVER: a shrouded knight with a stole and a seal-staff. Stamps the fallen with a bought pardon and they rise again. */
+const ABS_PAL={armor:0xf2ead8,trim:0xffc35a,cloth:0x4a1020,glow:0xff6a8a,hair:0x2a0a14,skin:0x141626,seal:0xa8202a,ghost:0xff6a8a};
+function mkAbsolver(m){const R=humanoid(m,{tw:.6,th:.56,hs:.34,hw:.22,sw:.38,ul:.32,fl:.3,noFace:1,am:m.armor,fm:m.armor,gm:m.trim,brc:m.trim,lm:m.armor,sm:m.armor,bm:m.cloth,btr:m.trim,tm:m.armor,belt:m.trim}),{chest,head,body}=R,G=new THREE.Group();
+ /* a crimson shroud over white plate, a gold stole embroidered with seals */
+ chest.add(B(Bx(.64,.1,.46),m.trim,0,.56,0));for(const s of[-1,1])chest.add(B(Bx(.1,.85,.03),m.trim,s*.12,.18,.23),B(Cy(.04,.04,.02,8),m.seal,s*.12,.0,.25,PI/2,0,0));
+ const sh=veil(m,.6,1.3,.55,-.22,m.cloth);chest.add(sh);sh.userData.anim=(o,t)=>{o.rotation.x=.06+Math.sin(t*1.1)*.04};
+ head.add(B(Co(.28,.6,8),m.cloth,0,.3,-.02),B(Bx(.26,.24,.06),m.armor,0,.17,.14),B(Bx(.18,.03,.02),m.glow,0,.2,.175));
+ for(const s of[-1,1]){const p=R[s<0?'shR':'shL'];p.add(B(Bx(.32,.18,.32),m.armor,s*.04,.06,0,0,0,-s*.15),B(Bx(.34,.03,.34),m.trim,s*.04,.16,0,0,0,-s*.15))}
+ /* the seal-staff: a tall staff ending in a great wax stamp */
+ const st=new THREE.Group();st.position.y=-.06;st.add(B(Cy(.03,.03,1.8,6),m.trim,0,0,.55,PI/2,0,0));const hd=new THREE.Group();hd.position.z=1.5;st.add(hd);hd.add(B(Cy(.2,.2,.18,10),m.trim,0,0,0,PI/2,0,0),B(Cy(.17,.17,.05,10),m.seal,0,0,.11,PI/2,0,0),B(Bx(.03,.16,.06),m.glow,0,0,.14),HL(m,0xff6a8a,.8,0,0,.15,.4));
+ R.handR.add(st);R.weapon=st;R.tip=addTip(st,1.6);R.handL.add(B(Bx(.05,.14,.24),m.armor,0,-.06,.05));
+ return cmFinish(R,m,G)}
+const ABS_ST={Rx:-.4,re:-.7,Rz:.1,wx:.2,Lx:-.4,le:-.8,Lz:-.1,rk:.08,lk:.08,hx:.1,h:-.02};
+/* ---------- PENITENT: a hooded flagellant whirling two chains weighted with seals. Spins into you, then reels dizzy. */
+const PEN_PAL={armor:0x6a5a50,trim:0xffc35a,cloth:0x3a1a20,glow:0xff6a8a,hair:0x1a0a10,skin:0x141626,seal:0xa8202a};
+function mkPenitent(m){const R=humanoid(m,{tw:.48,th:.48,hs:.32,hw:.19,sw:.31,ul:.29,fl:.28,noFace:1,am:m.skin,fm:m.skin,gm:m.cloth,brc:m.cloth,lm:m.cloth,sm:m.cloth,bm:m.hair,btr:m.trim,tm:m.cloth,belt:m.cloth}),{chest,head,body}=R,G=new THREE.Group();
+ body.add(B(Co(.36,.7,7,1),m.cloth,0,-.3,0));chest.add(B(Bx(.5,.4,.44),m.armor,0,.22,0));for(let i=0;i<3;i++)chest.add(B(Bx(.52,.03,.45),m.cloth,0,.08+i*.12,0,0,0,(i-1)*.15));
+ head.add(B(Co(.24,.5,6),m.cloth,0,.24,-.02),B(Bx(.2,.16,.05),m.hair,0,.13,.14),B(Bx(.05,.02,.02),m.glow,.05,.15,.17),B(Bx(.05,.02,.02),m.glow,-.05,.15,.17));
+ /* a placard of debts on the chest, and the two seal-weighted chains */
+ chest.add(B(Bx(.3,.22,.02),std(0xf1e8d0),0,.3,.24,.1,0,0),B(Bx(.2,.012,.02),m.seal,0,.33,.255),B(Bx(.16,.012,.02),m.seal,0,.28,.255));
+ R.chains=[];for(const k of['handL','handR']){const c=chain(6,.04,m.trim,0,-.08,0);c.add(B(Cy(.12,.12,.05,10),m.seal,0,-.6,0,PI/2,0,0),B(Tr(.12,.02,4,10),m.trim,0,-.6,0));R[k].add(c);R.chains.push(c)}
+ R.weapon=R.chains[1];R.tip=addTip(R.chains[1],0);R.tip.position.y=-.6;
+ return cmFinish(R,m,G)}
+const PEN_ST={Rx:-.3,re:-.4,Rz:.4,wx:0,Lx:-.3,le:-.4,Lz:.4,rk:.15,lk:.15,cx:.2,hx:.2,h:-.05};
+/* ---------- VENIAL, THE PARDON-SELLER (boss · ch VI): a four-armed cardinal enthroned on a floating palanquin of coin. Mitre, a halo of
+   coins, the Ledger of Debts, the Great Seal of Pardon and a scale weighted only ever in gold. */
+const VEN_PAL={armor:0xf2ead8,trim:0xffc35a,cloth:0x8a1a2a,glow:0xff6a8a,hair:0x4a1020,skin:0x141626,gold:0xffc35a,seal:0xa8202a,paper:0xf1e8d0};
+function mkVenial(m){const R=humanoid(m,{tw:.66,th:.6,hs:.36,hw:.24,sw:.42,ul:.32,fl:.31,by0:1.1,noFace:1,am:m.cloth,fm:m.armor,gm:m.trim,brc:m.trim,lm:m.cloth,sm:m.cloth,bm:m.hair,btr:m.trim,tm:m.cloth,belt:m.trim}),{chest,head,body}=R,G=new THREE.Group();
+ /* the palanquin: a gilded litter heaped with coin, hovering; the legs are hidden in the robe */
+ const pq=new THREE.Group();pq.position.y=-.55;body.add(pq);R.palanquin=pq;pq.add(B(Bx(1.5,.24,1.2),m.trim,0,0,0),B(Bx(1.4,.3,1.1),m.cloth,0,.2,0),B(Bx(1.52,.05,1.22),m.trim,0,.36,0));
+ for(const[x,z]of[[-.7,-.55],[.7,-.55],[-.7,.55],[.7,.55]])pq.add(B(Cy(.05,.05,.9,6),m.trim,x,.75,z),B(Sp(.08,6),m.trim,x,1.22,z));for(let i=0;i<14;i++)pq.add(B(Cy(.06,.06,.02,8),m.trim,-.6+((i*37)%12)*.1,.4+((i*7)%3)*.02,-.45+((i*13)%9)*.1,(i%2)*.3,0,0));
+ for(let i=0;i<6;i++)pq.add(B(Bx(.18,.18,.01),m.cloth,-.6+i*.24,-.2,.61));pq.add(HL(m,0xffc35a,1.6,0,-.3,0,.3));for(const L of[R.legL,R.legR])L.visible=false;
+ body.add(B(Co(.5,.7,10,1),m.cloth,0,-.2,0));
+ chest.add(B(Bx(.7,.1,.48),m.trim,0,.6,0),B(Bx(.2,.62,.04),m.armor,0,.3,.23));for(let i=0;i<5;i++)chest.add(B(Cy(.04,.04,.02,8),m.trim,0,.06+i*.12,.255,PI/2,0,0));
+ /* mitre and coin halo */
+ head.add(B(Bx(.34,.34,.34),m.armor,0,.18,0),B(Bx(.26,.05,.02),m.glow,0,.22,.175),B(Bx(.18,.02,.02),m.trim,0,.1,.175));
+ const mt=new THREE.Group();mt.position.y=.38;head.add(mt);mt.add(B(Co(.24,.7,4),m.armor,0,.35,0,0,PI/4,0),B(Bx(.06,.6,.25),m.trim,0,.28,0),B(Cy(.08,.08,.02,8),m.seal,0,.4,.13,PI/2,0,0));
+ const ha=new THREE.Group();ha.position.set(0,.4,-.3);head.add(ha);for(let i=0;i<12;i++){const a=i/12*PI*2;ha.add(B(Cy(.08,.08,.02,8),m.trim,Math.cos(a)*.6,Math.sin(a)*.6,0,PI/2,0,0))}ha.add(HL(m,0xffc35a,1.4,0,0,0,.3));ha.userData.anim=(o,t)=>{o.rotation.z=t*.4};
+ /* the second pair of arms, lower down: the Ledger of Debts and the coin scale */
+ for(const s of[-1,1]){const k=s<0?'R2':'L2',sh=new THREE.Group();sh.position.set(s*.4,.2,.05);chest.add(sh);R['sh'+k]=sh;sh.add(B(Bx(.14,.28,.14),m.armor,0,-.14,0));const el=new THREE.Group();el.position.y=-.28;sh.add(el);R['el'+k]=el;el.add(B(Bx(.13,.26,.13),m.armor,0,-.13,0),B(Bx(.17,.08,.17),m.trim,0,-.18,0));
+  const hd=new THREE.Group();hd.position.y=-.26;el.add(hd);R['hand'+k]=hd;hd.add(B(Bx(.12,.12,.12),m.trim,0,-.03,0));sh.rotation.set(-.9,0,s*-.3);el.rotation.x=-.6}
+ const lg=new THREE.Group();lg.position.set(0,-.1,.1);R.handR2.add(lg);lg.add(B(Bx(.36,.48,.08),m.cloth,0,0,0),B(Bx(.34,.46,.085),m.paper,.01,0,0));for(let i=0;i<6;i++)lg.add(B(Bx(.22,.012,.09),m.seal,.01,.16-i*.06,0));
+ const sc=new THREE.Group();sc.position.set(0,-.12,0);R.handL2.add(sc);sc.add(B(Cy(.02,.02,.3,6),m.trim,0,-.15,0),B(Bx(.6,.03,.03),m.trim,0,-.3,0));for(const x of[-.28,.28])sc.add(B(Cy(.1,.06,.04,8),m.trim,x,-.48,0),B(Cy(.06,.06,.06,8),m.trim,x,-.43,0));
+ /* the Great Seal of Pardon (main right hand) and a sceptre-crozier (main left) */
+ const gs=new THREE.Group();gs.position.y=-.08;gs.add(B(Cy(.04,.04,1.1,6),m.trim,0,0,.35,PI/2,0,0));const st=new THREE.Group();st.position.z=1.0;gs.add(st);st.add(B(Cy(.32,.32,.28,12),m.trim,0,0,0,PI/2,0,0),B(Cy(.28,.28,.06,12),m.seal,0,0,.16,PI/2,0,0),B(Bx(.04,.3,.07),m.glow,0,0,.2),B(Bx(.3,.04,.07),m.glow,0,0,.2),HL(m,0xff6a8a,1.1,0,0,.2,.4));
+ R.handR.add(gs);R.weapon=gs;R.tip=addTip(gs,1.2);
+ const cz=new THREE.Group();cz.position.y=-.06;R.handL.add(cz);cz.add(B(Cy(.03,.03,1.6,6),m.trim,0,0,.5,PI/2,0,0),B(Tr(.16,.03,4,12,PI*1.4),m.trim,0,.16,1.3,0,PI/2,0),B(Sp(.06,6),m.glow,0,.3,1.2));
+ return cmFinish(R,m,G)}
+const VEN_ST={Rx:-.6,re:-.6,Rz:.2,wx:.2,Lx:-.5,le:-.5,Lz:.15,rk:0,lk:0,h:0};
+/* ---------- Chapter VI props (exchange) ---------- */
+Object.assign(PR,{
+ pardonbooth(){const m=PM(),g=new THREE.Group(),cr=std(0x8a1a2a,{roughness:.6});g.add(B(Bx(2.2,1.0,1.1),cr,0,.5,0),B(Bx(2.3,.08,1.2),m.gold,0,1.02,0));for(const x of[-1.05,1.05])g.add(B(Bx(.12,2.8,.12),m.gold,x,1.4,-.45));
+  g.add(B(Bx(2.3,.6,.15),cr,0,2.7,-.45),B(Bx(2.3,.06,.18),m.gold,0,3.02,-.45),B(Bx(1.4,.24,.02),m.paper,0,2.7,-.36));for(let i=0;i<3;i++)g.add(B(Bx(.36,.48,.01),m.paper,-.6+i*.6,1.7,-.5,0,0,(i-1)*.05),B(Cy(.06,.06,.02,8),m.seal,-.6+i*.6,1.5,-.49,PI/2,0,0));
+  for(let i=0;i<6;i++)g.add(B(Cy(.08,.08,.03,8),m.gold,-.7+i*.25,1.07,.2+(i%2)*.1));g.add(halo(0xff6a8a,1.4,0,1.6,0,.3));return g},
+ coinheap(){const m=PM(),g=new THREE.Group();g.add(B(Co(1.1,.9,8),m.gold,0,.45,0),B(Co(.6,.5,7),m.gold,.8,.25,.4));for(let i=0;i<18;i++){const a=i*2.4,r=.6+(i%5)*.15;g.add(B(Cy(.09,.09,.03,8),m.gold,Math.cos(a)*r,.2+(i%4)*.15,Math.sin(a)*r,(i%3)*.5,0,(i%2)*.6))}
+  g.add(B(Bx(.6,.4,.4),std(0x8a1a2a),-.7,.2,-.5,0,.5,0),B(Bx(.62,.06,.42),m.gold,-.7,.42,-.5,0,.5,0));g.add(halo(0xffc35a,1.6,0,.8,0,.3));return g},
+ waxaltar(){const m=PM(),g=new THREE.Group();g.add(B(Bx(2,.3,1.1),m.marble,0,.15,0),B(Bx(1.7,.9,.8),m.marble,0,.75,0),B(Bx(1.8,.08,.9),m.gold,0,1.22,0));
+  for(let i=0;i<9;i++){const x=-.75+(i%5)*.37,z=-.25+Math.floor(i/5)*.4,h=.2+((i*7)%4)*.12;g.add(B(Cy(.06,.07,h,6),m.paper,x,1.26+h/2,z),B(Oc(.04),emi(0xffb070,1.6),x,1.3+h,z))}
+  for(let i=0;i<5;i++)g.add(B(Cy(.1,.12,.04,8),m.seal,-.6+i*.3,.6,.41,PI/2,0,0));lightAt(g,0xffb070,1.6,7,0,1.6,0);return g},
+ stainedwindow(){const m=PM(),g=new THREE.Group();g.add(B(Bx(2.2,.3,.5),m.marble,0,.15,0));for(const x of[-1,1])g.add(B(Bx(.24,4,.4),m.marble,x,2.2,0));
+  const cols=[0xff6a8a,0xffc35a,0x8a1a2a,0x4dffc3,0xb9b4ff,0xff6a8a];for(let i=0;i<12;i++){const x=-.6+(i%3)*.6,y=.9+Math.floor(i/3)*.75;g.add(B(Bx(.56,.7,.04),bas(cols[i%6],{transparent:true,opacity:.75}),x,y,0))}
+  for(let i=0;i<6;i++){const a=i/5*PI;g.add(B(Bx(.24,.24,.4),m.marble,-Math.cos(a)*1,4.2+Math.sin(a)*.9,0,0,0,a-PI/2))}g.add(B(Bx(1.8,.04,.06),m.gold,0,2.4,.03),B(Bx(.04,3.2,.06),m.gold,0,2.2,.03),halo(0xff6a8a,2.2,0,2.6,.3,.25));return g}});
+PROPS.push(['pardonbooth','Pardon booth','A gilded counter where forgiveness is sold by the page, each receipt sealed in red wax.',6,'pardon'],['coinheap','Heap of coin','Payment for pardons, piled where it fell.',6,'pardon'],
+ ['waxaltar','Wax altar','A marble altar of candles and pressed seals.',6,'pardon'],['stainedwindow','Rose window','A tall window of rose, gold and crimson glass.',6,'pardon']);
+/* =====================================================================  BOOK III · CHAPTER VII · THE CONCORDANT TRIAL  (does the will to be righteous survive the duty to revise itself?)
+   The Court Remade. Ivory and jade, gold seams in old marble, morning light. What remains of the old court's certainty has stood up
+   on its own: the rules that never bend, the edicts that sweep, and the Unrevised itself. */
+/* ---------- FIXED RULE: a floating marble obelisk carved with one law and a single gold eye. Moves only in straight lines, like a rook,
+   and judges along the cross it stands on. */
+const RULE_PAL={armor:0xf2ead8,trim:0xffc35a,cloth:0x8a8296,glow:0xffe6a0,hair:0x2a2232,skin:0x141626,marble:0xe8e2d4};
+function mkFixedRule(m){const G=new THREE.Group(),R={},root=new THREE.Group();G.add(root);R.root=root;const body=new THREE.Group();body.position.y=1.6;root.add(body);R.body=body;
+ body.add(B(Bx(.6,2.0,.6),m.armor,0,0,0),B(Co(.43,.5,4),m.armor,0,1.25,0,0,PI/4,0),B(Bx(.66,.08,.66),m.trim,0,.9,0),B(Bx(.66,.08,.66),m.trim,0,-.9,0),B(Co(.35,.4,4),m.armor,0,-1.2,0,PI,PI/4,0));
+ for(let i=0;i<6;i++)body.add(B(Bx(.36-((i*7)%3)*.06,.035,.02),m.hair,0,.55-i*.18,.31));
+ const head=new THREE.Group();head.position.set(0,.78,.31);body.add(head);R.head=head;head.add(eyeGlyph(m.trim,m.glow,.9),HL(m,0xffe6a0,.6,0,0,.05,.4));
+ const ring=new THREE.Group();body.add(ring);ring.add(B(Tr(.65,.03,4,24),m.trim,0,0,0,PI/2,0,0));for(let i=0;i<4;i++){const a=i/4*PI*2;ring.add(B(Bx(.1,.1,.1),m.glow,Math.cos(a)*.65,0,Math.sin(a)*.65))}ring.userData.anim=(o,t)=>{o.rotation.y=t*.8;o.position.y=Math.sin(t*1.4)*.2};
+ R.shL=ring;R.shR=ring;G.userData.rig=R;R.m=m;outlineify(G);return G}
+/* ---------- EDICT: a seraph made of an unrolled scroll, four paper wings and a gavel-halo. Sweeps a beam of law around itself. */
+const EDICT_PAL={armor:0xf1e8d0,trim:0xffc35a,cloth:0xe8e2d4,glow:0xffe6a0,hair:0x8a8296,skin:0x141626,paper:0xf1e8d0};
+function mkEdict(m){const G=new THREE.Group(),R={},root=new THREE.Group();G.add(root);R.root=root;const body=new THREE.Group();body.position.y=2;root.add(body);R.body=body;
+ /* the scroll: two gold rods and a long unrolled page between them */
+ body.add(B(Cy(.06,.06,.7,8),m.trim,0,.55,0,0,0,PI/2),B(Cy(.06,.06,.7,8),m.trim,0,-.75,.05,0,0,PI/2),B(Bx(.6,1.3,.02),m.paper,0,-.1,0));for(let i=0;i<7;i++)body.add(B(Bx(.4-((i*5)%3)*.08,.025,.025),m.hair,0,.35-i*.15,.015));
+ for(const x of[-.38,.38])body.add(B(Sp(.07,6),m.trim,x,.55,0),B(Sp(.07,6),m.trim,x,-.75,.05));
+ const head=new THREE.Group();head.position.set(0,.85,0);body.add(head);R.head=head;head.add(B(Tr(.25,.03,4,18),m.trim,0,0,0),B(Bx(.18,.08,.08),m.trim,0,.0,0),B(Bx(.04,.24,.04),m.trim,0,-.14,0),HL(m,0xffe6a0,.9,0,0,0,.45));
+ R.wings=[];for(const s of[-1,1])for(const up of[1,0]){const w=new THREE.Group();w.position.set(s*.32,up?.35:-.2,-.05);body.add(w);for(let i=0;i<4;i++)w.add(B(Bx(.5-i*.06,.14,.01),m.paper,s*(.25+i*.04),-.05-i*.1,0,0,0,s*(.2+i*.12)));w.userData.s=s;w.userData.up=up;R.wings.push(w)}
+ R.shL=R.wings[2];R.shR=R.wings[0];G.userData.rig=R;R.m=m;outlineify(G);return G}
+function edictFlap(R,t,sp,a){for(const w of R.wings)w.rotation.z=w.userData.s*(Math.sin(t*sp+(w.userData.up?0:1.2))*a+.1)}
+/* ---------- ABSOLON, THE UNREVISED (final boss · ch VII): the certainty Aequivar set down in Chapter III, risen by itself. A faceless
+   colossus of white marble and black glass, hollow, the Grand Scales set into its chest and a gavel-sword in its hand. It cannot change,
+   so it repeats; when its scales break it starts to change, badly. */
+const ABSO_PAL={armor:0xf2ead8,trim:0xffc35a,cloth:0x1e1418,glow:0xffe6a0,hair:0x1e1418,skin:0x141626,ob:C3.ob,ember:C3.ember,jade:C3.jade,marble:0xe8e2d4};
+function mkAbsolon(m){const R=humanoid(m,{tw:.76,th:.66,hs:.36,hw:.27,sw:.5,ul:.36,fl:.34,by0:.84,noFace:1,am:m.armor,fm:m.ob,gm:m.ob,brc:m.trim,lm:m.armor,sm:m.ob,bm:m.ob,btr:m.trim,tm:m.armor,belt:m.trim}),{chest,head,body}=R,G=new THREE.Group();
+ for(const lg of[R.legL,R.legR])lg.scale.set(1.15,1.1,1.15);
+ /* split down the middle: marble on its right, black glass on its left, joined by a gold seam */
+ chest.add(B(Bx(.4,.66,.48),m.armor,-.2,.33,0),B(Bx(.4,.66,.48),m.ob,.2,.33,0),B(Bx(.04,.7,.5),m.trim,0,.33,0),B(Bx(.86,.08,.52),m.trim,0,.66,0));
+ /* the Grand Scales in its chest: a beam and two pans in a recess */
+ const sc=new THREE.Group();sc.position.set(0,.38,.26);chest.add(sc);R.scales=sc;sc.add(B(Bx(.6,.04,.04),m.trim,0,.12,0),B(Bx(.04,.2,.04),m.trim,0,.02,0),B(Oc(.05),m.glow,0,.15,.02));
+ R.pans=[];for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.28,.12,0);sc.add(p);p.add(B(Bx(.01,.18,.01),m.trim,0,-.09,0),B(Cy(.1,.06,.03,10),s<0?m.armor:m.ob,0,-.18,0));R.pans.push(p)}
+ sc.add(HL(m,0xffe6a0,1,0,0,.05,.35));sc.userData.anim=(o,t)=>{o.children[0].rotation.z=Math.sin(t*.8)*.12};
+ /* faceless helm: a smooth ovoid, half and half, crowned with a broken laurel */
+ head.add(B(Sp(.22,10),m.armor,-.0,.24,0),B(CyP(.225,.225,.4,10,0,PI),m.ob,0,.24,0,0,0,0),B(Tr(.22,.015,4,18),m.trim,0,.24,0,0,0,PI/2));head.children[0].scale.set(1,1.3,1);head.children[1].scale.set(1,1.02,1);
+ for(let i=0;i<7;i++){const a=-1.2+i*.4;head.add(B(Bx(.12,.04,.04),m.trim,Math.sin(a)*.22,.5,Math.cos(a)*.22-.02,0,a,.4))}
+ /* pauldrons, one marble wing-plate and one glass */
+ for(const s of[-1,1]){const p=R[s<0?'shR':'shL'];p.add(B(Sp(.28,7),s<0?m.armor:m.ob,s*.05,.06,0),B(Bx(.44,.06,.4),m.trim,s*.05,.18,0,0,0,-s*.2));const w=new THREE.Group();w.position.set(s*.1,.3,-.15);p.add(w);for(let i=0;i<4;i++)w.add(B(Bx(.08,.7-i*.12,.04),s<0?m.armor:m.ob,s*i*.1,.3,-i*.04,0,0,-s*(.2+i*.15)))}
+ /* the gavel-sword: a blade with a hammer-head guard */
+ const sw=new THREE.Group();sw.position.y=-.06;sw.add(B(Cy(.04,.05,.5,6),m.ob,0,0,0,PI/2,0,0),B(Bx(.5,.24,.24),m.trim,0,0,.3),B(Bx(.52,.08,.26),m.armor,0,0,.3));
+ sw.add(B(Bx(.05,.24,1.9),m.armor,0,0,1.35),B(Bx(.06,.08,1.85),m.jade,0,.0,1.35),B(Co(.14,.4,4),m.armor,0,0,2.45,PI/2,PI/4,0));sw.add(HL(m,0xffe6a0,.9,0,0,1.6,.25));R.handR.add(sw);R.weapon=sw;R.tip=addTip(sw,2.4);
+ R.handL.add(B(Bx(.18,.16,.2),m.ob,0,-.05,0));
+ return cmFinish(R,m,G)}
+const ABSO_ST={Rx:-.35,re:-.6,Rz:.12,wx:.2,Lx:-.25,le:-.4,Lz:.18,rk:.1,lk:.1,h:-.03};
+/* break the scales in Absolon's chest (phase two) */
+function absoBreak(R,on){if(!R.pans)return;R.pans.forEach((p,i)=>{p.visible=!on;});if(R.scales)R.scales.children[0].rotation.z=on?.6:0}
+/* ---------- Chapter VII props (the court remade) ---------- */
+Object.assign(PR,{
+ revisionpillar(){const m=PM(),g=new THREE.Group();g.add(B(Cy(.7,.85,.3,8),m.stone2,0,.15,0),B(Cy(.42,.48,3.6,8),m.marble,0,2.1,0),B(Cy(.6,.5,.3,8),m.marble,0,4.05,0));
+  for(let i=0;i<4;i++){const y=.8+i*.85,a=i*1.3;g.add(B(Bx(.05,.6,.05),emi(C3.jade,1.2),Math.cos(a)*.44,y,Math.sin(a)*.44,0,-a,.4))}g.add(B(Tr(.46,.04,4,16),m.gold,0,2.4,0,PI/2,0,0),halo(C3.jade,1.2,0,2.4,0,.35));return g},
+ jurybench(){const m=PM(),g=new THREE.Group();g.add(B(Bx(3.2,.5,.9),m.marble,0,.25,0),B(Bx(3.2,1.2,.15),m.marble,0,.9,-.4),B(Bx(3.3,.06,.2),m.gold,0,1.52,-.4),B(Bx(3.25,.06,.95),m.gold,0,.52,0));
+  for(let i=0;i<5;i++){const x=-1.2+i*.6;g.add(B(Bx(.24,.32,.02),m.paper,x,.95,-.32,0,0,(i%2?.06:-.06)),B(Cy(.04,.04,.02,8),i%2?emi(C3.jade,1.2):m.seal,x,.82,-.31,PI/2,0,0))}return g},
+ mendedscales(){const m=PM(),g=PR.grandscales();g.add(B(Tr(.28,.05,4,14),emi(C3.jade,1.4),0,4.1,0,PI/2,0,0),B(Bx(.06,1.2,.06),emi(C3.jade,1.2),.08,2.6,.17,0,0,.12),B(Bx(.06,.8,.06),emi(C3.jade,1.2),-.1,1.4,.18,0,0,-.2),halo(C3.jade,1.6,0,2,0,.3));return g}});
+PROPS.push(['revisionpillar','Revision pillar','A court pillar whose cracks have been filled with jade instead of plaster: the repair left visible.',7,'trial'],['jurybench','Witness bench','A long marble bench for witnesses, where anyone may now sit and be heard.',7,'trial'],
+ ['mendedscales','The Mended Scales','The Grand Scales, cracked through in Chapter III and mended in jade. They still sway.',7,'trial']);
+/* =====================================================================  CHAPTERS IV–VII · clips, catalog entries, dioramas and the chapter data the game reads  */
+const hq=K(.9,.5,[[0,{}],[.35,{Rx:-2.2,re:-.5,cx:-.1}],[.5,{Rx:-.6,re:-.1,wx:.8,cx:.3},'o'],[1,{}]],{fx:'slash',col:0xffffff});
+const cast=(col,fx)=>K(1.1,.55,[[0,{}],[.4,{Lx:-1.6,le:-.3,Rx:-1.2,re:-.5,hx:-.15,h:.03}],[.6,{Lx:-2.1,le:-.1,Rx:-1.6,re:-.3,hx:-.25},'o'],[1,{}]],{fx:fx||'nova',col,r:2.2,at:'tipL'});
+Object.assign(CL,{
+ hush:{idle:idleC(.7),walk:walkC(.35,.15,.06),attack:hq,hit:hitC,death:deathC,'hush-dome':cast(0xb9b4ff,'ward')},
+ briar:{idle:{d:3,loop:1,proc:(R,u,t)=>{briarWrithe(R,t,1);R.body.scale.y=1+Math.sin(t*1.5)*.03}},
+  attack:{d:1.2,rel:.6,fx:{fx:'wave',col:C3.jade,r:2},proc:(R,u,t)=>{const k=Math.sin(u*PI);R.body.position.y=.55-k*.9;briarWrithe(R,t*2,1+k)}},
+  burrow:{d:1.6,rel:.75,fx:{fx:'nova',col:C3.jade,r:2.4},proc:(R,u,t)=>{const k=u<.5?u/.5:1-(u-.5)/.5;R.body.position.y=.55-k*1.3;briarWrithe(R,t*3,1+k)}},
+  hit:{d:.4,proc:(R,u,t)=>{R.body.rotation.z=Math.sin(u*PI)*.2;briarWrithe(R,t,2)}},death:{d:1.6,proc:(R,u,t)=>{R.body.position.y=.55-u*1.1;R.body.rotation.x=u*.4;briarWrithe(R,t,1-u)}}},
+ quietling:{idle:{d:1,loop:1,proc:(R,u,t)=>quietScuttle(R,t,6)},walk:{d:.5,loop:1,proc:(R,u,t)=>quietScuttle(R,t,16)},
+  attack:{d:.7,rel:.45,fx:{fx:'burst',col:0xb9b4ff,at:'head'},proc:(R,u,t)=>{const k=Math.sin(u*PI);R.body.position.set(0,.55+k*.9,k*1.1);quietScuttle(R,t,20)}},
+  hit:{d:.35,proc:(R,u,t)=>{R.body.rotation.z=Math.sin(u*PI)*.6}},death:{d:1.2,proc:(R,u,t)=>{R.body.rotation.z=u*PI;R.body.position.y=.55-u*.3}}},
+ silentia:{idle:idleC(.6),walk:Object.assign(walkC(.25,.1,.04,1),{d:1.8}),attack:K(1.3,.55,[[0,{}],[.4,{Rx:-2.8,re:-.3,cx:-.15,h:.03}],[.56,{Rx:-.7,wx:.9,cx:.35,h:-.08},'o'],[1,{}]],{fx:'wave',col:0xb9b4ff,r:3}),hit:hitC,death:deathC,
+  'the-hush':K(2.4,.5,[[0,{}],[.35,{Rx:-2.9,Lx:-2.9,re:-.2,le:-.2,hx:-.3,h:.05}],[.55,{Rx:-2.9,Lx:-2.9,hx:-.35},'o'],[1,{}]],{fx:'nova',col:0xb9b4ff,r:5,at:'chest'})},
+ shardling:{idle:{d:1,loop:1,proc:(R,u,t)=>shardHop(R,t,4)},walk:{d:.5,loop:1,proc:(R,u,t)=>shardHop(R,t,14)},
+  attack:{d:.7,rel:.45,fx:{fx:'burst',col:0xff8a3a,at:'head'},proc:(R,u,t)=>{const k=Math.sin(u*PI);R.body.position.set(0,.55+k*.6,k*.9);R.body.rotation.x=k*.6}},
+  hit:{d:.35,proc:(R,u,t)=>{R.body.rotation.z=Math.sin(u*PI)*.5}},death:{d:1,proc:(R,u,t)=>{R.body.scale.setScalar(Math.max(.05,1-u));R.body.rotation.y=u*6}}},
+ oathsmith:{idle:idleC(1),walk:walkC(.5,.22,.08,1),attack:K(1.0,.55,[[0,{}],[.38,{Rx:-2.8,re:-.3,cx:-.2,h:.02}],[.52,{Rx:-.6,wx:1,cx:.4,h:-.1,rk:.4,lk:.4},'o'],[1,{}]],{fx:'wave',col:0xff8a3a,r:1.8}),hit:hitC,death:deathC,
+  'set-anvil':K(1.4,.6,[[0,{}],[.4,{cx:.5,h:-.25,rk:1,lk:1,Rx:-1.2,Lx:-1.2}],[.6,{cx:.6,h:-.3,rk:1.1,lk:1.1,Rx:-.5,Lx:-.5},'o'],[1,{}]],{fx:'burst',col:C3.jade,at:'tipL'})},
+ vowanvil:{idle:{d:3,loop:1,proc:()=>{}},attack:{d:.6,rel:.4,fx:{fx:'bolt',col:C3.jade,at:'head'},proc:(R,u)=>{R.head.scale.setScalar(1+Math.sin(u*PI)*.5)}}},
+ gilder:{idle:{d:2,loop:1,proc:(R,u,t)=>{R.body.position.y=1.6+Math.sin(t*2)*.12;R.body.rotation.z=Math.sin(t*1.3)*.1}},
+  attack:{d:1.2,rel:.5,fx:{fx:'ward',col:0xfff0a0,r:1.4,at:'head'},proc:(R,u,t)=>{const k=Math.sin(u*PI);R.body.rotation.x=-k*.6;R.shL.rotation.y=k;R.shR.rotation.y=-k}},
+  hit:{d:.35,proc:(R,u)=>{R.body.rotation.z=Math.sin(u*PI)*.6}},death:{d:1.4,proc:(R,u)=>{R.body.position.y=1.6-u*1.4;R.body.rotation.set(u*1.2,u*3,0)}}},
+ magnifex:{idle:idleC(.8),walk:Object.assign(walkC(.42,.12,.06,1),{d:1.7}),attack:K(1.5,.56,[[0,{}],[.45,{Rx:-2.95,re:-.35,cx:-.2,h:.04,Lx:-1}],[.6,{Rx:-.8,wx:.9,cx:.45,h:-.14,rk:.5,lk:.45},'o'],[1,{}]],{fx:'wave',col:0xffc35a,r:3.4}),hit:hitC,death:deathC,
+  'grand-gesture':K(2.4,.55,[[0,{}],[.4,{Rx:-3,Lx:-2.4,re:-.2,le:-.3,cx:-.3,hx:-.3,h:.06}],[.58,{Rx:-.6,Lx:-.4,cx:.5,h:-.16,rk:.6,lk:.6},'o'],[1,{}]],{fx:'nova',col:0xffc35a,r:5,at:'chest'}),
+  'unplated':{d:3,loop:1,proc:(R,u,t)=>{magPlates(R,false);NCK.poseApply(R,Object.assign(NCK.PZ(),MAG_ST,{h:-.1+Math.sin(t*2)*.02,cx:.2}))}}},
+ indulgent:{idle:idleC(.8),walk:walkC(.35,.15,.05),attack:K(1.0,.55,[[0,{}],[.4,{Lx:-2.6,le:-.4,cy:.4,h:.02}],[.55,{Lx:-.8,le:-.1,cy:-.3},'o'],[1,{}]],{fx:'bolt',col:0xffc35a,at:'tipL'}),hit:hitC,death:deathC},
+ absolver:{idle:idleC(.7),walk:walkC(.4,.18,.05),attack:K(1.1,.55,[[0,{}],[.4,{Rx:-2.9,re:-.3,cx:-.15}],[.55,{Rx:-.4,wx:.9,cx:.35,h:-.08},'o'],[1,{}]],{fx:'wave',col:0xff6a8a,r:2}),hit:hitC,death:deathC,
+  absolve:K(1.6,.55,[[0,{}],[.4,{Rx:-2.6,re:-.4,hx:-.25}],[.6,{Rx:-.3,cx:.4,h:-.1,rk:.5,lk:.5},'o'],[1,{}]],{fx:'nova',col:0xff6a8a,r:2.4,at:'tip'})},
+ penitent:{idle:idleC(1.2),walk:walkC(.55,.25,.15),attack:{d:1.4,rel:.5,fx:{fx:'slash',col:0xff6a8a},proc:(R,u,t)=>{const st=Object.assign(NCK.PZ(),PEN_ST);NCK.poseApply(R,Object.assign(st,{Rz:1.5,Lz:1.5,Rx:-.2,Lx:-.2,by:u*PI*6}));R.chains.forEach(c=>c.rotation.z=1.2)}},hit:hitC,death:deathC},
+ venial:{idle:{d:3,loop:1,pose:(u,st)=>({h:(st.h||0)+Math.sin(u*PI*2)*.08,cx:(st.cx||0)+.02*Math.sin(u*PI*2)})},attack:K(1.2,.55,[[0,{}],[.4,{Rx:-2.9,re:-.2,hx:-.2}],[.55,{Rx:-.5,wx:.6,cx:.3},'o'],[1,{}]],{fx:'wave',col:0xff6a8a,r:3}),hit:hitC,death:deathC,
+  'seal-of-pardon':K(2.0,.5,[[0,{}],[.4,{Rx:-2.9,Lx:-2.2,le:-.3,re:-.2,hx:-.3,h:.08}],[.6,{Rx:-1.0,Lx:-1.6,cx:.3},'o'],[1,{}]],{fx:'nova',col:0xff6a8a,r:4.5,at:'tip'})},
+ fixedrule:{idle:{d:3,loop:1,proc:(R,u,t)=>{R.body.position.y=1.6+Math.sin(t*1.4)*.1}},attack:{d:1.2,rel:.6,fx:{fx:'nova',col:0xffe6a0,r:2.6,at:'head'},proc:(R,u)=>{const k=Math.sin(u*PI);R.body.position.y=1.6-k*.8;R.body.rotation.y=u*PI/2}},
+  hit:{d:.35,proc:(R,u)=>{R.body.rotation.z=Math.sin(u*PI)*.15}},death:{d:1.6,proc:(R,u)=>{R.body.position.y=1.6-u*1.4;R.body.rotation.z=u*1.2}}},
+ edict:{idle:{d:2,loop:1,proc:(R,u,t)=>{edictFlap(R,t,4,.3);R.body.position.y=2+Math.sin(t*1.6)*.12}},attack:{d:1.4,rel:.5,fx:{fx:'bolt',col:0xffe6a0,at:'head',big:1},proc:(R,u,t)=>{edictFlap(R,t,9,.4);R.body.rotation.y=u*PI*2}},
+  hit:{d:.35,proc:(R,u,t)=>{edictFlap(R,t,12,.5);R.body.rotation.z=Math.sin(u*PI)*.5}},death:{d:1.6,proc:(R,u,t)=>{edictFlap(R,t*(1-u),5,.3);R.body.position.y=2-u*1.8;R.body.rotation.x=u*1.4}}},
+ absolon:{idle:idleC(.7),walk:Object.assign(walkC(.4,.12,.05,1),{d:1.7}),attack:K(1.4,.56,[[0,{}],[.42,{Rx:-2.95,re:-.3,cx:-.2,h:.03,Lx:-1}],[.57,{Rx:-.8,wx:.9,cx:.45,h:-.12,rk:.45,lk:.4},'o'],[1,{}]],{fx:'wave',col:0xffe6a0,r:3.6}),hit:hitC,death:deathC,
+  'the-rule':K(2.2,.5,[[0,{}],[.3,{Rx:-3,Lx:-3,re:-.1,le:-.1,hx:-.3}],[.5,{Rx:-1.4,Lx:-1.4,cx:.3,h:-.1},'o'],[.7,{Rx:-1.4,Lx:-1.4}],[1,{}]],{fx:'nova',col:0xffe6a0,r:5,at:'chest'}),
+  'scales-broken':{d:3,loop:1,proc:(R,u,t)=>{absoBreak(R,true);NCK.poseApply(R,Object.assign(NCK.PZ(),ABSO_ST,{h:-.04,cx:.15+Math.sin(t*3)*.04}))}}},
+ chapter4:{idle:{d:4,loop:1,proc:(R,u,t)=>dioIdle(R,u,t)}},chapter5:{idle:{d:4,loop:1,proc:(R,u,t)=>dioIdle(R,u,t)}},chapter6:{idle:{d:4,loop:1,proc:(R,u,t)=>dioIdle(R,u,t)}},chapter7:{idle:{d:4,loop:1,proc:(R,u,t)=>dioIdle(R,u,t)}}});
+for(const[id]of PROPS)if(!CL['p_'+id])CL['p_'+id]={idle:{d:4,loop:1,proc:()=>{}}};
+/* ---------- the chapter IV–VII dioramas ---------- */
+function diorama2(ch){const g=new THREE.Group(),R={root:new THREE.Group()};g.add(R.root);const pm=PM();
+ const FL={4:[std(0x16241a,{roughness:.95}),std(0x2f4a33,{roughness:.9})],5:[std(0x1a1618,{roughness:.8}),std(0x3a3030,{roughness:.7})],6:[std(0x2a0a14,{roughness:.7}),std(0xe8e2d4,{roughness:.5})],7:[std(0xcfc6b6,{roughness:.6}),std(0xf2ead8,{roughness:.45})]}[ch];
+ const fl=new THREE.Mesh(new THREE.CylinderGeometry(9,9.4,.3,10),FL[0]);fl.position.y=-.15;R.root.add(fl);const tiles=new THREE.Mesh(new THREE.CylinderGeometry(6,6,.04,10),FL[1]);tiles.position.y=.02;R.root.add(tiles);
+ const put=(o,x,z,ry,s)=>{o.position.set(x,0,z);o.rotation.y=ry||0;if(s)o.scale.setScalar(s);R.root.add(o);return o};
+ if(ch===4){put(PR.mutebell(),0,-6.8,0);put(PR.hedgewall(),-5.4,-4.6,.6);put(PR.hedgewall(),5.4,-4.6,-.6);put(PR.testimonytree(),-6.4,1.2,0,.9);put(PR.gardenarch(),5.8,1.0,-1.2,.85);put(mkCairn(mats(ARENA_PAL)),3.4,-6.2,0,.5)}
+ else if(ch===5){put(PR.jadeforge(),0,-6.8,0);put(PR.chaincrane(),-6,-3.4,.4);put(PR.mendbridge(),5.6,-3.8,-.7,.85);put(PR.anvilblock(),-6.2,2.2,.5);put(mkCrucible(mats(ARENA_PAL)),6.4,1.8,0,.55)}
+ else if(ch===6){put(PR.stainedwindow(),0,-7,0);put(PR.pardonbooth(),-5.6,-3.6,.8);put(PR.pardonbooth(),5.6,-3.6,-.8);put(PR.coinheap(),-6.4,1.8,0,.9);put(PR.waxaltar(),6.2,1.6,-1.2,.85)}
+ else{put(PR.mendedscales(),0,-6.8,0,.9);put(PR.revisionpillar(),-5.8,-4.2,0);put(PR.revisionpillar(),5.8,-4.2,0);put(PR.jurybench(),-6.2,1.6,1.2,.85);put(PR.jurybench(),6.2,1.6,-1.2,.85)}
+ const CAST={4:[['silentia',0,-3.6,0,1.9],['hush',-2.8,-.8,.5,1.15],['hush',2.8,-1.0,-.5,1.15],['briar',-1.4,1.2,.4,1],['briar',1.8,1.4,-.4,.9],['quietling',-3.8,2.0,.3,1],['quietling',3.6,2.4,-.4,1],['velis',-1.6,4.4,PI,1],['ethon',0,4.6,PI,1],['aequa',1.6,4.4,PI,1]],
+  5:[['magnifex',0,-3.4,0,1.9],['oathsmith',-2.8,-.6,.5,1.1],['vowanvil',-3.8,-2.2,0,1],['gilder',2.8,-.8,-.5,1],['shardling',-1.4,1.4,.3,1],['shardling',1.6,1.2,-.3,1],['shardling',.2,1.8,0,.65],['rennick',-1.6,4.4,PI,1],['lexa',0,4.6,PI,1],['kael',1.6,4.4,PI,1]],
+  6:[['venial',0,-3.6,0,1.7],['indulgent',-2.8,-.8,.5,1.1],['absolver',2.8,-1.0,-.5,1.15],['penitent',-1.4,1.4,.4,1],['penitent',1.6,1.2,-.4,1],['indulgent',3.8,1.6,-.3,1.05],['lexa',-1.6,4.4,PI,1],['ethon',0,4.6,PI,1],['velis',1.6,4.4,PI,1],['rennick',3.0,4.0,PI-.3,1]],
+  7:[['absolon',0,-3.4,0,1.9],['fixedrule',-3.0,-1.0,.4,1],['fixedrule',3.0,-1.0,-.4,1],['edict',-1.6,1.0,.3,1],['edict',1.8,1.2,-.3,1],['aequivar',-4.2,1.6,.8,1.2],['ethon',-2.8,4.6,PI,1],['lexa',-1.4,4.8,PI,1],['velis',0,4.9,PI,1],['rennick',1.4,4.8,PI,1],['mirelle',2.8,4.6,PI,1],['aequa',4.0,4.0,PI-.4,1],['kael',4.8,2.8,PI-.7,1]]}[ch];
+ R.cast=[];for(const[k,x,z,ry,s]of CAST){const it=A.find(a=>a.key===k);if(!it)continue;const mm=mats(it.pal),o=it.build(mm),r=o.userData.rig;if(r&&r.o&&it.st)NCK.poseApply(r,Object.assign(NCK.PZ(),it.st));put(o,x,z,ry,s);R.cast.push({o,r,it})}
+ g.userData.rig=R;R.m=pm;return g}
+/* ---------- catalog ---------- */
+const en=(id,key,name,ch,role,sig,scale,build,pal,st,desc,notes,x)=>Object.assign({id,key,name,kind:'enemy',ch,role,sig,scale,build,pal,desc,notes},st?{st,hum:1}:{},x||{});
+const bo=(id,key,name,ch,role,sig,scale,build,pal,st,desc,notes)=>({id,key,name,kind:'boss',ch,role,sig,scale,build,pal,st,hum:1,desc,notes});
+const chp=(n,name,role,desc,notes)=>({id:'chapter-'+n,key:'chapter'+n,name,kind:'chapter',ch:n,role,scale:1,build:m=>{_pmOver=m;try{return diorama2(n)}finally{_pmOver=null}},pal:PROP_PAL,desc,notes});
+A.push(
+ chp(4,'Chapter IV · The Witness Garden','Chapter preview · The Witness Garden','Silentia, the Hush Regent, under the Mute Bell, with Hushwardens, Briar Sentinels and Quietlings. Velis, Ethon and Aequa at the gate.',['Night garden: hedge-green, moon silver and jade testimony light, with the Hush’s grey violet.','The Witness Cairn from the arena package stands in the garden it was named for.']),
+ en('hushwarden','hush','Hushwarden',4,'Silencing caster','hush-dome',1.15,mkHushwarden,HUSH_PAL,HUSH_ST,'A veiled usher of silence with a stitched porcelain mask. It plants domes of Hush: inside one you cannot use your abilities, and you move as if wading.',['The lantern is wrapped shut: the light leaks out, the words don’t.','Velis is immune to the Hush. Speaking up is her whole kit.']),
+ en('briar-sentinel','briar','Briar Sentinel',4,'Burrowing ambusher','burrow',1,mkBriar,BRIAR_PAL,null,'A mound of roots with a thorn crown and one lantern eye. It sinks into the earth, surfaces under you, and leaves a patch of bramble behind.',['Non-humanoid: the root tendrils writhe as its arms.','Brambles are a lingering hazard: they cut and slow while you stand in them.']),
+ en('quietling','quietling','Quietling',4,'Clinging swarmer','attack',1,mkQuietling,QUIET_PAL,null,'A little stitched mouth on thread legs. It leaps onto whoever speaks and clings there, slowing them, until shaken off with a dodge or a hit.',['The clinger is a new archetype: dodge-roll or dash to throw it off.']),
+ bo('silentia','silentia','Silentia, the Hush Regent',4,'Chapter IV boss','the-hush',1.9,mkSilentia,SIL_PAL,SIL_ST,'The first witness the court ever silenced, who made her silence into law. She rings the Mute Bell to lay domes of Hush, raises hedge walls with one gap, and drives thorn lines through the garden.',['A gown of four veils, the outermost hedge-green with leaf hems; a crown of hedge hung with paper lanterns.','Frenzy: The Garden Overgrows. Enraged: The Last Silence.']),
+ chp(5,'Chapter V · The Work of Repair','Chapter preview · The Lexipact Foundry','Magnifex, the Grand Vow, before the jade forge, with an Oathsmith and its Vow Anvil, a Gilder and Shardlings. Rennick, Lexa and Kael at the gate.',['Soot iron, copper and molten jade: Book III’s repair colour at full heat.','The Lexipact Crucible from the arena package is the foundry’s heart.']),
+ en('shardling','shardling','Shardling',5,'Splitting skirmisher','attack',1,mkShardling,SHARD_PAL,null,'A shard of a broken seal on wax legs. Break it and it breaks into two smaller shards, which do not split again.',['Splitter archetype: kill the pieces before they reach you.']),
+ en('oathsmith','oathsmith','Oathsmith',5,'Turret builder','set-anvil',1.1,mkOathsmith,SMITH_PAL,SMITH_ST,'A forge-priest who answers every failure with a bigger promise. It sets down Vow Anvils that fire jade bolts until you break them, and swings a heavy hammer up close.',['Builder archetype: the Vow Anvil is its own enemy with low health and no movement.']),
+ en('vow-anvil','vowanvil','Vow Anvil',5,'Stationary turret','attack',1,mkVowAnvil,ANVIL_PAL,null,'An anvil on a brazier with a jade promise-crystal turning over it. It fires at you until someone breaks it.',['Spawned by Oathsmiths.']),
+ en('gilder','gilder','Gilder',5,'Flying healer','attack',1,mkGilder,GILD_PAL,null,'A floating gilding pot with brush arms. It paints gold over its allies’ cracks: a beam that heals and wards them. Kill it first.',['Healer archetype: the beam is a visible gold line between the Gilder and its patient.'],{fly:1}),
+ bo('magnifex','magnifex','Magnifex, the Grand Vow',5,'Chapter V boss','grand-gesture',1.9,mkMagnifex,MAG_PAL,MAG_ST,'A colossus built from one magnificent promise: gold plate bolted over nothing. It pours molten gold across the floor, drops anvils from the cranes and winds up a Grand Gesture. Break enough plating and it drops its armour: smaller, faster, and finally honest.',['The plating is a separate group, so phase two removes it (clip “unplated”).','Frenzy: The Promise Grows. Enraged: Everything I Said I’d Do.']),
+ chp(6,'Chapter VI · The Unbought Pardon','Chapter preview · The Pardon Exchange','Venial, the Pardon-Seller, enthroned under the rose window, with Indulgents, an Absolver and Penitents. Lexa, Ethon, Velis and Rennick at the gate.',['Crimson, ivory and gold: a cathedral turned counting-house.','Every pardon is a red-wax receipt.']),
+ en('indulgent','indulgent','Indulgent',6,'Lobbing artillery','attack',1.1,mkIndulgent,INDUL_PAL,INDUL_ST,'A pardoner in coin-studded robes. It lobs purses of coin in high arcs that burst where they land and leave a puddle of gilt that burns to stand in.',['Artillery archetype: watch the shadow circle, not the purse.']),
+ en('absolver','absolver','Absolver',6,'Reviving knight','absolve',1.15,mkAbsolver,ABS_PAL,ABS_ST,'A shrouded knight with a seal-staff. When an ally falls nearby, it stamps the body with a bought pardon and the ally rises again, once. Kill the Absolver first.',['Reviver archetype: the stamp is a telegraphed channel you can interrupt by staggering it.']),
+ en('penitent','penitent','Penitent',6,'Spinning berserker','attack',1,mkPenitent,PEN_PAL,PEN_ST,'A hooded flagellant whirling two seal-weighted chains. It spins into you for seconds at a time, then reels dizzy and open.',['Spinner archetype: back off while it spins, punish while it reels.']),
+ bo('venial','venial','Venial, the Pardon-Seller',6,'Chapter VI boss','seal-of-pardon',1.7,mkVenial,VEN_PAL,VEN_ST,'A four-armed cardinal on a palanquin of coin. Coin storms, gilt puddles, a toll bell, and the Seal of Pardon: while you are marked, every hit you land heals him. Stop attacking until the mark expires.',['The second pair of arms holds the Ledger of Debts and a scale weighted in gold.','Frenzy: The Price Goes Up. Enraged: Paid in Full.']),
+ chp(7,'Chapter VII · The Concordant Trial','Chapter preview · The Court Remade','Absolon, the Unrevised, before the Mended Scales, with Fixed Rules and Edicts. Aequivar stands with the whole Book III company: Ethon, Lexa, Velis, Rennick, Mirelle, Aequa and Kael.',['Ivory and jade under morning light: the old court with its cracks filled in jade.','Aequivar returns as an ally: in the fight he throws Praxis to break Absolon’s guard.']),
+ en('fixed-rule','fixedrule','Fixed Rule',7,'Grid-locked sentinel','attack',1,mkFixedRule,RULE_PAL,null,'A floating marble obelisk carved with one law. It moves only in straight lines, like a rook, and judges the cross of ground it stands on.',['Rook archetype: its dashes and cross beams are always on the two axes.']),
+ en('edict','edict','Edict',7,'Flying beam caster','attack',1,mkEdict,EDICT_PAL,null,'A seraph of unrolled scroll with four paper wings. It anchors itself and sweeps a beam of law around in a slow circle: jump or roll through it.',['Sweep archetype: a rotating line hazard around the caster.'],{fly:1}),
+ bo('absolon','absolon','Absolon, the Unrevised',7,'Final boss of Book III','the-rule',1.9,mkAbsolon,ABSO_PAL,ABSO_ST,'The certainty Aequivar set down, risen on its own: a faceless colossus of marble and black glass with the Grand Scales in its chest. It fights in a fixed rotation that never changes, until its scales break. Then it starts to revise itself, badly, and Aequivar steps in.',['Phase one is a learnable four-move rule; the HUD shows which step is next.','Frenzy: The Rule Bends. Enraged: Judgement Without Appeal.']));
+for(const[id,n,d,ch]of PROPS.filter(p=>p[3]>=4))A.push({id:'prop-'+id,key:'p_'+id,name:n,kind:'arena',ch,role:['','','','','Chapter IV garden dressing','Chapter V foundry dressing','Chapter VI exchange dressing','Chapter VII court dressing'][ch],scale:1,build:m=>{_pmOver=m;try{const g=PR[id]();const R={root:g};g.userData.rig=R;outlineify(g);return g}finally{_pmOver=null}},pal:PROP_PAL,desc:d,notes:['Registered in the game’s prop factory with collision.']});
+/* ---------- chapters IV–VII ---------- */
+B3CH.push(
+{id:'ch18',n:18,num:4,tier:7,book:3,title:'The Witness Garden',place:'The Witness Garden',icon:'❀',accent:'#4dffc3',theme:'garden',mood:'night',ground:'grass',boss:'silentia',bossHp:5600,rec:17,len:'Very long',
+ pool:['hushwarden','briar','quietling','witnessmoth','murmur','nightshade','stalker'],seed:181,wall:'hedge',paint:0,paintC:0,
+ blurb:'A garden of testimony has grown through the court’s stone, and its queen has made silence the law. Velis has come to ring the bell anyway.',
+ intro:'Beyond the Concordance Gate a garden has grown through the court’s stone. Every leaf on every tree is a slip of testimony: something somebody was too frightened to say aloud. Silentia, the Hush Regent, keeps it quiet. She was the first witness the court ever silenced, and she has turned her silence into law: no one in her garden is punished for speaking, because no one speaks. Her Hushwardens lay domes where words will not come; her Quietlings cling to anyone who tries. Velis Parrhen has come to ring the Mute Bell anyway, and Ethon has come to read what the leaves say.',
+ outro:'The Mute Bell cracks and the cloth falls away. It rings once, and Silentia flinches as if she had been struck. Then she reaches up and pulls the stitches from her own mask. "They told me it was safer," she says, in a voice nobody has heard for an age. "It was. It was never kinder." A wind no one can feel turns the testimony leaves over, and every slip in the garden can be read. Ethon gathers them all. Below the garden, the foundry fires are burning, and Lexa’s crucible is waiting.',
+ npc:[['velis',-6,-4,'Velis Parrhen','The Bell Herald','Velis taps her bell-hammer against her palm and it hums. "They’ll put a dome over your mouth and call it peace. I don’t care. I came to ring that bell. Stand behind me when it gets quiet."'],
+      ['ethon',6,-4,'Ethon','The Unsworn Witness','Every slip on those trees is somebody’s testimony. Nobody read them, so nobody had to answer for them. I’m going to read them all.'],
+      ['aequa',-2,-9,'Aequa Lis','The Even Hand','The brambles here were planted to keep people out, not to keep anything safe. Cut them and something will grow back in their place. That is how a garden works.'],
+      ['mirelle',3,-9,'Mirelle Thresh','The Threshold Walker','Watch the little ones. The Quietlings. They jump on you and make you small. Roll, and they fall off.']],
+ rooms:[
+  {t:'arena',name:'the Hedge Walk',dress:'garden',g:[['hushwarden',2],['quietling',4],['briar',1],['witnessmoth',1]],say:['velis','The domes! Stay out of the domes, nothing you know will work in there. I can still shout in them. That’s what I’m for.']},
+  {t:'arena',name:'the Lantern Rows',dress:'garden',g:[['briar',2],['hushwarden',1],['murmur',2],['quietling',3],['nightshade',1]],alt:{side:'E',title:'Whispering Well',relic:'the First Testimony',altar:'Lay the testimony at the Witness Cairn',hard:1,say:['ethon','This is the first thing anyone ever told the court, and the court made her swallow it. The cairn will keep it now.']},chest:2},
+  {t:'rift',name:'the Testimony Grove',dress:'garden',n:4,g:[['briar',2],['quietling',4],['witnessmoth',2],['stalker',1]],say:['aequa','The Briars come up under you. Keep moving, and when they surface, cut the brambles they leave.']},
+  {t:'arena',name:'the Mute Belfry',dress:'garden',g:[['hushwarden',3],['briar',1],['quietling',3],['murmur',2]],alt:{side:'W',title:'Velis’s Belltower',relic:'the Bell Tongue',altar:'Return the tongue to the Mute Bell',hard:1,say:['velis','They took the bell’s tongue so it couldn’t ring. Give it back. Let her hear it once.']},chest:1},
+  {t:'boss',kind:'silentia',tag:'silentia',dress:'garden',say:['velis','Silentia. She was silenced first, and she’s been passing it on ever since. Get out of her domes, and when the hedges rise, find the gap!']}],
+ hub:['velis','Velis Parrhen','The Bell Herald','There’s a garden past the court where nobody is allowed to speak. I intend to be very loud in it. Come with me.']},
+{id:'ch19',n:19,num:5,tier:7,book:3,title:'The Work of Repair',place:'The Lexipact Foundry',icon:'⚒',accent:'#ff8a3a',theme:'foundry',mood:'night',ground:'stone',boss:'magnifex',bossHp:6000,rec:18,len:'Very long',
+ pool:['shardling','oathsmith','gilder','contrition','oathhusk','apprentice','vowling','brute'],seed:191,wall:'dwall',paint:1,paintC:1,
+ blurb:'Beneath the court, the Oathsmiths answer every broken promise by forging a bigger one. Lexa has to repair hers with her own hands.',
+ intro:'Under the court, the Lexipact Foundry works through the night. Its Oathsmiths answer every broken promise in exactly the same way: they forge a bigger one. Their masterpiece walks the foundry floor, Magnifex, the Grand Vow, a colossus of gold plate bolted over nothing, every inch of it engraved with what it will one day do. Lexa broke her promise in the Commons. She has come here to make it right. Rennick has come to remind her that a repair is not a speech. It is a plank, and then another plank.',
+ outro:'The gold plating crashes to the foundry floor, and the colossus stands there small: an iron frame around a jade coal. It does not attack. It waits to be told what to promise next. Lexa does not promise it anything. She picks up a hammer and mends one plank of the broken bridge, then another, while Rennick holds the boards and Kael keeps watch. When the last plank is set, the frame lays down its maul and starts carrying planks for her. Up above, the bells of the Pardon Exchange are ringing. Forgiveness is on sale.',
+ npc:[['rennick',-6,-4,'Rennick Stant','The Bridge-Mender','Rennick sets down an armful of planks. "Everyone down here is forging promises. Nobody’s fixing anything. You fix things one board at a time, and you don’t ask for thanks. Come on."'],
+      ['lexa',6,-4,'Lexa Pactwright','The Pactwright','I don’t need a bigger promise. I need the one I broke to be mended. Small. Something I can actually keep.'],
+      ['kael',-2,-9,'Kael Enduran','The Long Watch','Kael watches the furnaces. "Pace yourself. Repair is long work. The ones who burn out are the ones who promised they wouldn’t."'],
+      ['mirelle',3,-9,'Mirelle Thresh','The Threshold Walker','Kill the Gilders first. They paint gold over the cracks and call it mended. It isn’t.']],
+ rooms:[
+  {t:'arena',name:'the Slag Floor',dress:'foundry',g:[['shardling',4],['oathsmith',1],['apprentice',2],['vowling',2]],say:['rennick','Those shards split when you break them. Break the halves too. And smash the anvils that smith puts down before they get going.']},
+  {t:'arena',name:'the Seal Vats',dress:'foundry',g:[['oathsmith',2],['gilder',1],['shardling',3],['oathhusk',1]],alt:{side:'E',title:'Cooling Pools',relic:'the Cracked Seal',altar:'Quench the seal at the Lexipact Crucible',hard:1,say:['lexa','This is my seal. The one I broke. I won’t pretend it isn’t cracked. I’ll quench it as it is.']},chest:2},
+  {t:'rift',name:'the Crucible Stair',dress:'foundry',n:4,g:[['shardling',4],['gilder',1],['contrition',1],['vowling',3]],say:['kael','Watch the floor. Where the gold spills, it burns for a while. Don’t stand in it to make a point.']},
+  {t:'arena',name:'the Grand Anvil',dress:'foundry',g:[['oathsmith',2],['contrition',1],['gilder',2],['shardling',3],['brute',1]],alt:{side:'W',title:'Rennick’s Bridge',relic:'the Last Plank',altar:'Set the last plank in the Mending Bridge',hard:1,say:['rennick','One plank. That’s all this is. And it’s the one that lets people across.']},chest:1},
+  {t:'boss',kind:'magnifex',tag:'magnifex',dress:'foundry',say:['lexa','Magnifex. Everything we ever swore, plated in gold. Break the plating. Whatever’s underneath, that’s what we actually have to work with.']}],
+ hub:['rennick','Rennick Stant','The Bridge-Mender','The foundry under the court has stopped repairing anything. It makes promises now, big ones. I could use a hand with the planks.']},
+{id:'ch20',n:20,num:6,tier:7,book:3,title:'The Unbought Pardon',place:'The Pardon Exchange',icon:'✠',accent:'#ff6a8a',theme:'pardon',mood:'dusk',ground:'stone',boss:'venial',bossHp:6400,rec:19,len:'Very long',
+ pool:['indulgent','absolver','penitent','barker','cantor','ledgerwarden','murmur','chorister'],seed:201,wall:'dwall2',paint:1,paintC:1,
+ blurb:'The Pardon Exchange sells forgiveness without change. Lexa is offered hers already paid for, and Ethon is offered a price for his testimony.',
+ intro:'The Pardon Exchange sells what everyone in the Commons wants most: to be forgiven without having to change. Its master, Venial, the Pardon-Seller, has already drawn up a pardon for Lexa, sealed in red wax and paid for by the court. All she has to do is take it. Ethon has a choice to make as well: the Exchange has offered to buy the testimony he carries and burn it, and to repay every debt he was ever owed in gold. Nobody would blame either of them. That is exactly what Venial is counting on.',
+ outro:'Venial’s palanquin crashes down and a river of coin pours across the floor of the Exchange. Lexa holds the sealed pardon over a candle and watches it burn. "I don’t get to decide whether I’m forgiven," she says. "I only get to decide what I do next." Ethon tears his own receipt in half, the one that would have paid him back for everything. "I’m not selling it," he tells the Pardon-Seller, "and I’m not keeping score." Across the court, the Grand Scales have begun to move by themselves. The thing Aequivar set down in the Court of Equal Measure has stood back up.',
+ npc:[['lexa',-6,-4,'Lexa Pactwright','The Pactwright','They’ve written me a pardon. It’s beautiful. It says I never have to think about the Commons again. I don’t want it, and I’m scared of how much I want it.'],
+      ['ethon',6,-4,'Ethon','The Unsworn Witness','They’ll buy the testimony and pay me for every year I waited. Everybody I ever spoke for would just… be paid off. And forgotten.'],
+      ['velis',-2,-9,'Velis Parrhen','The Bell Herald','Every bell in this place rings for a sale. Let’s give them something else to ring about.'],
+      ['rennick',3,-9,'Rennick Stant','The Bridge-Mender','Watch the knights with the stamps. Absolvers. Drop someone near one and it’ll get back up. Take the knight first.']],
+ rooms:[
+  {t:'arena',name:'the Counting Nave',dress:'pardon',g:[['indulgent',2],['penitent',2],['barker',1],['murmur',2]],say:['velis','The coin they throw burns where it lands. Watch the shadows on the floor, not the purses.']},
+  {t:'arena',name:'the Receipt Galleries',dress:'pardon',g:[['absolver',1],['penitent',2],['indulgent',2],['cantor',1],['chorister',1]],alt:{side:'E',title:'Ledger Crypt',relic:'the Unpaid Ledger',altar:'Lay the ledger at the Witness Cairn, unpaid',hard:1,say:['ethon','Every debt in this book is real. I’m not going to cash it. I’m going to keep it where people can see it.']},chest:2},
+  {t:'rift',name:'the Collection Plate',dress:'pardon',n:4,g:[['penitent',3],['indulgent',2],['absolver',1],['murmur',2]],say:['rennick','When the Penitent stops spinning it staggers. That’s your opening. Don’t trade blows with it while it’s still turning.']},
+  {t:'arena',name:'the Gilded Choir',dress:'pardon',g:[['absolver',2],['ledgerwarden',1],['indulgent',2],['penitent',2],['barker',1]],alt:{side:'W',title:'Penitents’ Walk',relic:'Lexa’s Pardon',altar:'Burn the pardon at the Lexipact Crucible',hard:1,say:['lexa','I’m going to burn it. And I’m still going to go back to the Commons and fix what I broke.']},chest:1},
+  {t:'boss',kind:'venial',tag:'venial',dress:'pardon',say:['ethon','Venial. When he marks you with the seal, stop hitting him. Every blow you land while you’re marked pays for his pardon!']}],
+ hub:['mirelle','Mirelle Thresh','The Threshold Walker','The Pardon Exchange sells forgiveness by the page. Lexa has been offered hers, already paid for. She is going to refuse it in person, and I am going with her.']},
+{id:'ch21',n:21,num:7,tier:7,book:3,title:'The Concordant Trial',place:'The Court Remade',icon:'☯',accent:'#ffe6a0',theme:'trial',mood:'dawn',ground:'stone',boss:'absolon',bossHp:8200,rec:20,len:'Epic',
+ pool:['fixedrule','edict','ledgerwarden','hushwarden','absolver','oathsmith','contrition','paragon'],seed:211,wall:'stone',paint:1,paintC:1,
+ blurb:'The certainty Aequivar set down has stood up on its own. The whole company of Book III comes to bear witness at the last trial.',
+ intro:'When Aequivar set down his certainty in the Court of Equal Measure, he thought it would stay where he left it. It did not. The old perfect balance has stood up by itself: Absolon, the Unrevised, a colossus with the Grand Scales in its chest and no face at all. It cannot change, so it cannot be wrong, and it has begun to judge the court again by the one rule it knows. Aequivar has spent every chapter since learning to weigh again. Now he asks to stand trial beside you. Everyone you met in Book III has come to bear witness: Ethon, Lexa, Velis, Rennick, Mirelle, Aequa and Kael.',
+ outro:'Absolon’s scales split down the middle and the colossus kneels. For a long time it says nothing; it has never needed to. Then Aequivar sets Praxis down beside it, half gold and half ember, and kneels too. "You are what I was," he says. "You were right, often. You were never willing to be wrong. That was the part that made us cruel." The Unrevised lifts its head. Very slowly, the pans of the broken scales begin to drift, one a little higher, then the other, never quite settling. It is the first decision it has ever made. Ethon writes it down. Lexa mends the crack with jade. Velis rings the bell. The court is not finished, and it never will be. That is the point.',
+ npc:[['ethon',-8,-4,'Ethon','The Unsworn Witness','This is the last trial, and every witness is here. Even the ones who were too frightened to speak in the garden. Let’s give them something worth testifying to.'],
+      ['lexa',-4,-7,'Lexa Pactwright','The Pactwright','I came back to the Commons. I mended what I broke. It took a long time and nobody thanked me. I think that’s how you know it was real.'],
+      ['velis',0,-9,'Velis Parrhen','The Bell Herald','When it gets quiet in there, I’ll be the loud one. That’s the deal.'],
+      ['rennick',4,-7,'Rennick Stant','The Bridge-Mender','Bridges are mended. Foundry’s working again. One more job and then I’m sitting down.'],
+      ['mirelle',8,-4,'Mirelle Thresh','The Threshold Walker','I swore the Wardens’ oath once. Absolon is that oath with nobody left inside it. I’m keeping my word by breaking that one.'],
+      ['aequa',-6,0,'Aequa Lis','The Even Hand','Its scales never move. That is not balance. Balance is something you keep doing.'],
+      ['kael',6,0,'Kael Enduran','The Long Watch','Long watch, nearly over. Stand where I can see you.']],
+ rooms:[
+  {t:'arena',name:'the Witness Stand',dress:'trial',g:[['fixedrule',2],['edict',1],['ledgerwarden',1],['hushwarden',1]],say:['aequa','The obelisks only move in straight lines, and only judge the cross they stand on. Stand off the line.']},
+  {t:'arena',name:'the Hall of Precedent',dress:'trial',g:[['edict',2],['fixedrule',2],['absolver',1],['oathsmith',1]],alt:{side:'E',title:'Jury Garden',relic:'the Read Testimony',altar:'Lay every testimony on the Witness Cairn',hard:1,say:['ethon','Everything from the garden. Every slip. Read and answered. Put them on the cairn.']},chest:2},
+  {t:'rift',name:'the Weighing Floor, Remade',dress:'trial',n:5,g:[['fixedrule',2],['edict',2],['contrition',1],['hushwarden',1],['paragon',1]],say:['mirelle','The Edicts sweep a beam in a circle. Jump it, roll it, or get behind the scroll.']},
+  {t:'arena',name:'the Bench of Revision',dress:'trial',g:[['fixedrule',3],['edict',2],['ledgerwarden',1],['absolver',1],['contrition',1]],alt:{side:'W',title:'Archive of Appeals',relic:'Aequivar’s Revision',altar:'Lay the revision in the Lexipact Crucible',hard:1,say:['kael','Aequivar wrote down everything he got wrong. It’s a long list. He asked for it to be kept.']},chest:1},
+  {t:'boss',kind:'absolon',tag:'absolon',dress:'trial',say:['ethon','Absolon. It repeats the same rule, in the same order, every time. Learn the rule. When its scales break, it’ll start to change, and Aequivar is coming!']}],
+ hub:['kael','Kael Enduran','The Long Watch','The Grand Scales are moving on their own. Whatever Aequivar set down has stood back up, and every witness is gathering at the court for the last trial. Stand the watch with me.']});
 const MAT_KIND={wood:'Wood',armor:'Armor',trim:'Trim',cloth:'Cloth',glow:'Glow',hair:'Hair',skin:'Skin',ob:'Obsidian',ember:'Ember',jade:'Jade',seal:'Seal wax',mirror:'Mirror',ob2:'Membrane',ink:'Ink',inkg:'Ink glow',gold:'Gold',ghost:'Echo',leather:'Leather',paper:'Paper',marble:'Marble',stone:'Stone',stone2:'Stone 2'};
-return {A,CL,C3,mats,MAT_KIND,S2,idleC,walkC,hitC,B3CH,PR,PROPS,diorama,B3K,setForm,ARENA:{gate:mkGate,cairn:mkCairn,crucible:mkCrucible,gateFrame,cairnFrame,crucibleFrame},ARENA_PAL,BUILD:{velis:mkVelis,rennick:mkRennick,mirelle:mkMirelle,aequa:mkAequa,kael:mkKael,husk:mkHusk,cantor:mkCantor,warden:mkWarden,moth:mkMoth,golem:mkGolem,aequivar:mkAequivar,lexa:mkLexa,ethon:mkEthon,vowling:mkVowling,apprentice:mkApprentice,murmur:mkMurmur,barker:mkBarker,promissor:mkPromissor,polyphon:mkPolyphon},ST:{velis:VELIS_ST,rennick:RENNICK_ST,mirelle:MIRELLE_ST,aequa:AEQUA_ST,kael:KAEL_ST,husk:HUSK_ST,warden:WARDEN_ST,aequivar:AEQ_ST,lexa:LEXA_ST,ethon:ETHON_ST,apprentice:APPR_ST,barker:BARKER_ST,promissor:PROM_ST},PAL:{velis:VELIS_PAL,rennick:RENNICK_PAL,mirelle:MIRELLE_PAL,aequa:AEQUA_PAL,kael:KAEL_PAL,husk:HUSK_PAL,cantor:CANTOR_PAL,warden:WARDEN_PAL,moth:MOTH_PAL,golem:GOLEM_PAL,aequivar:AEQ_PAL,lexa:LEXA_PAL,ethon:ETHON_PAL,vowling:VOWLING_PAL,apprentice:APPR_PAL,murmur:MURMUR_PAL,barker:BARKER_PAL,promissor:PROM_PAL,polyphon:POLY_PAL},vowFlap,murmurFrame,mothFlap,golemFrags,cantorPose};
+return {A,CL,C3,mats,MAT_KIND,S2,idleC,walkC,hitC,B3CH,PR,PROPS,diorama,diorama2,B3K,setForm,ARENA:{gate:mkGate,cairn:mkCairn,crucible:mkCrucible,gateFrame,cairnFrame,crucibleFrame},ARENA_PAL,BUILD:{velis:mkVelis,rennick:mkRennick,mirelle:mkMirelle,aequa:mkAequa,kael:mkKael,husk:mkHusk,cantor:mkCantor,warden:mkWarden,moth:mkMoth,golem:mkGolem,aequivar:mkAequivar,lexa:mkLexa,ethon:mkEthon,vowling:mkVowling,apprentice:mkApprentice,murmur:mkMurmur,barker:mkBarker,promissor:mkPromissor,polyphon:mkPolyphon,hush:mkHushwarden,briar:mkBriar,quietling:mkQuietling,silentia:mkSilentia,shardling:mkShardling,oathsmith:mkOathsmith,vowanvil:mkVowAnvil,gilder:mkGilder,magnifex:mkMagnifex,indulgent:mkIndulgent,absolver:mkAbsolver,penitent:mkPenitent,venial:mkVenial,fixedrule:mkFixedRule,edict:mkEdict,absolon:mkAbsolon},ST:{velis:VELIS_ST,rennick:RENNICK_ST,mirelle:MIRELLE_ST,aequa:AEQUA_ST,kael:KAEL_ST,husk:HUSK_ST,warden:WARDEN_ST,aequivar:AEQ_ST,lexa:LEXA_ST,ethon:ETHON_ST,apprentice:APPR_ST,barker:BARKER_ST,promissor:PROM_ST,hush:HUSH_ST,silentia:SIL_ST,oathsmith:SMITH_ST,magnifex:MAG_ST,indulgent:INDUL_ST,absolver:ABS_ST,penitent:PEN_ST,venial:VEN_ST,absolon:ABSO_ST},PAL:{velis:VELIS_PAL,rennick:RENNICK_PAL,mirelle:MIRELLE_PAL,aequa:AEQUA_PAL,kael:KAEL_PAL,husk:HUSK_PAL,cantor:CANTOR_PAL,warden:WARDEN_PAL,moth:MOTH_PAL,golem:GOLEM_PAL,aequivar:AEQ_PAL,lexa:LEXA_PAL,ethon:ETHON_PAL,vowling:VOWLING_PAL,apprentice:APPR_PAL,murmur:MURMUR_PAL,barker:BARKER_PAL,promissor:PROM_PAL,polyphon:POLY_PAL,hush:HUSH_PAL,briar:BRIAR_PAL,quietling:QUIET_PAL,silentia:SIL_PAL,shardling:SHARD_PAL,oathsmith:SMITH_PAL,vowanvil:ANVIL_PAL,gilder:GILD_PAL,magnifex:MAG_PAL,indulgent:INDUL_PAL,absolver:ABS_PAL,penitent:PEN_PAL,venial:VEN_PAL,fixedrule:RULE_PAL,edict:EDICT_PAL,absolon:ABSO_PAL},vowFlap,murmurFrame,mothFlap,golemFrags,cantorPose,briarWrithe,quietScuttle,shardHop,magPlates,absoBreak,edictFlap};
 })();

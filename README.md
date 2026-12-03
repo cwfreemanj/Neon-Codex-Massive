@@ -1,12 +1,15 @@
-# Neon Codex Massive v1.1.9 — Book III · Ethopraxia, Chapters I–III
+# Neon Codex Massive v1.2.0 — Book III · Ethopraxia complete (Chapters I–VII)
 
-- **Chapter III · The Identical Rule:** boss Aequivar, the Concordant, in the Court of Equal Measure.
-- **Five new champions:** Velis Parrhen, Rennick Stant, Mirelle Thresh, Aequa Lis and Kael Enduran. Together with Lexa and Ethon, Book III has seven.
-- **New enemies:** Ledger Warden, Witness Moth and Contrition Golem.
-- **New behaviours:** every Book III enemy and boss has its own attacks and movement.
-- **Mixed rosters:** earlier enemies now appear alongside the new ones in Chapters I and II.
+- **Chapters IV–VII:** The Witness Garden (Silentia, the Hush Regent), The Work of Repair (Magnifex, the Grand Vow), The Unbought Pardon (Venial, the Pardon-Seller) and The Concordant Trial (Absolon, the Unrevised, with Aequivar at your side). Book III now has all seven chapters.
+- **Thirteen new enemies** with new movement styles: burrowing, clinging, splitting, turret-building, healing, lobbing, reviving, spinning, rook-dashing and beam-sweeping.
+- **Frenzy and enraged phases** for all seven Book III bosses on every difficulty, each with its own barrage and projectile.
+- **Ground hazards:** thorns, Hush domes, molten gold, gilt, wax, echo pools, sun/ember ground and rule lines that hurt, slow or silence you while you stand in them.
+- **Fix:** champion abilities no longer come off cooldown at random (level-up, ally kills, save sync). See `COOLDOWN-RESET-FIX.md`.
 
 Read [BOOK-III-ETHOPRAXIA.md](BOOK-III-ETHOPRAXIA.md). To deploy, replace both game HTML copies (`index.html` and `nca_server/client/hub_showcase.html`). There are no server, Railway or Wix payment changes, and existing saves load without a reset.
+
+# v1.1.9 — Book III Chapters I–III
+Chapter III (Aequivar), five new champions, new enemy behaviours (now described in BOOK-III-ETHOPRAXIA.md).
 
 # v1.1.8 — Book III Chapters I–II
 Chapters I–II, Lexa Pactwright and Ethon, six enemies, two bosses (now described in BOOK-III-ETHOPRAXIA.md).
