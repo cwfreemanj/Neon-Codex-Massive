@@ -1,4 +1,13 @@
-# Neon Codex Massive v1.2.1 — Book III · Ethopraxia complete (Chapters I–VII)
+# Neon Codex Massive v1.3.0 — Adventures and Lore Pages
+
+- **Adventures in the Atlas:** the Templates tab is now **🧭 Adventures**, with styled cards, a storyboard page for each adventure and filters for every list (game type, who made it, features, length and enemies). NCM Towers is listed as an Adventure.
+- **The Labyrinth:** a generated three-ring maze played with your own champion. It has the bell and shifting walls, teleport and jump pads, conveyors, traps, shrines, Pell's stall, mimics, elites, Gilded Runners, Mossbacks and the Unturning, a stalker that becomes the final boss. You can add modifiers, party scaling applies in Multiplayer, and clears earn bronze, silver and gold medals.
+- **The Grove:** fishing from the dock (eight species and a journal) and six garden plots that grow in real time.
+- **100 lore pages** across Books I–III, two interludes and the Adventures. Pages drop from foes and chests, bosses always drop their own, and you read them in the Lore menu (L).
+
+Read [ADVENTURES-AND-LORE.md](ADVENTURES-AND-LORE.md). To deploy, replace both game HTML copies (`index.html` and `nca_server/client/hub_showcase.html`). There are no server, Railway or Wix payment changes, and existing saves load without a reset.
+
+# v1.2.1 — Book III · Ethopraxia complete (Chapters I–VII)
 
 - **v1.2.1:** the Book III champions no longer crowd the chapters gate in the hub. Only Aequa Lis stands beside it; saves that already had the others are cleaned up on load.
 

@@ -28,7 +28,7 @@ function terminalModel(){const g=structure({kind:'inhibitor',team:'blue'});const
 HUB.def('ncm_terminal','Town','Towers team terminal','Choose your Red or Blue team for NCM Towers.',terminalModel,{col:[]});
 O.ensureMap=function(){
  if(DB.scenes[ID]&&DB.scenes[ID].ncmVersion===1)return DB.scenes[ID];
- const sc=mkScene({id:ID,name:'NCM Towers',type:'dungeon',theme:'codex',mood:'dawn',ground:'grass',w:192,d:200,tier:1,ncmVersion:1,gen:true,load:'all',spawn:{x:0,z:87,r:Math.PI},fog:.25,fx:{fireflies:0,dust:0,mist:0,leaves:0,snow:0,ash:0},desc:'NCM official template — three lanes, jungle camps and Red vs Blue nexus siege.'});
+ const sc=mkScene({id:ID,name:'NCM Towers',type:'dungeon',theme:'codex',mood:'dawn',ground:'grass',w:192,d:200,tier:1,ncmVersion:1,gen:true,load:'all',spawn:{x:0,z:87,r:Math.PI},fog:.25,fx:{fireflies:0,dust:0,mist:0,leaves:0,snow:0,ash:0},desc:'NCM official adventure — three lanes, jungle camps and Red vs Blue nexus siege.'});
  flatTerrain(sc,(x,z)=>{const path=pathDistance(x,z),base=Math.min(Math.hypot(x+68,z-60),Math.hypot(x-68,z+60));return{h:0,p:base<13||path<4.5||Math.hypot(x,z-86)<9?1:Math.sin(x*.12)*Math.cos(z*.1)>.1?2:3};});
  sc.objs.push(newObj('ncm_terminal',0,83),newObj('portalS',0,93,{r:Math.PI,d:{label:'RETURN TO HUB',target:'hub'}}));
  const random=rngS(883711);for(let i=0;i<165;i++){const x=(random()-.5)*166,z=(random()-.5)*145;
@@ -38,7 +38,7 @@ O.ensureMap=function(){
  for(const b of Object.values(E.BASE)){sc.objs.push(newObj('brazier',b.x-9,b.z),newObj('brazier',b.x+9,b.z));}
  DB.scenes[ID]=sc;if(!DB.order.includes(ID))DB.order.push(ID);return sc;
 };
-O.atlasCard=()=>`<div class="ncm-template"><div class="ncm-template-map">${mapSvg()}</div><div><small>OFFICIAL TEMPLATE · AUTHOR NCM</small><h2>NCM Towers</h2><p>Choose Red or Blue, push three lanes with your minions, clear the towers and inhibitors, and destroy the enemy nexus. Explore the jungle for match gold and XP.</p><p class="mu">Party ready check · Private party instances · Open solo lobbies · 60-second warm-up · Solo AI champion · No lobby player cap</p><button class="pb" data-a="towers">▶ Play NCM Towers</button><p class="mu">Campaign runs a local match. Multiplayer joins the live matchmaker.</p></div></div>`;
+O.atlasCard=()=>`<div class="ncm-template"><div class="ncm-template-map">${mapSvg()}</div><div><small>OFFICIAL ADVENTURE · AUTHOR NCM</small><h2>NCM Towers</h2><p>Choose Red or Blue, push three lanes with your minions, clear the towers and inhibitors, and destroy the enemy nexus. Explore the jungle for match gold and XP.</p><p class="mu">Party ready check · Private party instances · Open solo lobbies · 60-second warm-up · Solo AI champion · No lobby player cap</p><button class="pb" data-a="towers">▶ Play NCM Towers</button><p class="mu">Campaign runs a local match. Multiplayer joins the live matchmaker.</p></div></div>`;
 function mapSvg(){const path=p=>p.map((v,i)=>(i?'L':'M')+(v.x+96)+','+(v.z+100)).join(' ');return `<svg viewBox="0 0 192 200" aria-label="Three lanes between the Red and Blue nexus"><rect width="192" height="200" rx="12" fill="#102326"/>${E.PATHS.map(p=>`<path d="${path(p)}" fill="none" stroke="#a39172" stroke-width="5"/>`).join('')}<circle cx="28" cy="160" r="8" fill="${css('blue')}"/><circle cx="164" cy="40" r="8" fill="${css('red')}"/><text x="48" y="29" fill="#b9e2cf" font-size="11">NCM TOWERS</text></svg>`;}
 O.join=function(){
  if(NET.mp()){
@@ -53,7 +53,7 @@ function enterMap(){
  O.savedStats={max:P.max,armor:P.armor,pm:P.pm,mm:P.mm,mv:P.mv,as:P.as};O.storyStats=NCM_KITS.statsFromPlayer();
  if(MODE!=='play')setMode('play');O.loading=true;try{loadScene(ID,{});}finally{O.loading=false;}window.__pause=false;O.lastSnapshot=performance.now();
  setTimeout(()=>{if(active()&&!me()?.team)O.openTerminal();},500);
- titleCard('NCM OFFICIAL TEMPLATE','NCM Towers','Choose your team · Minions march exactly one minute after entry');
+ titleCard('NCM OFFICIAL ADVENTURE','NCM Towers','Choose your team · Minions march exactly one minute after entry');
 }
 NET.on_('msg:towers_enter',m=>{
  const same=active()&&O.online&&O.matchId===m.inst;O.online=true;O.active=true;O.matchId=m.inst;NET.inst={key:m.inst,scene:ID};O.ensureMap();

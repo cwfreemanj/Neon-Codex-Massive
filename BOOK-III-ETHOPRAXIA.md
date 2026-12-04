@@ -138,3 +138,7 @@ Abilities sometimes came off cooldown for no reason. `applyKit()` wiped every co
   - All thirteen new enemies ran every state in live fights (burrow, cling, split, build, heal, lob, revive, spin, rook dash, sweep).
   - Every move of all seven Book III bosses was forced and ran; every frenzy and enraged phase started with its own barrage; Absolon followed its rule in order, and Aequivar's Praxis stunned it after the scales broke.
   - Level-up and re-apply keep cooldowns; switching champions resets them.
+
+
+## Lore pages (v1.3.0)
+Each Book III chapter now has four lore pages (five in Chapter XXI, including the epilogue), with one more interlude between Books II and III. Foes and chests drop them and each boss drops its own. See [ADVENTURES-AND-LORE.md](ADVENTURES-AND-LORE.md).

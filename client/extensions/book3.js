@@ -2169,4 +2169,4 @@ const OVL={
 
 /* the difficulty picker says what Book III bosses do */
 {const _r=renderChapters;renderChapters=function(){const r=_r.apply(this,arguments);try{const C=CHI[CSEL];if(C&&C.book===3){const d=$('chsel').querySelector('.df-d');if(d&&!d.querySelector('.b3n'))d.insertAdjacentHTML('beforeend',' <em class="b3n">Book III bosses: a frenzy and an enraged phase on every difficulty, and they leave ground that is unsafe to stand on.</em>')}}catch(e){}return r}}
-return{B3,KEYS,KW,NE3,BOSS3,K5,NE4,BOSS4,HZ3,hazard}})();
+return{B3,KEYS,KW,NE3,BOSS3,K5,NE4,BOSS4,HZ3,hazard,NCK}})();

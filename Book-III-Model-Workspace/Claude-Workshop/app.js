@@ -114,7 +114,7 @@ function tickFx(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.age+=dt;cons
 
 /* ---------------- loop ---------------- */
 let last=performance.now(),T=0;
-function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+function tick(now){requestAnimationFrame(tick);if(window.__advOn){last=now;return}const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  const it=S.it;if(!it)return;const cl=clipsOf(it),c=cl[S.clip]||cl.idle;
  if(S.play)S.t+=dt*S.speed;const loop=c.loop||$('#loop').checked;let u;
  if(loop)u=(S.t%c.d)/c.d;else{u=Math.min(1,S.t/c.d);if(S.t>c.d+.6&&S.play){S.t=0;S.clip=cl.idle?'idle':S.clip;$('#clip').value=S.clip;clipNote()}}
