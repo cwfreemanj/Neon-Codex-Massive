@@ -12593,11 +12593,12 @@ Object.assign(DRESS,{
 {const _r=renderChapters;renderChapters=function(){_r.apply(this,arguments);try{const el=$('chsel');const L=el.querySelector('.cs-list');if(!L)return;const c15=L.querySelector('[data-id="ch15"]');
   if(c15&&!L.querySelector('.cs-book.b3')){const h=document.createElement('div');h.className='cs-book b3';h.textContent='Book III · Ethopraxia · The Sembalist Perspective';L.insertBefore(h,c15)}
   const C=CHI[CSEL];if(C&&C.book===3){const k=el.querySelector('.cs-k');if(k)k.textContent='BOOK III · CHAPTER '+ROMAN[C.n];const b=el.querySelector('.cs-det button.pb[disabled]');if(b)b.textContent=C.n===15?'🔒 Finish Book II · Chapter VII to unlock':'🔒 Finish Book III · Chapter '+ROMAN[C.n-1]+' to unlock'}}catch(e){}}}
-/* the Book III company waits in the hub near Lucia and Luxio: one guide per chapter, in a half-ring */
-{const HUB3=B3.B3CH.map(c=>c.hub[0]);const _e=ensureChapters;ensureChapters=function(){const r=_e.apply(this,arguments);try{const hub=DB.scenes.hub;const last=HUB3[HUB3.length-1];
- if(hub&&!hub.objs.some(o=>o.k==='npc'&&o.d&&o.d.hero===last&&o.d.b3v===2)){hub.objs=hub.objs.filter(o=>!(o.k==='npc'&&o.d&&(HUB3.includes(o.d.hero)||['lexa','ethon','aequa'].includes(o.d.hero))));const A=adder(hub);
-  const lu=hub.objs.find(o=>o.k==='npc'&&o.d&&o.d.hero==='lucia'),bx=lu?lu.x:-11,bz=lu?lu.z:-21,n=B3.B3CH.length;
-  B3.B3CH.forEach((c,i)=>{const[hero,name,title,text]=c.hub,a=(i/(n-1)-.5)*2.4,xx=bx+5+Math.sin(a)*7,zz=bz-6+Math.cos(a)*-4;A('npc',xx,zz,{r:typeof fc==='function'?fc(xx,zz):Math.atan2(-xx,-zz),d:{hero,name,title,text,b3v:2}})})}}catch(e){console.warn('[b3] hub',e)}return r}}
+/* Book III's guide in the hub: Aequa Lis stands beside the chapters gate. The other Book III champions meet you inside the chapters,
+   so any of them placed in the hub by an earlier version (v1.1.8–v1.2.0) are removed. */
+{const B3H=['lexa','ethon','aequa','velis','rennick','mirelle','kael'];const _e=ensureChapters;ensureChapters=function(){const r=_e.apply(this,arguments);try{const hub=DB.scenes.hub;
+ if(hub&&!hub.objs.some(o=>o.k==='npc'&&o.d&&o.d.hero==='aequa'&&o.d.b3v===3)){hub.objs=hub.objs.filter(o=>!(o.k==='npc'&&o.d&&B3H.includes(o.d.hero)));const A=adder(hub);
+  const gt=hub.objs.find(o=>(o.k==='portal')&&o.d&&o.d.target==='ch1'),gx=gt?gt.x:0,gz=gt?gt.z:-33,x=gx-4.2,z=gz+2.8;
+  A('npc',x,z,{r:Math.atan2(gx-x,(gz+14)-z),d:{hero:'aequa',name:'Aequa Lis',title:'The Even Hand',b3v:3,text:'Book III, Ethopraxia, waits through this gate: seven chapters, from the Unkept Door to the Concordant Trial. Everyone you will fight beside is somewhere along the way. Go on. I will keep the scales here.'}})}}catch(e){console.warn('[b3] hub',e)}return r}}
 
 /* the title screen counts the new book */
 {const fix=()=>{try{const W=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const R=[[/TWENTY-TWO CHAMPIONS/i,'Twenty-nine champions'],[/FOURTEEN CHAPTERS/i,'twenty-one chapters'],[/two books, fourteen chapters/i,'three books, twenty-one chapters'],[/the Rift and the rise of the Corinthians/i,'the Rift, the rise of the Corinthians and Ethopraxia'],[/BOOK II NOW LIVE/i,'Book III now live']];let n;while(n=W.nextNode()){let t=n.nodeValue,c=t;for(const[a,b]of R)if(a.test(t))t=t.replace(a,m=>m===m.toUpperCase()?b.toUpperCase():b);if(t!==c)n.nodeValue=t}}catch(e){}};

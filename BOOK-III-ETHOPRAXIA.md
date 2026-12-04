@@ -1,4 +1,4 @@
-# Book III · Ethopraxia — The Sembalist Perspective (v1.2.0)
+# Book III · Ethopraxia — The Sembalist Perspective (v1.2.1)
 
 Book III opens in the campaign after **Book II · Chapter VII** and has its own heading in the chapter list.
 Chapters unlock in order. **All seven chapters are in this release.**
@@ -19,7 +19,7 @@ Chapters unlock in order. **All seven chapters are in this release.**
 - **VI · The Unbought Pardon.** The Pardon Exchange sells forgiveness without change. Lexa burns the pardon already bought for her; Ethon refuses to sell his testimony.
 - **VII · The Concordant Trial.** The certainty Aequivar set down in Chapter III stands up on its own as Absolon, the Unrevised. Aequivar, having learned to weigh again, stands trial beside you, with the whole Book III company as witnesses.
 
-New dressing: hedge walls, testimony trees, the Mute Bell and garden arches (IV); jade forges, chain cranes, the Mending Bridge and anvils (V); pardon booths, heaps of coin, wax altars and rose windows (VI); revision pillars, witness benches and the Mended Scales (VII). All seven chapter guides now stand in the hub.
+New dressing: hedge walls, testimony trees, the Mute Bell and garden arches (IV); jade forges, chain cranes, the Mending Bridge and anvils (V); pardon booths, heaps of coin, wax altars and rose windows (VI); revision pillars, witness benches and the Mended Scales (VII). In the hub, **Aequa Lis** stands beside the chapters gate as Book III's guide; the other champions are met inside the chapters.
 
 ## Ground hazards
 Book III bosses and several enemies leave ground that is **unsafe to stand on**. It shows as a glowing disc with a turning ring, fades in before it is live, and fades out when it expires:
@@ -121,7 +121,7 @@ All seven are registered in every table the other champions use:
 - ally AI and NPC dialogue;
 - a training ground each.
 
-They appear in the chapters: Rennick in I, Velis in II, Aequa, Mirelle and Kael in III, and in IV–VII as guides and allies (all seven at the Concordant Trial). All seven chapter guides wait in the hub.
+They appear in the chapters: Rennick in I, Velis in II, Aequa, Mirelle and Kael in III, and in IV–VII as guides and allies (all seven at the Concordant Trial). Only Aequa Lis waits in the hub, beside the chapters gate.
 
 ## Files
 - `nca_server/client/extensions/book3.js` is the whole Book III module. `scripts/build-client.py` inlines it into both clients.

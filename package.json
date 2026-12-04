@@ -1,6 +1,6 @@
 {
   "name": "neon-codex-server",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Neon Codex Massive: Book III · Ethopraxia, Chapters I–III, seven new champions, new enemy and boss behaviours",
   "main": "server.js",
   "scripts": {

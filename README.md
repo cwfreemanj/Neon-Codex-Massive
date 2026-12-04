@@ -1,4 +1,6 @@
-# Neon Codex Massive v1.2.0 — Book III · Ethopraxia complete (Chapters I–VII)
+# Neon Codex Massive v1.2.1 — Book III · Ethopraxia complete (Chapters I–VII)
+
+- **v1.2.1:** the Book III champions no longer crowd the chapters gate in the hub. Only Aequa Lis stands beside it; saves that already had the others are cleaned up on load.
 
 - **Chapters IV–VII:** The Witness Garden (Silentia, the Hush Regent), The Work of Repair (Magnifex, the Grand Vow), The Unbought Pardon (Venial, the Pardon-Seller) and The Concordant Trial (Absolon, the Unrevised, with Aequivar at your side). Book III now has all seven chapters.
 - **Thirteen new enemies** with new movement styles: burrowing, clinging, splitting, turret-building, healing, lobbing, reviving, spinning, rook-dashing and beam-sweeping.
