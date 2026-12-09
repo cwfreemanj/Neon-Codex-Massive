@@ -121,7 +121,7 @@ const neonB=c=>new THREE.MeshBasicMaterial({color:c});
 /* the sky galleon: a walkable deck, three masts of patched sails, caged motor-fans on outriggers, a boiler and stack */
 MK.galleon=o=>{o=o||{};const G=new THREE.Group(),wd=std(0x5a3a22,{roughness:.8}),dk=std(0x8a6a44,{roughness:.85}),pm=brass(),cl=std(0xd8cfb8,{roughness:.9}),cl2=std(0x9a3a3a,{roughness:.9}),gl=neonB(PAL.sky),ng=neonB(PAL.neon),em=ember();const L=22;
  for(let i=0;i<5;i++){const w=5.6-i*.9,h=.8;G.add(B(Bx(L-i*2.2,h,w),i%2?wd:std(0x4a3020),0,-i*h,0))}G.add(B(Co(1.7,3.6,4),wd,L/2+1.4,-.3,0,0,PI/4,-PI/2),B(Cy(.08,.08,4,6),std(PAL.brass),L/2+3.2,1,0,0,0,-1.2));
- G.add(B(Bx(L,.12,5.4),dk,0,.46,0));for(const sd of[-1,1]){G.add(B(Bx(L,.5,.12),wd,0,.75,sd*2.7),B(Bx(L,.06,.14),pm,0,1.02,sd*2.7),B(Bx(L,.04,.04),gl,0,.5,sd*2.78));for(let i=0;i<7;i++)G.add(B(Cy(.16,.2,.8,8),obs(),-7+i*2.3,.2,sd*2.85,PI/2))}
+ G.add(B(Bx(L,.12,5.4),dk,0,.47,0));for(const sd of[-1,1]){G.add(B(Bx(L,.5,.12),wd,0,.75,sd*2.7),B(Bx(L,.06,.14),pm,0,1.02,sd*2.7),B(Bx(L,.04,.04),gl,0,.5,sd*2.78));for(let i=0;i<7;i++)G.add(B(Cy(.16,.2,.8,8),obs(),-7+i*2.3,.2,sd*2.85,PI/2))}
  G.add(B(Bx(5,1.6,5.4),wd,-L/2+2.6,1.2,0),B(Bx(5,.12,5.4),dk,-L/2+2.6,2.05,0),B(Bx(4,1,5.2),wd,L/2-2.5,1,0),B(Bx(4,.12,5.2),dk,L/2-2.5,1.55,0));
  for(let i=0;i<5;i++)G.add(B(Bx(.5,.12,1.4),dk,-L/2+5.3+i*.3,.6+i*.3,0));
  const wheel=new THREE.Group();wheel.position.set(-L/2+3.5,2.6,0);G.add(wheel);wheel.add(B(Tr(.45,.05,5,16),pm,0,0,0,0,PI/2),B(Cy(.04,.04,.9,6),pm,0,-.5,0));

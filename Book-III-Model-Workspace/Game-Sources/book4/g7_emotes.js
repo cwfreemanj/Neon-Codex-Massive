@@ -1,6 +1,6 @@
 /* =====================================================================================================
    EMOTES · the Emote Wheel, for every champion in the game.
-   Hold T (or tap 🙂 on phones) to open the wheel: eight slots around the cursor; release over one to play it.
+   Hold G (or tap 🙂 on phones; the key can be changed in 🎮 Controls) to open the wheel: eight slots around the cursor; release over one to play it.
    Moving, attacking, using an ability or getting hit cancels an emote. In Multiplayer the emote plays for everyone nearby
    (it travels with your normal animation sync: no extra traffic).
    Every champion owns the universal emotes (Wave, Bow, Cheer, Sit, Dance) plus Victory and Salute; the Book IV champions also
@@ -79,20 +79,20 @@ const BTN=document.createElement('div');BTN.id='b4emo';BTN.textContent='🙂';BT
 const PAN=document.createElement('div');PAN.id='b4emp';PAN.innerHTML='<div class="bx"></div>';document.body.appendChild(PAN);
 let WON=false,WSEL=-1,WLIST=[],WTOUCH=false;
 function wheelOpen(touch){if(!playOn||P.dead||transition)return;WTOUCH=!!touch;WLIST=wheelOf(Hero.key);WSEL=-1;const wr=WEL.querySelector('.wr');const N=8;let h='';for(let i=0;i<N;i++){const a=i/N*TAU-PI/2,x=170+Math.cos(a)*120,y=170+Math.sin(a)*120,m=EMI[WLIST[i]];h+=`<div class="sl ${m?'':'em'}" data-i="${i}" style="left:${x}px;top:${y}px">${m?`<b>${m.icon}</b>${E(m.n)}`:'<b>·</b>empty'}</div>`}
- h+=`<div class="ct">EMOTES<small>${WTOUCH?'Tap one':'Release T over one'}</small><button id="b4emc">⚙ Collection</button></div>`;wr.innerHTML=h;WEL.classList.add('on');WON=true;
+ h+=`<div class="ct">EMOTES<small>${WTOUCH?'Tap one':'Release '+(window.NCM_BIND?NCM_BIND.label('emote'):'G')+' over one'}</small><button id="b4emc">⚙ Collection</button></div>`;wr.innerHTML=h;WEL.classList.add('on');WON=true;
  wr.querySelectorAll('.sl').forEach(el=>{el.onpointerenter=()=>hi(+el.dataset.i);el.onclick=()=>{hi(+el.dataset.i);wheelClose(true)}});$('b4emc').onclick=e=>{e.stopPropagation();wheelClose(false);openColl()};
  WEL.onclick=e=>{if(e.target===WEL)wheelClose(false)}}
 function hi(i){WSEL=i;WEL.querySelectorAll('.sl').forEach(el=>el.classList.toggle('hi',+el.dataset.i===i))}
 function wheelClose(play){if(!WON)return;WON=false;WEL.classList.remove('on');if(play&&WSEL>=0&&WLIST[WSEL])playEmote(WLIST[WSEL])}
 addEventListener('mousemove',e=>{if(!WON||WTOUCH)return;const dx=e.clientX-innerWidth/2,dy=e.clientY-innerHeight/2;if(Math.hypot(dx,dy)<40)return hi(-1);let a=Math.atan2(dy,dx)+PI/2;if(a<0)a+=TAU;hi(Math.round(a/(TAU/8))%8)});
 const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)};
-addEventListener('keydown',e=>{if(e.code!=='KeyT'||e.repeat||typing())return;if(typeof MODE!=='undefined'&&MODE!=='play')return;if(!playOn)return;e.preventDefault();e.stopPropagation();wheelOpen(false)},true);
-addEventListener('keyup',e=>{if(e.code!=='KeyT')return;if(WON&&!WTOUCH){e.preventDefault();wheelClose(true)}},true);
+addEventListener('keydown',e=>{if(e.code!=='KeyG'||e.repeat||typing())return;if(typeof MODE!=='undefined'&&MODE!=='play')return;if(!playOn)return;e.preventDefault();e.stopPropagation();wheelOpen(false)},true);
+addEventListener('keyup',e=>{if(e.code!=='KeyG')return;if(WON&&!WTOUCH){e.preventDefault();wheelClose(true)}},true);
 BTN.addEventListener('click',e=>{e.stopPropagation();WON?wheelClose(false):wheelOpen(true)});
 /* ---------- the collection (and Brann's shop) ---------- */
 function openColl(shop){const k=Hero.key,D=EDATA(),eq=wheelOf(k),L=forHero(k),stars=PROG._stars||0;const bx=PAN.querySelector('.bx');
  const srcT=m=>m.src==='d'?'Default':m.src.startsWith('e:')?('Earned · '+({ch1:'clear Chapter I',lv10:'reach level 10',b4boss:'clear any Book IV chapter'}[m.src.slice(2)]||('clear Book IV · Chapter '+(CHI[m.src.slice(2)]?ROMAN[CHI[m.src.slice(2)].n]:m.src.slice(2))))):('Shop · ✦ '+m.src.slice(2));
- bx.innerHTML=`<button class="x" id="b4emx">×</button><h3>${shop?'Quartermaster Brann’s Emotes':'Emote Collection'} · ${E((KITS[k]&&KITS[k].name)||k)}</h3><div style="color:#9ab">Click an owned emote to put it on (or take it off) your wheel (8 slots). ✦ ${stars} stars. Hold <b>T</b> in play to use the wheel${typeof NET!=='undefined'?'; in Multiplayer everyone nearby sees it':''}.</div><div class="gr">${L.map(m=>{const o=owns(m),on=eq.includes(m.id),price=m.src.startsWith('s:')?+m.src.slice(2):0;return`<div class="it ${on?'eq':''} ${o?'':'lk'}" data-id="${m.id}"><b>${m.icon}</b>${E(m.n)}${m.who!=='all'?' <small style="color:#ffe6a0">signature</small>':''}<span class="s">${o?(on?'On your wheel':'Owned'):srcT(m)}</span>${!o&&price?`<button data-buy="${m.id}" ${stars<price?'disabled':''}>Buy ✦ ${price}</button>`:''}</div>`}).join('')}</div>`;
+ bx.innerHTML=`<button class="x" id="b4emx">×</button><h3>${shop?'Quartermaster Brann’s Emotes':'Emote Collection'} · ${E((KITS[k]&&KITS[k].name)||k)}</h3><div style="color:#9ab">Click an owned emote to put it on (or take it off) your wheel (8 slots). ✦ ${stars} stars. Hold <b>${window.NCM_BIND?NCM_BIND.label('emote'):'G'}</b> in play to use the wheel${typeof NET!=='undefined'?'; in Multiplayer everyone nearby sees it':''}.</div><div class="gr">${L.map(m=>{const o=owns(m),on=eq.includes(m.id),price=m.src.startsWith('s:')?+m.src.slice(2):0;return`<div class="it ${on?'eq':''} ${o?'':'lk'}" data-id="${m.id}"><b>${m.icon}</b>${E(m.n)}${m.who!=='all'?' <small style="color:#ffe6a0">signature</small>':''}<span class="s">${o?(on?'On your wheel':'Owned'):srcT(m)}</span>${!o&&price?`<button data-buy="${m.id}" ${stars<price?'disabled':''}>Buy ✦ ${price}</button>`:''}</div>`}).join('')}</div>`;
  PAN.classList.add('on');$('b4emx').onclick=()=>PAN.classList.remove('on');PAN.onclick=e=>{if(e.target===PAN)PAN.classList.remove('on')};
  bx.querySelectorAll('[data-buy]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const m=EMI[b.dataset.buy],price=+m.src.slice(2);if((PROG._stars||0)<price)return;PROG._stars-=price;D.own[m.id]=1;try{saveProg();toast('Bought <b>'+E(m.n)+'</b>. It is on your collection: add it to your wheel.','good');updateHud&&updateHud()}catch(e){}openColl(shop)});
  bx.querySelectorAll('.it').forEach(el=>el.onclick=()=>{const m=EMI[el.dataset.id];if(!owns(m))return;let w=wheelOf(k).slice();if(w.includes(m.id))w=w.filter(x=>x!==m.id);else{if(w.length>=8){try{toast('Your wheel is full (8). Take one off first.','bad')}catch(e){}return}w.push(m.id)}D.eq[k]=w;try{saveProg()}catch(e){}openColl(shop)})}

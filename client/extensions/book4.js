@@ -386,7 +386,7 @@ const neonB=c=>new THREE.MeshBasicMaterial({color:c});
 /* the sky galleon: a walkable deck, three masts of patched sails, caged motor-fans on outriggers, a boiler and stack */
 MK.galleon=o=>{o=o||{};const G=new THREE.Group(),wd=std(0x5a3a22,{roughness:.8}),dk=std(0x8a6a44,{roughness:.85}),pm=brass(),cl=std(0xd8cfb8,{roughness:.9}),cl2=std(0x9a3a3a,{roughness:.9}),gl=neonB(PAL.sky),ng=neonB(PAL.neon),em=ember();const L=22;
  for(let i=0;i<5;i++){const w=5.6-i*.9,h=.8;G.add(B(Bx(L-i*2.2,h,w),i%2?wd:std(0x4a3020),0,-i*h,0))}G.add(B(Co(1.7,3.6,4),wd,L/2+1.4,-.3,0,0,PI/4,-PI/2),B(Cy(.08,.08,4,6),std(PAL.brass),L/2+3.2,1,0,0,0,-1.2));
- G.add(B(Bx(L,.12,5.4),dk,0,.46,0));for(const sd of[-1,1]){G.add(B(Bx(L,.5,.12),wd,0,.75,sd*2.7),B(Bx(L,.06,.14),pm,0,1.02,sd*2.7),B(Bx(L,.04,.04),gl,0,.5,sd*2.78));for(let i=0;i<7;i++)G.add(B(Cy(.16,.2,.8,8),obs(),-7+i*2.3,.2,sd*2.85,PI/2))}
+ G.add(B(Bx(L,.12,5.4),dk,0,.47,0));for(const sd of[-1,1]){G.add(B(Bx(L,.5,.12),wd,0,.75,sd*2.7),B(Bx(L,.06,.14),pm,0,1.02,sd*2.7),B(Bx(L,.04,.04),gl,0,.5,sd*2.78));for(let i=0;i<7;i++)G.add(B(Cy(.16,.2,.8,8),obs(),-7+i*2.3,.2,sd*2.85,PI/2))}
  G.add(B(Bx(5,1.6,5.4),wd,-L/2+2.6,1.2,0),B(Bx(5,.12,5.4),dk,-L/2+2.6,2.05,0),B(Bx(4,1,5.2),wd,L/2-2.5,1,0),B(Bx(4,.12,5.2),dk,L/2-2.5,1.55,0));
  for(let i=0;i<5;i++)G.add(B(Bx(.5,.12,1.4),dk,-L/2+5.3+i*.3,.6+i*.3,0));
  const wheel=new THREE.Group();wheel.position.set(-L/2+3.5,2.6,0);G.add(wheel);wheel.add(B(Tr(.45,.05,5,16),pm,0,0,0,0,PI/2),B(Cy(.04,.04,.9,6),pm,0,-.5,0));
@@ -582,7 +582,7 @@ MK.chportal=o=>{o=o||{};const n=o.n||22,c=o.c||PAL.sky,G=new THREE.Group(),s=sto
  const sw=new THREE.Group();sw.position.y=3.4;G.add(sw);for(let i=0;i<14;i++){const m=B(Bx(.12,.12,.12),neonB(i%2?c:0xffffff),0,0,0);sw.add(m)}
  const lab=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3),textTex(ROM[n]||String(n),'#'+c.toString(16).padStart(6,'0')));lab.position.set(0,6.6,.1);G.add(lab);const lab2=lab.clone();lab2.rotation.y=PI;lab2.position.z=-.1;G.add(lab2);
  outlineify(G);addTick(G,t=>{disc.material.opacity=.35+Math.sin(t*3)*.12;sw.children.forEach((m,i)=>{const a=t*1.6+i/14*TAU;m.position.set(Math.cos(a)*1.6,Math.sin(a)*2.5,0)})});G.userData.parts={prop:1};return G};
-MK.sunwell=()=>{const G=new THREE.Group(),s=stoneM(0x8a7a6a),pm=std(PAL.copper,{metalness:.6});G.add(B(Cy(2.4,2.8,1.2,16),s,0,.6,0),B(Cy(1.8,1.8,.1,16),new THREE.MeshBasicMaterial({color:0xffd27a}),0,1.15,0),halo(0xffd27a,4,0,1.4,0,.5));
+MK.sunwell=()=>{const G=new THREE.Group(),s=stoneM(0x8a7a6a),pm=std(PAL.copper,{metalness:.6});G.add(B(Cy(2.4,2.8,1.2,16),s,0,.6,0),B(Cy(1.8,1.8,.1,16),new THREE.MeshBasicMaterial({color:0xffd27a}),0,1.19,0),halo(0xffd27a,4,0,1.4,0,.5));
  for(let i=0;i<8;i++){const a=i/8*TAU;G.add(B(Bx(.4,1.8,.4),s,Math.cos(a)*2.6,.9,Math.sin(a)*2.6))}for(const sx of[-1,1])G.add(B(Bx(.2,3.4,.2),pm,sx*1.9,1.7,0));G.add(B(Bx(4,.2,.2),pm,0,3.4,0),B(Cy(.02,.02,2.1,4),std(0x3a3a3a),0,2.3,0),B(Cy(.3,.25,.5,8),pm,0,1.4,0));
  outlineify(G);G.userData.parts={prop:1};return G};
 MK.watchtower=()=>{const G=new THREE.Group(),s=stoneM(0x7a6a5a),wd=std(0x5a3a22),pm=std(PAL.copper,{metalness:.6});G.add(B(Cy(1.8,2.2,7,8),s,0,3.5,0),B(Cy(2.3,2.3,.4,8),wd,0,7.2,0));for(let i=0;i<8;i++){const a=i/8*TAU;G.add(B(Bx(.5,.9,.5),s,Math.cos(a)*2,7.8,Math.sin(a)*2))}
@@ -1155,6 +1155,8 @@ Object.assign(H.MOODS,{
 let SKYG=null,SKYT=[];
 const cloudTex=(()=>{let t=null;return()=>{if(t)return t;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');for(let i=0;i<40;i++){const px=Math.random()*128,py=Math.random()*128,r=10+Math.random()*30,g=x.createRadialGradient(px,py,1,px,py,r);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
  t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}})();
+/* the lowest floor anyone can stand on in this scene (terrain below -50 is open sky) */
+function b4FloorMin(){let m=0;try{const T=RT.terr,w=(S.w||112)/2,d=(S.d||200)/2;for(let x=-w;x<=w;x+=4)for(let z=-d;z<=d;z+=4){const h=T.H(x,z);if(h>-50&&h<m)m=h}}catch(e){}return m}
 function buildSky(kind){SKYT=[];const G=new THREE.Group();G.userData.noBatch=1;G.userData.noPick=1;const W=(S.w||112)+400,D=(S.d||200)+400;
  const shade=kind==='undersky',inside=kind==='archive';
  if(!inside){/* the cloud sea far below (or, under the kingdom, the cloud ceiling far above) */
@@ -1163,7 +1165,13 @@ function buildSky(kind){SKYT=[];const G=new THREE.Group();G.userData.noBatch=1;G
   const sea2=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshBasicMaterial({color:shade?0x1a1620:(kind==='skydusk'?0xffb0c8:0xdfe8f8),transparent:true,opacity:shade?.9:1,fog:true}));sea2.rotation.x=shade?PI/2:-PI/2;sea2.position.y=shade?70:-22;G.add(sea2);
   SKYT.push(dt=>{tex.offset.x+=dt*.004;tex.offset.y+=dt*.0016});
   /* puffs: big soft cloud banks below and around */
-  if(!shade){const n=OPT&&OPT.fx===0?10:26;for(let i=0;i<n;i++){const p=B4M.cloudPuff?B4M.cloudPuff(8+Math.random()*10):null;if(!p)break;const a=Math.random()*TAU,d=40+Math.random()*120;p.position.set(Math.sin(a)*d*.6,-12+Math.random()*10,Math.cos(a)*d);p.scale.multiplyScalar(1.5+Math.random()*1.5);G.add(p);const sp=.4+Math.random()*.8;SKYT.push(dt=>{p.position.x+=dt*sp;if(p.position.x>W/2)p.position.x=-W/2})}}}
+  /* They rise out of the cloud sea but always stay below the lowest floor you can walk on, so they frame the islands without
+     ever filling the camera. A puff the camera drops into (a fall off the edge) hides until the camera is clear of it. */
+  if(!shade){const fl=b4FloorMin(),cap=Math.min(-11,fl-5),n=OPT&&OPT.fx===0?10:26;
+   for(let i=0;i<n;i++){const r=6+Math.random()*7,s=1.2+Math.random()*.9,p=B4M.cloudPuff?B4M.cloudPuff(r,i+11):null;if(!p)break;const R=r*s,top=cap-Math.random()*7;
+    const a=Math.random()*TAU,d=40+Math.random()*120;p.scale.multiplyScalar(s);p.position.set(Math.sin(a)*d*.6,top-1.35*R,Math.cos(a)*d);p.userData.R=R;p.userData.noBatch=1;G.add(p);
+    const sp=.4+Math.random()*.8;SKYT.push(dt=>{p.position.x+=dt*sp;if(p.position.x>W/2)p.position.x=-W/2;
+     const c=CAM.position,dx=c.x-p.position.x,dz=c.z-p.position.z;p.visible=!(c.y<top+3&&dx*dx+dz*dz<(2.3*R)*(2.3*R))})}}}
  /* the far kingdom: distant islands, pillars, ships drifting by */
  if(!inside){const far=shade?[]:[['island2',{r:14,seed:3}],['skypillar',{}],['island2',{r:10,seed:9,hell:1}],['minaret',{}],['monolith',{}],['island2',{r:12,seed:5,fall:1}]];
   far.forEach(([k,o],i)=>{try{const m=mkModel(k,o);const a=(i/far.length)*TAU+.4,d=150+(i%3)*40;m.position.set(Math.sin(a)*d,(k==='island2'?20:-30)+(i%2)*14,Math.cos(a)*d);m.scale.multiplyScalar(k==='island2'?1.6:2.2);G.add(m)}catch(e){}});
@@ -1200,7 +1208,12 @@ const onTick=f=>TICKS.push(f),onClear=f=>CLEARS.push(f);
 {const _u=updKit2;updKit2=function(dt){const r=_u.apply(this,arguments);try{if(playOn){dwTick(dt);if(inB4()){windTick(dt);skyTick(dt);edgeFalls()}for(const f of TICKS)try{f(dt)}catch(e){console.warn('[b4 tick]',e)}}}catch(e){console.warn('[b4]',e)}return r}}
 {const _c=clearKitFx;clearKitFx=function(){try{dwClear();windClear();for(const f of CLEARS)try{f()}catch(e){}}catch(e){}return _c.apply(this,arguments)}}
 /* each Book IV scene builds its sky when play begins */
-{const _bp=beginPlay;beginPlay=function(o){const r=_bp.apply(this,arguments);try{SKYG=null;SKYT=[];if(inB4()){buildSky(S.b4env||'skyday');for(const f of B4BEGIN)try{f()}catch(e){console.warn('[b4 begin]',e)}}}catch(e){console.warn('[b4 sky]',e)}return r}}
+/* Bright sky scenes (white cloudstone under an open sky) bloomed into a white haze with the default bright-pass, so the
+   sky moods raise the bloom threshold and soften its strength; every other scene keeps the player's own settings. */
+const B4GLOW={skyday:1,skydusk:1,skygale:1,grace:1};
+function b4Post(){try{const on=inB4()&&B4GLOW[S.b4env||'skyday'];post.cfg.thr=on?1.2:.8;post.cfg.bloom=OPT.bloom*(on?.6:1)}catch(e){}}
+{const _ao=applyOpt;applyOpt=function(){const r=_ao.apply(this,arguments);b4Post();return r}}
+{const _bp=beginPlay;beginPlay=function(o){const r=_bp.apply(this,arguments);b4Post();try{SKYG=null;SKYT=[];if(inB4()){buildSky(S.b4env||'skyday');for(const f of B4BEGIN)try{f()}catch(e){console.warn('[b4 begin]',e)}}}catch(e){console.warn('[b4 sky]',e)}return r}}
 const B4BEGIN=[];
 
 /* ---- g2_enemies.js ---- */
@@ -1712,22 +1725,24 @@ Object.assign(H.PALS,{
  crown:{n:'The Crown Minaret',acc:0xffe6a0,acc2:0xff4fd8,roof:0xf2ead8,wall:0xe8e2d4,wood:0x6a4428,stone:0xb0a89c,glow:0xffe6a0,sky:0x5a6ab8},
  caelifex:{n:'Caelifex',acc:0x5ad8ff,acc2:0xff4fd8,roof:0xf2ead8,wall:0xa8a0a8,wood:0x6a4428,stone:0x9a94a0,glow:0x5ad8ff,sky:0x5a7ac8}});
 
+/* flat layers laid on a surface (deck plates, mosaics, inlays) get a depth bias by layer so they never flicker against it */
+function decal(m,k){const t=Array.isArray(m.material)?m.material:[m.material];for(const x of t)if(x){x.polygonOffset=true;x.polygonOffsetFactor=-k;x.polygonOffsetUnits=-4*k}return m}
 /* ---------- procedural props of the kingdom (brass, cloudstone, obsidian and neon; never quite matched) ---------- */
 function mkRail(){const g=new THREE.Group(),b=MB.brass(),n=basM(0x5ad8ff);for(const x of[-1.9,0,1.9])g.add(B(Cy(.08,.1,1.1,6),b,x,.55,0));g.add(B(Bx(4,.08,.12),b,0,1.08,0),B(Bx(4,.05,.06),n,0,.6,0),B(Bx(4,.1,.2),MB.stone(),0,.05,0));for(const x of[-1,1])g.add(B(Cy(.03,.03,.9,4),b,x,.55,0));return OL(g)}
 function mkLamp(){const g=new THREE.Group(),b=MB.brass();g.add(B(Cy(.1,.16,3.6,6),b,0,1.8,0),B(Bx(.9,.08,.08),b,.3,3.5,0),B(Oc(.2),basM(0x5ad8ff),.65,3.25,0),halo(0x5ad8ff,2.4,.65,3.25,0,.7),B(Tr(.18,.03,4,10),b,.65,3.25,0,PI/2));return OL(g)}
 function mkBanner(){const g=new THREE.Group(),b=MB.brass();g.add(B(Cy(.07,.09,5,6),b,0,2.5,0),B(Bx(1.2,1.8,.05),stdM(0x8a1f3a),0,3.6,.1),B(Bx(1.24,.12,.08),b,0,4.55,.1),B(Oc(.24),basM(0xffc35a),0,5.2,0));const e=B(Bx(.5,.3,.06),b,0,3.7,.14);g.add(e);return OL(g)}
 function mkStatue(){const g=new THREE.Group(),st=MB.stone();g.add(B(Bx(2,1,2),st,0,.5,0),B(Bx(2.2,.15,2.2),MB.brass(),0,1.05,0));try{const s=mkModel('legionary');s.traverse(o=>{if(o.isMesh&&!o.userData.hull&&o.material&&!o.material.isMeshBasicMaterial)o.material=st});s.position.y=1.1;s.scale.setScalar(1.3);g.add(s)}catch(e){}return OL(g)}
-function mkArch(){const g=new THREE.Group(),b=MB.brass(),s=MB.cloud();for(const x of[-3.4,3.4])g.add(B(Bx(.8,5,.8),s,x,2.5,0),B(Bx(1,.2,1),b,x,5.05,0));g.add(B(Bx(7.6,.6,.8),s,0,5.4,0),B(Bx(7.8,.08,.9),basM(0xff4fd8),0,5.1,0));const gr=B4M.gear?B4M.gear(.8,.12,10,b):null;if(gr){gr.position.set(0,5.9,.45);g.add(gr)}return OL(g)}
+function mkArch(){const g=new THREE.Group(),b=MB.brass(),s=MB.cloud();for(const x of[-3.4,3.4])g.add(B(Bx(.8,5,.8),s,x,2.5,0),B(Bx(1,.2,1),b,x,4.98,0));g.add(B(Bx(7.6,.6,.8),s,0,5.4,0),B(Bx(7.8,.08,.9),basM(0xff4fd8),0,5.04,0));const gr=B4M.gear?B4M.gear(.8,.12,10,b):null;if(gr){gr.position.set(0,5.9,.45);g.add(gr)}return OL(g)}
 /* the underside of a floating room: a rough slab of cloudstone, a cone of rock, hanging pipes and a pillar into the clouds */
-function mkUnder(d){const w=(d&&d.w)||30,l=(d&&d.len)||30,hell=d&&d.hell,g=new THREE.Group(),rk=hell?MB.dark():MB.rock(),cs=hell?MB.obs():MB.cloud(),gl=basM(hell?0xff6a2a:0x5ad8ff);
- g.add(B(Bx(w+.4,1.2,l+.4),cs,0,-.62,0),B(Bx(w+.6,.12,l+.6),MB.brass(),0,-.08,0));const sh=new THREE.Mesh(new THREE.CylinderGeometry(1,.15,1,7,1),rk);sh.scale.set(w*.55,Math.min(w,l)*.9,l*.55);sh.position.y=-1.2-Math.min(w,l)*.45;g.add(sh);
+function mkUnder(d){const w=(d&&d.w)||30,l=(d&&d.len)||30,hell=d&&d.hell,g0=new THREE.Group(),g=new THREE.Group();g0.add(g);if(d&&d.tilt)g.rotation.x=-Math.atan(d.tilt);const rk=hell?MB.dark():MB.rock(),cs=hell?MB.obs():MB.cloud(),gl=basM(hell?0xff6a2a:0x5ad8ff);
+ g.add(B(Bx(w+.4,1.2,l+.4),cs,0,-.74,0),B(Bx(w+.6,.12,l+.6),MB.brass(),0,-.36,0));const sh=new THREE.Mesh(new THREE.CylinderGeometry(1,.15,1,7,1),rk);sh.scale.set(w*.55,Math.min(w,l)*.9,l*.55);sh.position.y=-1.2-Math.min(w,l)*.45;g.add(sh);
  const rn=H.rngS?H.rngS(Math.round(w*7+l)):Math.random;for(let i=0;i<8;i++){const x=(rn()-.5)*w*.8,z=(rn()-.5)*l*.8,L=3+rn()*8;g.add(B(Cy(.15,.15,L,6),MB.brass(),x,-1.2-L/2,z),B(Sp(.22,6),gl,x,-1.2-L,z))}
  for(let i=0;i<4;i++){const x=(rn()-.5)*w*.6,z=(rn()-.5)*l*.6;g.add(B(Bx(.06,.06,1.2),gl,x,-1.25,z))}
- if(!d||!d.nopillar)g.add(B(Cy(2.2,2.8,40,10),MB.stone(),0,-1.2-Math.min(w,l)*.6-20,0),B(Tr(2.4,.15,4,20),basM(0x5ad8ff),0,-14,0,PI/2));return g}
+ if(!d||!d.nopillar)g.add(B(Cy(2.2,2.8,40,10),MB.stone(),0,-1.2-Math.min(w,l)*.6-20,0),B(Tr(2.4,.15,4,20),basM(0x5ad8ff),0,-14,0,PI/2));return g0}
 /* a ship around a deck room: hull below, motorised fans on outriggers, bow, stern castle and smokestacks beyond the room's ends */
 function mkShip(d){const w=(d&&d.w)||16,l=(d&&d.len)||40,war=d&&d.style==='war',g=new THREE.Group(),wd=war?stdM(0x3a4258,{metalness:.5,roughness:.4}):MB.wood(),dk=war?stdM(0x4a4a58):stdM(0x8a6a44,{roughness:.85}),pm=MB.brass(),gl=basM(war?0xff4fd8:0x5ad8ff),em=basM(0xff6a2a);
- for(let i=0;i<5;i++){const ww=w+1-i*(w/7),hh=1.1;g.add(B(Bx(ww,hh,l+2-i*2.4),i%2?wd:stdM(war?0x2a3040:0x4a3020),0,-.55-i*hh,0))}
- g.add(B(Bx(w+.8,.08,l+1.6),dk,0,-.03,0));for(let i=0;i<Math.floor(l/2.2);i++)g.add(B(Bx(w,.02,.05),stdM(war?0x2a2a34:0x5a4028),0,.005,-l/2+1+i*2.2));
+ for(let i=0;i<5;i++){const ww=w+1-i*(w/7),hh=1.1;g.add(B(Bx(ww,hh,l+2-i*2.4),i%2?wd:stdM(war?0x2a3040:0x4a3020),0,-.68-i*hh,0))}
+ g.add(decal(B(Bx(w+.8,.08,l+1.6),dk,0,.005,0),1));for(let i=0;i<Math.floor(l/2.2);i++)g.add(decal(B(Bx(w,.02,.05),stdM(war?0x2a2a34:0x5a4028),0,.06,-l/2+1+i*2.2),2));
  for(const sd of[-1,1]){g.add(B(Bx(.16,.06,l),gl,sd*(w/2+.5),-.6,0),B(Bx(.1,.06,l),em,sd*(w/2+.4),-2.4,0));
   for(const k of[-.3,.3]){const z=k*l,arm=B(Bx(4,.35,.5),pm,sd*(w/2+2),-.5,z);g.add(arm);const cage=new THREE.Group();cage.position.set(sd*(w/2+4.4),-.5,z);g.add(cage);cage.add(B(Tr(1.8,.12,6,24),pm,0,0,0),B(Cy(.4,.4,1,10),MB.obs(),0,0,0,PI/2));const pr=B4M.propeller(pm,gl,1.5);cage.add(pr);(g.userData.props=g.userData.props||[]).push(pr);try{GR.smoke(cage,0,.4,-.8,0x5a5060,.6,3)}catch(e){}}}
  const bow=new THREE.Group();bow.position.set(0,-w*.32-.3,-l/2-1);g.add(bow);bow.add(B(Co(w*.42,7,4),wd,0,0,-3.4,-PI/2,PI/4),B(Cy(.1,.1,8,6),pm,0,w*.3,-6,-1.1),B(Sp(.5,8),basM(war?0xff4fd8:0x5ad8ff),0,w*.3+.3,-9.6));
@@ -1744,7 +1759,7 @@ function mkWheat(){const g=new THREE.Group(),m=stdM(0xe8c060,{roughness:.9});for
 function mkWindmill(){const g=new THREE.Group(),w=MB.wood(),s=MB.stone();g.add(B(Cy(1.4,2,7,8),s,0,3.5,0),B(Co(1.8,2,8),stdM(0x8a4a2a),0,8,0));const hub=new THREE.Group();hub.position.set(0,6.6,1.7);g.add(hub);for(let i=0;i<4;i++){const a=new THREE.Group();a.rotation.z=i*PI/2;hub.add(a);a.add(B(Bx(.2,5,.1),w,0,2.5,0),B(Bx(1.2,3.6,.05),stdM(0xe8dcc0),.7,3,0))}const an=new THREE.Object3D();an.userData.anim=(o,t)=>{hub.rotation.z=t*.6};g.add(an);return OL(g)}
 function mkFarm(){const g=new THREE.Group(),w=MB.wood();g.add(B(Bx(5,3,4),stdM(0xd8c8a8),0,1.5,0),B(Co(3.8,2.4,4),stdM(0x8a4a2a),0,4.2,0,0,PI/4),B(Bx(1,1.8,.1),w,0,.9,2.02),B(Bx(.8,.7,.1),basM(0xffd27a),1.6,1.8,2.02));return OL(g)}
 function mkGatehouse(){const g=new THREE.Group(),s=MB.cloud(),b=MB.brass();for(const x of[-4.5,4.5]){g.add(B(Bx(3,9,3),s,x,4.5,0),B(Co(2.3,2.6,4),stdM(0x3a4258),x,10.3,0,0,PI/4),B(Bx(3.1,.15,3.1),b,x,9,0),B(Bx(.6,1.2,.05),basM(0x5ad8ff),x,6,1.53))}g.add(B(Bx(6,1.6,2.4),s,0,7.6,0),B(Bx(6.1,.1,2.5),basM(0xff4fd8),0,6.8,0));const gr=B4M.gear(1,.15,12,b);gr.position.set(0,8.4,1.25);g.add(gr);return OL(g)}
-function mkLedger(){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xff4fd8,transparent:true,opacity:.35,depthWrite:false});for(let i=0;i<5;i++){g.add(B(Bx(6,.02,.06),m,0,.03,-2.4+i*1.2));g.add(B(Bx(.06,.02,6),m,-2.4+i*1.2,.03,0))}for(let i=0;i<6;i++)g.add(B(Bx(.3,.02,.3),basM(0xffc35a),(Math.random()-.5)*5,.04,(Math.random()-.5)*5));return g}
+function mkLedger(){const g=new THREE.Group(),m=decal({material:new THREE.MeshBasicMaterial({color:0xff4fd8,transparent:true,opacity:.35,depthWrite:false})},2).material;for(let i=0;i<5;i++){g.add(B(Bx(6,.02,.06),m,0,.03,-2.4+i*1.2));g.add(B(Bx(.06,.02,6),m,-2.4+i*1.2,.03,0))}for(let i=0;i<6;i++)g.add(decal(B(Bx(.3,.02,.3),basM(0xffc35a),(Math.random()-.5)*5,.07,(Math.random()-.5)*5),3));return g}
 function mkLiftPad(){const g=mkModel('lift');return g}
 const PROPS4=[
  ['b4rail','Sky Rail','A brass balustrade at the edge of the open sky.',()=>mkRail(),[B_(0,0,4,.3,1.15)]],
@@ -1763,12 +1778,26 @@ const PROPS4=[
  ['b4gatehouse','Span Gatehouse','Twin towers over the Pontifex Span.',()=>mkGatehouse(),[B_(-4.5,0,3,3,9),B_(4.5,0,3,3,9)]],
  ['b4ledger','Ledger Floor','The forum floor, ruled like a ledger.',()=>mkLedger(),[]],
  ['b4lift','Rising Pillar','A pillar crown that rises when you stand on it (E).',()=>mkLiftPad(),[]]];
-for(const[id,n,d,fn,col]of PROPS4)H.def(id,'Caelifex',n,d,(M,dd)=>liveify(fn(M,dd||{})),{col});
+/* ---------- camera clarity: props that stand at eye height fade out while they're between the camera and you ---------- */
+const FADEK=new Set(['b4ctree','b4statue','b4banner','b4stormlantern','b4lamp','b4billboard','b4mast','b4sunwell','b4deckcannon','b4dome','b4watchtower','b4skypillar','b4minaret','b4monolith','b4island2','b4zeppelin','b4galleon','b4span','b4column','b4rootpillar']);
+function fadeReady(id,g){if(!FADEK.has(id)||!g)return g;g.traverse(n=>{if(n.isMesh&&n.material&&!Array.isArray(n.material)){const m=n.material.clone();m.userData=Object.assign({},m.userData,{b4op:m.transparent?m.opacity:1,b4tr:m.transparent});m.transparent=true;n.material=m}});g.userData.b4fade=1;return g}
+let FADES=[];
+B4BEGIN.push(()=>{FADES=[];for(const o of S.objs){if(!(FADEK.has(o.k)||o.k==='label'))continue;const g=RT.inst.get(o.id);if(!g)continue;
+  g.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(g);if(box.isEmpty())continue;const mats=[];
+  g.traverse(n=>{const m=n.material;if(!m||Array.isArray(m))return;if(n.isSprite||(m.userData&&m.userData.b4op!==undefined))mats.push([m,m.userData&&m.userData.b4op!==undefined?m.userData.b4op:m.opacity,n])});
+  if(mats.length)FADES.push({box:box.expandByScalar(.3),c:box.getCenter(new THREE.Vector3()),mats,a:1,near:o.k==='label'?7:0})}});
+const _fr=new THREE.Ray(),_fv=new THREE.Vector3(),_fh=new THREE.Vector3();
+onTick(dt=>{if(!FADES.length)return;const c=CAM.position;_fh.set(P.x,P.y+1.3,P.z);_fv.copy(_fh).sub(c);const L=_fv.length();_fr.set(c,_fv.normalize());
+ for(const F of FADES){if(F.box.distanceToPoint(_fh)>30){if(F.a<1){F.a=1;for(const[m,o,n]of F.mats){m.opacity=o;m.depthWrite=true;if(n.userData.hull)n.visible=true}}continue}
+  let hit=F.box.containsPoint(c)||(F.near&&c.distanceTo(F.c)<F.near);if(!hit){const q=_fr.intersectBox(F.box,_fv);hit=!!q&&q.distanceTo(c)<L-.4}
+  const t=hit?.16:1;if(Math.abs(F.a-t)<.01&&F.a===t)continue;F.a+=(t-F.a)*Math.min(1,dt*9);if(Math.abs(F.a-t)<.01)F.a=t;
+  for(const[m,o,n]of F.mats){m.opacity=o*F.a;m.depthWrite=F.a>.95;if(n.userData.hull)n.visible=F.a>.7}}});
+for(const[id,n,d,fn,col]of PROPS4)H.def(id,'Caelifex',n,d,(M,dd)=>fadeReady(id,liveify(fn(M,dd||{}))),{col});
 /* the workshop's own set pieces, as placeable props */
 const WS4=[['skypillar','Sky Pillar',[C_(0,0,2.4,20)]],['minaret','Minaret',[C_(0,0,1.5,19)]],['monolith','Monolith Tower',[B_(0,0,9,4.6,28)]],['forge','Ember Forge',[B_(0,0,6.6,5,11)]],['dome','Observatory Dome',[C_(0,0,3.5,8)]],['mast','Signal Mast',[C_(0,0,.6,17)]],
  ['colonnade','Colonnade',[]],['billboard','Neon Billboard',[C_(0,0,.3,5)]],['column','Column of Victories',[C_(0,0,5,34)]],['pier','Sky Pier',[]],['ctree','Cloud Tree',[C_(0,0,.4,4)]],['sunwell','Sun-well',[C_(0,0,2.6,1.4)]],['watchtower','Watchtower',[C_(0,0,2.1,13)]],
  ['stormlantern','Storm Lantern',[C_(0,0,.2,3.5)]],['deckcannon','Deck Cannon',[B_(0,0,1.6,2.6,1.4)]],['zeppelin','Zeppelin',[]],['galleon','Sky Galleon',[]],['warship','Warship',[]],['island2','Floating Island',[]],['span','Sky Bridge',[]],['dreadnought','Dreadnought',[]]];
-for(const[k,n,col]of WS4)H.def('b4'+k,'Caelifex',n,'From the Caelifex workshop.',(M,d)=>mkModel(k,d||{}),{col});
+for(const[k,n,col]of WS4)H.def('b4'+k,'Caelifex',n,'From the Caelifex workshop.',(M,d)=>fadeReady('b4'+k,mkModel(k,d||{})),{col});
 H.def('b4portal','Caelifex','Chapter Portal','A ring of brass and neon that opens onto a chapter of Book IV.',(M,d)=>mkModel('chportal',{n:(d&&d.n)||22,c:(d&&d.c)||0x5ad8ff}),{col:[C_(-2.4,0,.4,7),C_(2.4,0,.4,7)]});
 
 /* =====================================================================  THE CHAPTERS  ===================================================================== */
@@ -1806,7 +1835,9 @@ for(const id of B4IDS){const c=CHD[id],L=B4L[id],n=c.n;
  const C={id,n,tier:7,book:4,title:c.title,place:c.place,icon:L.icon,accent:L.accent,theme:L.theme,mood:L.mood,ground:L.ground,boss:L.boss,rec:L.rec,pool:POOL4[id].slice(),len:L.len,blurb:c.world.feel+'. '+c.mech[0]+'.',intro:c.intro,outro:c.outro,fx:FX4[L.theme]};
  if(!CHI[id]){CHAPTERS.push(C);CHI[id]=C}
  const segs=[{t:'entry',npc:L.npc.map(x=>x.slice()),w:L.entryShip?20:30,len:L.entryShip?40:26,sky:L.sky||0,ship:L.entryShip||null},COR()];if(L.sky)segs[1].sky=1;
- L.rooms.forEach((r,i)=>{const sy=r.say!=null?sayB(id,r.say,r.say===3?'starr':(i%2?L.ally:'starr')):null;
+ /* objective lines are spoken by this chapter's own cast in turn (its two NPCs and the ally), each in their own portrait */
+ const cast=[...new Set([...(L.npc||[]).map(n=>n[0]),L.ally].filter(Boolean))],cast2=cast.filter(h=>h!=='starr'),CAST=cast2.length?cast2:['starr'];
+ L.rooms.forEach((r,i)=>{const sy=r.say!=null?sayB(id,r.say,CAST[r.say%CAST.length]):null;
   if(r.t==='corr'){const s=COR();if(r.lift)s.lift=1;if(r.sky||L.sky)s.sky=1;segs.push(s);return}
   const o={name:r.name,dress:L.theme,g:(r.g||[]).map(x=>x.slice()),sky:r.sky||L.sky||0,ship:r.ship||null,hz4:r.hz||null};if(r.w)o.w=r.w;if(r.len)o.len=r.len;if(sy)o.say=sy;if(r.n)o.n=r.n;if(r.t==='rift')o.chest=1;
   if(r.t==='boss'){segs.push(Object.assign(BOS({kind:L.boss,hp:L.bossHp,tag:'b'+i,dress:L.theme,say:sy}),{sky:r.sky||L.sky||0,ship:r.ship||null,w:r.w||WID4.boss,len:r.len||LEN4.boss}));return}
@@ -1924,7 +1955,7 @@ function genHub(){const W=208,D=208;
   const n=Math.floor(TAU*i.r/4);for(let k=0;k<n;k++){const a=k/n*TAU;if(mouths.some(m=>Math.abs(angd(a,m))<(4.2/i.r)))continue;A('b4rail',i.x+Math.sin(a)*(i.r-.4),i.z+Math.cos(a)*(i.r-.4),{r:a})}}
  /* bridges: rails both sides, a slab beneath, lamps at each end */
  for(const b of bridges){const dx=b.B.x-b.A.x,dz=b.B.z-b.A.z,L=Math.hypot(dx,dz),a=Math.atan2(dx,dz),ux=dx/L,uz=dz/L;
-  for(let s=b.A.r+1;s<L-b.B.r-1;s+=4){const x=b.A.x+ux*s,z=b.A.z+uz*s;for(const sd of[-1,1])A('b4rail',x+uz*sd*(b.w/2-.2),z-ux*sd*(b.w/2-.2),{r:a+PI/2});A('b4under',x,z,{r:a,d:{w:b.w,len:4.4,nopillar:1}})}
+  for(let s=b.A.r+1;s<L-b.B.r-1;s+=4){const x=b.A.x+ux*s,z=b.A.z+uz*s;for(const sd of[-1,1])A('b4rail',x+uz*sd*(b.w/2-.2),z-ux*sd*(b.w/2-.2),{r:a+PI/2});A('b4under',x,z,{r:a,d:{w:b.w,len:4.4,nopillar:1,tilt:(b.B.h-b.A.h)/Math.max(1,L-b.A.r-b.B.r)}})}
   for(const s of[b.A.r+1.5,L-b.B.r-1.5]){const x=b.A.x+ux*s,z=b.A.z+uz*s;for(const sd of[-1,1])A('b4lamp',x+uz*sd*(b.w/2+.2),z-ux*sd*(b.w/2+.2),{r:a})}}
  /* the ships: hull, masts, gangplank rails */
  for(const d of DECKS){const cx=(d.x0+d.x1)/2,cz=(d.z0+d.z1)/2,w=d.ax==='z'?d.x1-d.x0:d.z1-d.z0,l=d.ax==='z'?d.z1-d.z0:d.x1-d.x0,r=d.ax==='z'?PI:PI/2;
@@ -1957,18 +1988,18 @@ function genHub(){const W=208,D=208;
  return sc}
 /* a round island underside (the hub's islands) */
 function mkIsle(d){const r=(d&&d.r)||20,hell=d&&d.hell,g=new THREE.Group(),rk=hell?MB.dark():MB.rock(),cs=hell?MB.obs():MB.cloud(),gl=basM(hell?0xff6a2a:0x5ad8ff);
- g.add(B(Cy(r+.3,r+.1,1.4,32),cs,0,-.72,0),B(Tr(r+.25,.1,4,48),MB.brass(),0,-.06,0,PI/2),B(Tr(r+.32,.06,4,48),gl,0,-.5,0,PI/2));const cone=new THREE.Mesh(new THREE.ConeGeometry(r*.92,r*1.5,9,2),rk);cone.rotation.x=PI;cone.position.y=-1.4-r*.75;g.add(cone);
+ g.add(B(Cy(r+.3,r+.1,1.4,32),cs,0,-.84,0),B(Tr(r+.25,.1,4,48),MB.brass(),0,-.06,0,PI/2),B(Tr(r+.32,.06,4,48),gl,0,-.5,0,PI/2));const cone=new THREE.Mesh(new THREE.ConeGeometry(r*.92,r*1.5,9,2),rk);cone.rotation.x=PI;cone.position.y=-1.4-r*.75;g.add(cone);
  const rn=H.rngS?H.rngS(Math.round(r*13)):Math.random;for(let i=0;i<10;i++){const a=rn()*TAU,dd=rn()*r*.7,L=3+rn()*9;g.add(B(Cy(.16,.16,L,6),MB.brass(),Math.sin(a)*dd,-1.5-L/2,Math.cos(a)*dd),B(Sp(.25,6),gl,Math.sin(a)*dd,-1.5-L,Math.cos(a)*dd))}
  if(!hell)for(let i=0;i<5;i++){const a=rn()*TAU;const p=B4M.cloudPuff(4+rn()*3,i+1);p.position.set(Math.sin(a)*r*.8,-r*.9-rn()*4,Math.cos(a)*r*.8);g.add(p)}
  if(d&&d.fall)for(let i=0;i<12;i++){const a=rn()*TAU,L=4+rn()*10;g.add(B(Cy(.05,.05,L,4),stdM(0x5a8a3a),Math.sin(a)*(r-.5),-L/2,Math.cos(a)*(r-.5)))}
  g.add(B(Cy(r*.16,r*.2,60,10),MB.stone(),0,-30-r*.8,0),B(Tr(r*.18,.2,4,20),basM(0x5ad8ff),0,-18,0,PI/2));if(hell)try{GR.cracks(g,10,r*.9,-6,-1,31)}catch(e){}return g}
 /* plaza mosaics: concentric bands, radial spokes and neon inlay laid into the island floors */
 function mkPlaza(d){const r=(d&&d.r)||14,hell=d&&d.hell,g=new THREE.Group();const a=hell?0x3a2a30:0xc8c0b0,b=hell?0x5a3a30:0x8a8290,n=hell?0xff6a2a:0x5ad8ff,pm=MB.brass();
- const ring=(r0,r1,c,y)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,48),stdM(c,{roughness:.8}));m.rotation.x=-PI/2;m.position.y=y||.02;g.add(m)};
- ring(r*.92,r,a,.02);ring(r*.6,r*.66,b,.025);ring(r*.3,r*.34,b,.025);const inl=new THREE.Mesh(new THREE.RingGeometry(r*.78,r*.8,64),basM(n));inl.rotation.x=-PI/2;inl.position.y=.03;g.add(inl);
- for(let i=0;i<12;i++){const t=i/12*TAU,sp=B(Bx(.18,.03,r*.55),i%3?stdM(b):pm,Math.sin(t)*r*.62,.03,Math.cos(t)*r*.62);sp.rotation.y=t;g.add(sp)}
- const core=new THREE.Mesh(new THREE.CircleGeometry(r*.28,32),stdM(hell?0x2a1a20:0xe8e0d0,{roughness:.6}));core.rotation.x=-PI/2;core.position.y=.028;g.add(core);
- const star=new THREE.Mesh(new THREE.RingGeometry(r*.12,r*.14,6),basM(hell?0xffb347:0xffe6a0));star.rotation.x=-PI/2;star.position.y=.035;g.add(star);
+ const ring=(r0,r1,c,y)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,48),stdM(c,{roughness:.8}));m.rotation.x=-PI/2;m.position.y=y||.03;g.add(decal(m,1))};
+ ring(r*.92,r,a,.03);ring(r*.6,r*.66,b,.05);ring(r*.3,r*.34,b,.05);const inl=new THREE.Mesh(new THREE.RingGeometry(r*.78,r*.8,64),basM(n));inl.rotation.x=-PI/2;inl.position.y=.095;g.add(decal(inl,3));
+ for(let i=0;i<12;i++){const t=i/12*TAU,sp=B(Bx(.18,.03,r*.55),i%3?stdM(b):pm,Math.sin(t)*r*.62,.065,Math.cos(t)*r*.62);sp.rotation.y=t;g.add(decal(sp,2))}
+ const core=new THREE.Mesh(new THREE.CircleGeometry(r*.28,32),stdM(hell?0x2a1a20:0xe8e0d0,{roughness:.6}));core.rotation.x=-PI/2;core.position.y=.05;g.add(decal(core,1));
+ const star=new THREE.Mesh(new THREE.RingGeometry(r*.12,r*.14,6),basM(hell?0xffb347:0xffe6a0));star.rotation.x=-PI/2;star.position.y=.11;g.add(decal(star,4));
  if(hell)try{GR.cracks(g,8,r*.5,.02,.04,17)}catch(e){}return g}
 H.def('b4plaza','Caelifex','Plaza Mosaic','Inlaid bands and neon in an island floor.',(M,d)=>mkPlaza(d||{}),{col:[]});
 H.def('b4isle','Caelifex','Island Underside (round)','The cloudstone underside of a floating island.',(M,d)=>liveify(mkIsle(d||{})),{col:[]});
@@ -1976,6 +2007,10 @@ H.def('b4isle','Caelifex','Island Underside (round)','The cloudstone underside o
 function npcModel(key,name,title){const g=mkModel(key);rigUp(g);try{const pl=npcPlate(name,title,'#ffc94a');pl.position.set(0,2.75,0);pl.material.depthTest=false;pl.renderOrder=20;g.add(pl)}catch(e){}
  const a=new THREE.Object3D();a.userData.anim=(o,t)=>{const R=g.userData.rig;if(R&&R.body)R.body.position.y=(R.o?R.o.by0:R.body.position.y)+Math.sin(t*1.8)*.012;if(typeof playOn!=='undefined'&&playOn){const dx=P.x-g.position.x,dz=P.z-g.position.z;if(dx*dx+dz*dz<400)g.rotation.y=Math.atan2(dx,dz)}};g.add(a);return g}
 const NPC4=Object.fromEntries((B4D.NPCS||[]).map(n=>[n.key,n]));
+/* portraits: the kingdom's own people (Herald Signa, Ilsabet, Brann) show their own model in every dialogue frame, not Starr's */
+{const _ht=heroThumb;heroThumb=function(k){if(typeof k==='string'&&k.startsWith('b4:')){try{thumbInit();const g=mkModel(k.slice(3));g.rotation.y=.55;return thumbOf(g,240)}catch(e){console.warn('[b4 portrait]',e)}}return _ht.apply(this,arguments)}}
+{const _ss=storySay;storySay=function(hero,name,text,talk){if(!name&&typeof hero==='string'&&hero.startsWith('b4:')){const n=NPC4[hero.slice(3)];if(n)name=n.name}return _ss.call(this,hero,name,text,talk)}}
+{const _to=talkOpen;talkOpen=function(o){const r=_to.apply(this,arguments);try{const h=o&&o.d&&o.d.hero;if(TK&&TK.o===o&&typeof h==='string'&&h.startsWith('b4:')){const th=(typeof HTH!=='undefined'&&HTH[h])||heroThumb(h);if(typeof HTH!=='undefined')HTH[h]=th;const el=document.querySelector('#talk .nt-p');if(el)el.innerHTML=th?'<img src="'+th+'">':''}}catch(e){console.warn('[b4 talk portrait]',e)}return r}}
 H.def('b4npc','Caelifex','Caelifex Citizen','A person of the kingdom.',(M,d)=>{const n=NPC4[(d&&d.who)||'brann']||{name:'Citizen',title:''};return npcModel((d&&d.who)||'brann',n.name,n.title||'')},{col:[C_(0,0,.5,2)],dd:{who:'brann'}});
 {const c=CATI.npc;if(c){const mk0=c.make;c.make=(M,d)=>{if(d&&typeof d.hero==='string'&&d.hero.startsWith('b4:')){const k=d.hero.slice(3);try{return npcModel(k,d.name||k,d.title||'')}catch(e){}}return mk0(M,d)}}}
 {const _ni=npcInfo;npcInfo=function(o){const r=_ni.apply(this,arguments);try{if(o&&o.d&&typeof o.d.hero==='string'&&o.d.hero.startsWith('b4:')){r.hireable=false;r.cost=0}}catch(e){}return r}}
@@ -2127,7 +2162,7 @@ try{const A=TRAIN.A;const yard=(H2,id,name,x,z,n)=>{H2.dummies(id,name,x,z,n,{co
 /* ---- g7_emotes.js ---- */
 /* =====================================================================================================
    EMOTES · the Emote Wheel, for every champion in the game.
-   Hold T (or tap 🙂 on phones) to open the wheel: eight slots around the cursor; release over one to play it.
+   Hold G (or tap 🙂 on phones; the key can be changed in 🎮 Controls) to open the wheel: eight slots around the cursor; release over one to play it.
    Moving, attacking, using an ability or getting hit cancels an emote. In Multiplayer the emote plays for everyone nearby
    (it travels with your normal animation sync: no extra traffic).
    Every champion owns the universal emotes (Wave, Bow, Cheer, Sit, Dance) plus Victory and Salute; the Book IV champions also
@@ -2206,20 +2241,20 @@ const BTN=document.createElement('div');BTN.id='b4emo';BTN.textContent='🙂';BT
 const PAN=document.createElement('div');PAN.id='b4emp';PAN.innerHTML='<div class="bx"></div>';document.body.appendChild(PAN);
 let WON=false,WSEL=-1,WLIST=[],WTOUCH=false;
 function wheelOpen(touch){if(!playOn||P.dead||transition)return;WTOUCH=!!touch;WLIST=wheelOf(Hero.key);WSEL=-1;const wr=WEL.querySelector('.wr');const N=8;let h='';for(let i=0;i<N;i++){const a=i/N*TAU-PI/2,x=170+Math.cos(a)*120,y=170+Math.sin(a)*120,m=EMI[WLIST[i]];h+=`<div class="sl ${m?'':'em'}" data-i="${i}" style="left:${x}px;top:${y}px">${m?`<b>${m.icon}</b>${E(m.n)}`:'<b>·</b>empty'}</div>`}
- h+=`<div class="ct">EMOTES<small>${WTOUCH?'Tap one':'Release T over one'}</small><button id="b4emc">⚙ Collection</button></div>`;wr.innerHTML=h;WEL.classList.add('on');WON=true;
+ h+=`<div class="ct">EMOTES<small>${WTOUCH?'Tap one':'Release '+(window.NCM_BIND?NCM_BIND.label('emote'):'G')+' over one'}</small><button id="b4emc">⚙ Collection</button></div>`;wr.innerHTML=h;WEL.classList.add('on');WON=true;
  wr.querySelectorAll('.sl').forEach(el=>{el.onpointerenter=()=>hi(+el.dataset.i);el.onclick=()=>{hi(+el.dataset.i);wheelClose(true)}});$('b4emc').onclick=e=>{e.stopPropagation();wheelClose(false);openColl()};
  WEL.onclick=e=>{if(e.target===WEL)wheelClose(false)}}
 function hi(i){WSEL=i;WEL.querySelectorAll('.sl').forEach(el=>el.classList.toggle('hi',+el.dataset.i===i))}
 function wheelClose(play){if(!WON)return;WON=false;WEL.classList.remove('on');if(play&&WSEL>=0&&WLIST[WSEL])playEmote(WLIST[WSEL])}
 addEventListener('mousemove',e=>{if(!WON||WTOUCH)return;const dx=e.clientX-innerWidth/2,dy=e.clientY-innerHeight/2;if(Math.hypot(dx,dy)<40)return hi(-1);let a=Math.atan2(dy,dx)+PI/2;if(a<0)a+=TAU;hi(Math.round(a/(TAU/8))%8)});
 const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)};
-addEventListener('keydown',e=>{if(e.code!=='KeyT'||e.repeat||typing())return;if(typeof MODE!=='undefined'&&MODE!=='play')return;if(!playOn)return;e.preventDefault();e.stopPropagation();wheelOpen(false)},true);
-addEventListener('keyup',e=>{if(e.code!=='KeyT')return;if(WON&&!WTOUCH){e.preventDefault();wheelClose(true)}},true);
+addEventListener('keydown',e=>{if(e.code!=='KeyG'||e.repeat||typing())return;if(typeof MODE!=='undefined'&&MODE!=='play')return;if(!playOn)return;e.preventDefault();e.stopPropagation();wheelOpen(false)},true);
+addEventListener('keyup',e=>{if(e.code!=='KeyG')return;if(WON&&!WTOUCH){e.preventDefault();wheelClose(true)}},true);
 BTN.addEventListener('click',e=>{e.stopPropagation();WON?wheelClose(false):wheelOpen(true)});
 /* ---------- the collection (and Brann's shop) ---------- */
 function openColl(shop){const k=Hero.key,D=EDATA(),eq=wheelOf(k),L=forHero(k),stars=PROG._stars||0;const bx=PAN.querySelector('.bx');
  const srcT=m=>m.src==='d'?'Default':m.src.startsWith('e:')?('Earned · '+({ch1:'clear Chapter I',lv10:'reach level 10',b4boss:'clear any Book IV chapter'}[m.src.slice(2)]||('clear Book IV · Chapter '+(CHI[m.src.slice(2)]?ROMAN[CHI[m.src.slice(2)].n]:m.src.slice(2))))):('Shop · ✦ '+m.src.slice(2));
- bx.innerHTML=`<button class="x" id="b4emx">×</button><h3>${shop?'Quartermaster Brann’s Emotes':'Emote Collection'} · ${E((KITS[k]&&KITS[k].name)||k)}</h3><div style="color:#9ab">Click an owned emote to put it on (or take it off) your wheel (8 slots). ✦ ${stars} stars. Hold <b>T</b> in play to use the wheel${typeof NET!=='undefined'?'; in Multiplayer everyone nearby sees it':''}.</div><div class="gr">${L.map(m=>{const o=owns(m),on=eq.includes(m.id),price=m.src.startsWith('s:')?+m.src.slice(2):0;return`<div class="it ${on?'eq':''} ${o?'':'lk'}" data-id="${m.id}"><b>${m.icon}</b>${E(m.n)}${m.who!=='all'?' <small style="color:#ffe6a0">signature</small>':''}<span class="s">${o?(on?'On your wheel':'Owned'):srcT(m)}</span>${!o&&price?`<button data-buy="${m.id}" ${stars<price?'disabled':''}>Buy ✦ ${price}</button>`:''}</div>`}).join('')}</div>`;
+ bx.innerHTML=`<button class="x" id="b4emx">×</button><h3>${shop?'Quartermaster Brann’s Emotes':'Emote Collection'} · ${E((KITS[k]&&KITS[k].name)||k)}</h3><div style="color:#9ab">Click an owned emote to put it on (or take it off) your wheel (8 slots). ✦ ${stars} stars. Hold <b>${window.NCM_BIND?NCM_BIND.label('emote'):'G'}</b> in play to use the wheel${typeof NET!=='undefined'?'; in Multiplayer everyone nearby sees it':''}.</div><div class="gr">${L.map(m=>{const o=owns(m),on=eq.includes(m.id),price=m.src.startsWith('s:')?+m.src.slice(2):0;return`<div class="it ${on?'eq':''} ${o?'':'lk'}" data-id="${m.id}"><b>${m.icon}</b>${E(m.n)}${m.who!=='all'?' <small style="color:#ffe6a0">signature</small>':''}<span class="s">${o?(on?'On your wheel':'Owned'):srcT(m)}</span>${!o&&price?`<button data-buy="${m.id}" ${stars<price?'disabled':''}>Buy ✦ ${price}</button>`:''}</div>`}).join('')}</div>`;
  PAN.classList.add('on');$('b4emx').onclick=()=>PAN.classList.remove('on');PAN.onclick=e=>{if(e.target===PAN)PAN.classList.remove('on')};
  bx.querySelectorAll('[data-buy]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const m=EMI[b.dataset.buy],price=+m.src.slice(2);if((PROG._stars||0)<price)return;PROG._stars-=price;D.own[m.id]=1;try{saveProg();toast('Bought <b>'+E(m.n)+'</b>. It is on your collection: add it to your wheel.','good');updateHud&&updateHud()}catch(e){}openColl(shop)});
  bx.querySelectorAll('.it').forEach(el=>el.onclick=()=>{const m=EMI[el.dataset.id];if(!owns(m))return;let w=wheelOf(k).slice();if(w.includes(m.id))w=w.filter(x=>x!==m.id);else{if(w.length>=8){try{toast('Your wheel is full (8). Take one off first.','bad')}catch(e){}return}w.push(m.id)}D.eq[k]=w;try{saveProg()}catch(e){}openColl(shop)})}

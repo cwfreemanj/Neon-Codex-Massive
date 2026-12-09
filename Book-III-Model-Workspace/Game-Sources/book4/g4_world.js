@@ -19,22 +19,24 @@ Object.assign(H.PALS,{
  crown:{n:'The Crown Minaret',acc:0xffe6a0,acc2:0xff4fd8,roof:0xf2ead8,wall:0xe8e2d4,wood:0x6a4428,stone:0xb0a89c,glow:0xffe6a0,sky:0x5a6ab8},
  caelifex:{n:'Caelifex',acc:0x5ad8ff,acc2:0xff4fd8,roof:0xf2ead8,wall:0xa8a0a8,wood:0x6a4428,stone:0x9a94a0,glow:0x5ad8ff,sky:0x5a7ac8}});
 
+/* flat layers laid on a surface (deck plates, mosaics, inlays) get a depth bias by layer so they never flicker against it */
+function decal(m,k){const t=Array.isArray(m.material)?m.material:[m.material];for(const x of t)if(x){x.polygonOffset=true;x.polygonOffsetFactor=-k;x.polygonOffsetUnits=-4*k}return m}
 /* ---------- procedural props of the kingdom (brass, cloudstone, obsidian and neon; never quite matched) ---------- */
 function mkRail(){const g=new THREE.Group(),b=MB.brass(),n=basM(0x5ad8ff);for(const x of[-1.9,0,1.9])g.add(B(Cy(.08,.1,1.1,6),b,x,.55,0));g.add(B(Bx(4,.08,.12),b,0,1.08,0),B(Bx(4,.05,.06),n,0,.6,0),B(Bx(4,.1,.2),MB.stone(),0,.05,0));for(const x of[-1,1])g.add(B(Cy(.03,.03,.9,4),b,x,.55,0));return OL(g)}
 function mkLamp(){const g=new THREE.Group(),b=MB.brass();g.add(B(Cy(.1,.16,3.6,6),b,0,1.8,0),B(Bx(.9,.08,.08),b,.3,3.5,0),B(Oc(.2),basM(0x5ad8ff),.65,3.25,0),halo(0x5ad8ff,2.4,.65,3.25,0,.7),B(Tr(.18,.03,4,10),b,.65,3.25,0,PI/2));return OL(g)}
 function mkBanner(){const g=new THREE.Group(),b=MB.brass();g.add(B(Cy(.07,.09,5,6),b,0,2.5,0),B(Bx(1.2,1.8,.05),stdM(0x8a1f3a),0,3.6,.1),B(Bx(1.24,.12,.08),b,0,4.55,.1),B(Oc(.24),basM(0xffc35a),0,5.2,0));const e=B(Bx(.5,.3,.06),b,0,3.7,.14);g.add(e);return OL(g)}
 function mkStatue(){const g=new THREE.Group(),st=MB.stone();g.add(B(Bx(2,1,2),st,0,.5,0),B(Bx(2.2,.15,2.2),MB.brass(),0,1.05,0));try{const s=mkModel('legionary');s.traverse(o=>{if(o.isMesh&&!o.userData.hull&&o.material&&!o.material.isMeshBasicMaterial)o.material=st});s.position.y=1.1;s.scale.setScalar(1.3);g.add(s)}catch(e){}return OL(g)}
-function mkArch(){const g=new THREE.Group(),b=MB.brass(),s=MB.cloud();for(const x of[-3.4,3.4])g.add(B(Bx(.8,5,.8),s,x,2.5,0),B(Bx(1,.2,1),b,x,5.05,0));g.add(B(Bx(7.6,.6,.8),s,0,5.4,0),B(Bx(7.8,.08,.9),basM(0xff4fd8),0,5.1,0));const gr=B4M.gear?B4M.gear(.8,.12,10,b):null;if(gr){gr.position.set(0,5.9,.45);g.add(gr)}return OL(g)}
+function mkArch(){const g=new THREE.Group(),b=MB.brass(),s=MB.cloud();for(const x of[-3.4,3.4])g.add(B(Bx(.8,5,.8),s,x,2.5,0),B(Bx(1,.2,1),b,x,4.98,0));g.add(B(Bx(7.6,.6,.8),s,0,5.4,0),B(Bx(7.8,.08,.9),basM(0xff4fd8),0,5.04,0));const gr=B4M.gear?B4M.gear(.8,.12,10,b):null;if(gr){gr.position.set(0,5.9,.45);g.add(gr)}return OL(g)}
 /* the underside of a floating room: a rough slab of cloudstone, a cone of rock, hanging pipes and a pillar into the clouds */
-function mkUnder(d){const w=(d&&d.w)||30,l=(d&&d.len)||30,hell=d&&d.hell,g=new THREE.Group(),rk=hell?MB.dark():MB.rock(),cs=hell?MB.obs():MB.cloud(),gl=basM(hell?0xff6a2a:0x5ad8ff);
- g.add(B(Bx(w+.4,1.2,l+.4),cs,0,-.62,0),B(Bx(w+.6,.12,l+.6),MB.brass(),0,-.08,0));const sh=new THREE.Mesh(new THREE.CylinderGeometry(1,.15,1,7,1),rk);sh.scale.set(w*.55,Math.min(w,l)*.9,l*.55);sh.position.y=-1.2-Math.min(w,l)*.45;g.add(sh);
+function mkUnder(d){const w=(d&&d.w)||30,l=(d&&d.len)||30,hell=d&&d.hell,g0=new THREE.Group(),g=new THREE.Group();g0.add(g);if(d&&d.tilt)g.rotation.x=-Math.atan(d.tilt);const rk=hell?MB.dark():MB.rock(),cs=hell?MB.obs():MB.cloud(),gl=basM(hell?0xff6a2a:0x5ad8ff);
+ g.add(B(Bx(w+.4,1.2,l+.4),cs,0,-.74,0),B(Bx(w+.6,.12,l+.6),MB.brass(),0,-.36,0));const sh=new THREE.Mesh(new THREE.CylinderGeometry(1,.15,1,7,1),rk);sh.scale.set(w*.55,Math.min(w,l)*.9,l*.55);sh.position.y=-1.2-Math.min(w,l)*.45;g.add(sh);
  const rn=H.rngS?H.rngS(Math.round(w*7+l)):Math.random;for(let i=0;i<8;i++){const x=(rn()-.5)*w*.8,z=(rn()-.5)*l*.8,L=3+rn()*8;g.add(B(Cy(.15,.15,L,6),MB.brass(),x,-1.2-L/2,z),B(Sp(.22,6),gl,x,-1.2-L,z))}
  for(let i=0;i<4;i++){const x=(rn()-.5)*w*.6,z=(rn()-.5)*l*.6;g.add(B(Bx(.06,.06,1.2),gl,x,-1.25,z))}
- if(!d||!d.nopillar)g.add(B(Cy(2.2,2.8,40,10),MB.stone(),0,-1.2-Math.min(w,l)*.6-20,0),B(Tr(2.4,.15,4,20),basM(0x5ad8ff),0,-14,0,PI/2));return g}
+ if(!d||!d.nopillar)g.add(B(Cy(2.2,2.8,40,10),MB.stone(),0,-1.2-Math.min(w,l)*.6-20,0),B(Tr(2.4,.15,4,20),basM(0x5ad8ff),0,-14,0,PI/2));return g0}
 /* a ship around a deck room: hull below, motorised fans on outriggers, bow, stern castle and smokestacks beyond the room's ends */
 function mkShip(d){const w=(d&&d.w)||16,l=(d&&d.len)||40,war=d&&d.style==='war',g=new THREE.Group(),wd=war?stdM(0x3a4258,{metalness:.5,roughness:.4}):MB.wood(),dk=war?stdM(0x4a4a58):stdM(0x8a6a44,{roughness:.85}),pm=MB.brass(),gl=basM(war?0xff4fd8:0x5ad8ff),em=basM(0xff6a2a);
- for(let i=0;i<5;i++){const ww=w+1-i*(w/7),hh=1.1;g.add(B(Bx(ww,hh,l+2-i*2.4),i%2?wd:stdM(war?0x2a3040:0x4a3020),0,-.55-i*hh,0))}
- g.add(B(Bx(w+.8,.08,l+1.6),dk,0,-.03,0));for(let i=0;i<Math.floor(l/2.2);i++)g.add(B(Bx(w,.02,.05),stdM(war?0x2a2a34:0x5a4028),0,.005,-l/2+1+i*2.2));
+ for(let i=0;i<5;i++){const ww=w+1-i*(w/7),hh=1.1;g.add(B(Bx(ww,hh,l+2-i*2.4),i%2?wd:stdM(war?0x2a3040:0x4a3020),0,-.68-i*hh,0))}
+ g.add(decal(B(Bx(w+.8,.08,l+1.6),dk,0,.005,0),1));for(let i=0;i<Math.floor(l/2.2);i++)g.add(decal(B(Bx(w,.02,.05),stdM(war?0x2a2a34:0x5a4028),0,.06,-l/2+1+i*2.2),2));
  for(const sd of[-1,1]){g.add(B(Bx(.16,.06,l),gl,sd*(w/2+.5),-.6,0),B(Bx(.1,.06,l),em,sd*(w/2+.4),-2.4,0));
   for(const k of[-.3,.3]){const z=k*l,arm=B(Bx(4,.35,.5),pm,sd*(w/2+2),-.5,z);g.add(arm);const cage=new THREE.Group();cage.position.set(sd*(w/2+4.4),-.5,z);g.add(cage);cage.add(B(Tr(1.8,.12,6,24),pm,0,0,0),B(Cy(.4,.4,1,10),MB.obs(),0,0,0,PI/2));const pr=B4M.propeller(pm,gl,1.5);cage.add(pr);(g.userData.props=g.userData.props||[]).push(pr);try{GR.smoke(cage,0,.4,-.8,0x5a5060,.6,3)}catch(e){}}}
  const bow=new THREE.Group();bow.position.set(0,-w*.32-.3,-l/2-1);g.add(bow);bow.add(B(Co(w*.42,7,4),wd,0,0,-3.4,-PI/2,PI/4),B(Cy(.1,.1,8,6),pm,0,w*.3,-6,-1.1),B(Sp(.5,8),basM(war?0xff4fd8:0x5ad8ff),0,w*.3+.3,-9.6));
@@ -51,7 +53,7 @@ function mkWheat(){const g=new THREE.Group(),m=stdM(0xe8c060,{roughness:.9});for
 function mkWindmill(){const g=new THREE.Group(),w=MB.wood(),s=MB.stone();g.add(B(Cy(1.4,2,7,8),s,0,3.5,0),B(Co(1.8,2,8),stdM(0x8a4a2a),0,8,0));const hub=new THREE.Group();hub.position.set(0,6.6,1.7);g.add(hub);for(let i=0;i<4;i++){const a=new THREE.Group();a.rotation.z=i*PI/2;hub.add(a);a.add(B(Bx(.2,5,.1),w,0,2.5,0),B(Bx(1.2,3.6,.05),stdM(0xe8dcc0),.7,3,0))}const an=new THREE.Object3D();an.userData.anim=(o,t)=>{hub.rotation.z=t*.6};g.add(an);return OL(g)}
 function mkFarm(){const g=new THREE.Group(),w=MB.wood();g.add(B(Bx(5,3,4),stdM(0xd8c8a8),0,1.5,0),B(Co(3.8,2.4,4),stdM(0x8a4a2a),0,4.2,0,0,PI/4),B(Bx(1,1.8,.1),w,0,.9,2.02),B(Bx(.8,.7,.1),basM(0xffd27a),1.6,1.8,2.02));return OL(g)}
 function mkGatehouse(){const g=new THREE.Group(),s=MB.cloud(),b=MB.brass();for(const x of[-4.5,4.5]){g.add(B(Bx(3,9,3),s,x,4.5,0),B(Co(2.3,2.6,4),stdM(0x3a4258),x,10.3,0,0,PI/4),B(Bx(3.1,.15,3.1),b,x,9,0),B(Bx(.6,1.2,.05),basM(0x5ad8ff),x,6,1.53))}g.add(B(Bx(6,1.6,2.4),s,0,7.6,0),B(Bx(6.1,.1,2.5),basM(0xff4fd8),0,6.8,0));const gr=B4M.gear(1,.15,12,b);gr.position.set(0,8.4,1.25);g.add(gr);return OL(g)}
-function mkLedger(){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xff4fd8,transparent:true,opacity:.35,depthWrite:false});for(let i=0;i<5;i++){g.add(B(Bx(6,.02,.06),m,0,.03,-2.4+i*1.2));g.add(B(Bx(.06,.02,6),m,-2.4+i*1.2,.03,0))}for(let i=0;i<6;i++)g.add(B(Bx(.3,.02,.3),basM(0xffc35a),(Math.random()-.5)*5,.04,(Math.random()-.5)*5));return g}
+function mkLedger(){const g=new THREE.Group(),m=decal({material:new THREE.MeshBasicMaterial({color:0xff4fd8,transparent:true,opacity:.35,depthWrite:false})},2).material;for(let i=0;i<5;i++){g.add(B(Bx(6,.02,.06),m,0,.03,-2.4+i*1.2));g.add(B(Bx(.06,.02,6),m,-2.4+i*1.2,.03,0))}for(let i=0;i<6;i++)g.add(decal(B(Bx(.3,.02,.3),basM(0xffc35a),(Math.random()-.5)*5,.07,(Math.random()-.5)*5),3));return g}
 function mkLiftPad(){const g=mkModel('lift');return g}
 const PROPS4=[
  ['b4rail','Sky Rail','A brass balustrade at the edge of the open sky.',()=>mkRail(),[B_(0,0,4,.3,1.15)]],
@@ -70,12 +72,26 @@ const PROPS4=[
  ['b4gatehouse','Span Gatehouse','Twin towers over the Pontifex Span.',()=>mkGatehouse(),[B_(-4.5,0,3,3,9),B_(4.5,0,3,3,9)]],
  ['b4ledger','Ledger Floor','The forum floor, ruled like a ledger.',()=>mkLedger(),[]],
  ['b4lift','Rising Pillar','A pillar crown that rises when you stand on it (E).',()=>mkLiftPad(),[]]];
-for(const[id,n,d,fn,col]of PROPS4)H.def(id,'Caelifex',n,d,(M,dd)=>liveify(fn(M,dd||{})),{col});
+/* ---------- camera clarity: props that stand at eye height fade out while they're between the camera and you ---------- */
+const FADEK=new Set(['b4ctree','b4statue','b4banner','b4stormlantern','b4lamp','b4billboard','b4mast','b4sunwell','b4deckcannon','b4dome','b4watchtower','b4skypillar','b4minaret','b4monolith','b4island2','b4zeppelin','b4galleon','b4span','b4column','b4rootpillar']);
+function fadeReady(id,g){if(!FADEK.has(id)||!g)return g;g.traverse(n=>{if(n.isMesh&&n.material&&!Array.isArray(n.material)){const m=n.material.clone();m.userData=Object.assign({},m.userData,{b4op:m.transparent?m.opacity:1,b4tr:m.transparent});m.transparent=true;n.material=m}});g.userData.b4fade=1;return g}
+let FADES=[];
+B4BEGIN.push(()=>{FADES=[];for(const o of S.objs){if(!(FADEK.has(o.k)||o.k==='label'))continue;const g=RT.inst.get(o.id);if(!g)continue;
+  g.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(g);if(box.isEmpty())continue;const mats=[];
+  g.traverse(n=>{const m=n.material;if(!m||Array.isArray(m))return;if(n.isSprite||(m.userData&&m.userData.b4op!==undefined))mats.push([m,m.userData&&m.userData.b4op!==undefined?m.userData.b4op:m.opacity,n])});
+  if(mats.length)FADES.push({box:box.expandByScalar(.3),c:box.getCenter(new THREE.Vector3()),mats,a:1,near:o.k==='label'?7:0})}});
+const _fr=new THREE.Ray(),_fv=new THREE.Vector3(),_fh=new THREE.Vector3();
+onTick(dt=>{if(!FADES.length)return;const c=CAM.position;_fh.set(P.x,P.y+1.3,P.z);_fv.copy(_fh).sub(c);const L=_fv.length();_fr.set(c,_fv.normalize());
+ for(const F of FADES){if(F.box.distanceToPoint(_fh)>30){if(F.a<1){F.a=1;for(const[m,o,n]of F.mats){m.opacity=o;m.depthWrite=true;if(n.userData.hull)n.visible=true}}continue}
+  let hit=F.box.containsPoint(c)||(F.near&&c.distanceTo(F.c)<F.near);if(!hit){const q=_fr.intersectBox(F.box,_fv);hit=!!q&&q.distanceTo(c)<L-.4}
+  const t=hit?.16:1;if(Math.abs(F.a-t)<.01&&F.a===t)continue;F.a+=(t-F.a)*Math.min(1,dt*9);if(Math.abs(F.a-t)<.01)F.a=t;
+  for(const[m,o,n]of F.mats){m.opacity=o*F.a;m.depthWrite=F.a>.95;if(n.userData.hull)n.visible=F.a>.7}}});
+for(const[id,n,d,fn,col]of PROPS4)H.def(id,'Caelifex',n,d,(M,dd)=>fadeReady(id,liveify(fn(M,dd||{}))),{col});
 /* the workshop's own set pieces, as placeable props */
 const WS4=[['skypillar','Sky Pillar',[C_(0,0,2.4,20)]],['minaret','Minaret',[C_(0,0,1.5,19)]],['monolith','Monolith Tower',[B_(0,0,9,4.6,28)]],['forge','Ember Forge',[B_(0,0,6.6,5,11)]],['dome','Observatory Dome',[C_(0,0,3.5,8)]],['mast','Signal Mast',[C_(0,0,.6,17)]],
  ['colonnade','Colonnade',[]],['billboard','Neon Billboard',[C_(0,0,.3,5)]],['column','Column of Victories',[C_(0,0,5,34)]],['pier','Sky Pier',[]],['ctree','Cloud Tree',[C_(0,0,.4,4)]],['sunwell','Sun-well',[C_(0,0,2.6,1.4)]],['watchtower','Watchtower',[C_(0,0,2.1,13)]],
  ['stormlantern','Storm Lantern',[C_(0,0,.2,3.5)]],['deckcannon','Deck Cannon',[B_(0,0,1.6,2.6,1.4)]],['zeppelin','Zeppelin',[]],['galleon','Sky Galleon',[]],['warship','Warship',[]],['island2','Floating Island',[]],['span','Sky Bridge',[]],['dreadnought','Dreadnought',[]]];
-for(const[k,n,col]of WS4)H.def('b4'+k,'Caelifex',n,'From the Caelifex workshop.',(M,d)=>mkModel(k,d||{}),{col});
+for(const[k,n,col]of WS4)H.def('b4'+k,'Caelifex',n,'From the Caelifex workshop.',(M,d)=>fadeReady('b4'+k,mkModel(k,d||{})),{col});
 H.def('b4portal','Caelifex','Chapter Portal','A ring of brass and neon that opens onto a chapter of Book IV.',(M,d)=>mkModel('chportal',{n:(d&&d.n)||22,c:(d&&d.c)||0x5ad8ff}),{col:[C_(-2.4,0,.4,7),C_(2.4,0,.4,7)]});
 
 /* =====================================================================  THE CHAPTERS  ===================================================================== */
@@ -113,7 +129,9 @@ for(const id of B4IDS){const c=CHD[id],L=B4L[id],n=c.n;
  const C={id,n,tier:7,book:4,title:c.title,place:c.place,icon:L.icon,accent:L.accent,theme:L.theme,mood:L.mood,ground:L.ground,boss:L.boss,rec:L.rec,pool:POOL4[id].slice(),len:L.len,blurb:c.world.feel+'. '+c.mech[0]+'.',intro:c.intro,outro:c.outro,fx:FX4[L.theme]};
  if(!CHI[id]){CHAPTERS.push(C);CHI[id]=C}
  const segs=[{t:'entry',npc:L.npc.map(x=>x.slice()),w:L.entryShip?20:30,len:L.entryShip?40:26,sky:L.sky||0,ship:L.entryShip||null},COR()];if(L.sky)segs[1].sky=1;
- L.rooms.forEach((r,i)=>{const sy=r.say!=null?sayB(id,r.say,r.say===3?'starr':(i%2?L.ally:'starr')):null;
+ /* objective lines are spoken by this chapter's own cast in turn (its two NPCs and the ally), each in their own portrait */
+ const cast=[...new Set([...(L.npc||[]).map(n=>n[0]),L.ally].filter(Boolean))],cast2=cast.filter(h=>h!=='starr'),CAST=cast2.length?cast2:['starr'];
+ L.rooms.forEach((r,i)=>{const sy=r.say!=null?sayB(id,r.say,CAST[r.say%CAST.length]):null;
   if(r.t==='corr'){const s=COR();if(r.lift)s.lift=1;if(r.sky||L.sky)s.sky=1;segs.push(s);return}
   const o={name:r.name,dress:L.theme,g:(r.g||[]).map(x=>x.slice()),sky:r.sky||L.sky||0,ship:r.ship||null,hz4:r.hz||null};if(r.w)o.w=r.w;if(r.len)o.len=r.len;if(sy)o.say=sy;if(r.n)o.n=r.n;if(r.t==='rift')o.chest=1;
   if(r.t==='boss'){segs.push(Object.assign(BOS({kind:L.boss,hp:L.bossHp,tag:'b'+i,dress:L.theme,say:sy}),{sky:r.sky||L.sky||0,ship:r.ship||null,w:r.w||WID4.boss,len:r.len||LEN4.boss}));return}

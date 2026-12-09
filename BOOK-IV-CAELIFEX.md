@@ -76,7 +76,7 @@ Walls raised by abilities, enemies and bosses are real colliders: they block mov
 
 ## Emotes (every champion)
 
-- **Hold T** (or tap 🙂 on phones) for the Emote Wheel, and release over a slot to play it. Moving, attacking, using an ability or getting hit cancels it. In Multiplayer the emote plays for everyone nearby. While you are in play, T opens the wheel; chat still opens with Enter or /.
+- **Hold G** (or tap 🙂 on phones) for the Emote Wheel, and release over a slot to play it. Moving, attacking, using an ability or getting hit cancels it. In Multiplayer the emote plays for everyone nearby. G is the default key (v1.6.0); T, Enter and / open chat in Multiplayer. You can change the key in 🎮 Controls.
 - **Universal emotes:** Wave, Bow, Cheer, Sit, Dance, Victory and Salute.
 - **Earned:** Laugh (clear Chapter I), Meditate (reach level 10), Battle Roar (clear any Book IV chapter).
 - **Shop:** Point, Applause, Shrug, Flex and Twirl, bought with stars.

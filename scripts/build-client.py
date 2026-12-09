@@ -30,7 +30,7 @@ if not config_re.search(s):
 s=config_re.sub(lambda m:with_music(production_config,'../../music/'),s,count=1)
 blocks=[('ncm-catalog','window.NCM_CATALOG='+json.dumps(json.loads((ROOT/'nca_server/lib/catalog.json').read_text()),separators=(',',':'))+';'),('ncm-towers-engine',(ROOT/'nca_server/lib/towers-engine.js').read_text())]
 blocks.append(('ncm-story-enemies','window.NCM_STORY_ENEMIES='+json.dumps(json.loads((ROOT/'nca_server/lib/story-enemies.json').read_text()),separators=(',',':'))+';'))
-for name in ['book3','adventures','lore','book4','agents','kit-state','progress-fixes','cash-shop','sky-enemies','champion-combat','ncm-towers','build-safety']:
+for name in ['book3','adventures','lore','book4','agents','controls','kit-state','progress-fixes','cash-shop','sky-enemies','champion-combat','ncm-towers','build-safety']:
  blocks.append(('ncm-'+name,(ROOT/'nca_server/client/extensions'/f'{name}.js').read_text()))
 anchor='<script>\n/* ============ MAIN · boot, mode switching, render loop ============ */'
 for key,code in blocks:

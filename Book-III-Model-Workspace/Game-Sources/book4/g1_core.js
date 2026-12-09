@@ -88,6 +88,8 @@ Object.assign(H.MOODS,{
 let SKYG=null,SKYT=[];
 const cloudTex=(()=>{let t=null;return()=>{if(t)return t;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');for(let i=0;i<40;i++){const px=Math.random()*128,py=Math.random()*128,r=10+Math.random()*30,g=x.createRadialGradient(px,py,1,px,py,r);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
  t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}})();
+/* the lowest floor anyone can stand on in this scene (terrain below -50 is open sky) */
+function b4FloorMin(){let m=0;try{const T=RT.terr,w=(S.w||112)/2,d=(S.d||200)/2;for(let x=-w;x<=w;x+=4)for(let z=-d;z<=d;z+=4){const h=T.H(x,z);if(h>-50&&h<m)m=h}}catch(e){}return m}
 function buildSky(kind){SKYT=[];const G=new THREE.Group();G.userData.noBatch=1;G.userData.noPick=1;const W=(S.w||112)+400,D=(S.d||200)+400;
  const shade=kind==='undersky',inside=kind==='archive';
  if(!inside){/* the cloud sea far below (or, under the kingdom, the cloud ceiling far above) */
@@ -96,7 +98,13 @@ function buildSky(kind){SKYT=[];const G=new THREE.Group();G.userData.noBatch=1;G
   const sea2=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshBasicMaterial({color:shade?0x1a1620:(kind==='skydusk'?0xffb0c8:0xdfe8f8),transparent:true,opacity:shade?.9:1,fog:true}));sea2.rotation.x=shade?PI/2:-PI/2;sea2.position.y=shade?70:-22;G.add(sea2);
   SKYT.push(dt=>{tex.offset.x+=dt*.004;tex.offset.y+=dt*.0016});
   /* puffs: big soft cloud banks below and around */
-  if(!shade){const n=OPT&&OPT.fx===0?10:26;for(let i=0;i<n;i++){const p=B4M.cloudPuff?B4M.cloudPuff(8+Math.random()*10):null;if(!p)break;const a=Math.random()*TAU,d=40+Math.random()*120;p.position.set(Math.sin(a)*d*.6,-12+Math.random()*10,Math.cos(a)*d);p.scale.multiplyScalar(1.5+Math.random()*1.5);G.add(p);const sp=.4+Math.random()*.8;SKYT.push(dt=>{p.position.x+=dt*sp;if(p.position.x>W/2)p.position.x=-W/2})}}}
+  /* They rise out of the cloud sea but always stay below the lowest floor you can walk on, so they frame the islands without
+     ever filling the camera. A puff the camera drops into (a fall off the edge) hides until the camera is clear of it. */
+  if(!shade){const fl=b4FloorMin(),cap=Math.min(-11,fl-5),n=OPT&&OPT.fx===0?10:26;
+   for(let i=0;i<n;i++){const r=6+Math.random()*7,s=1.2+Math.random()*.9,p=B4M.cloudPuff?B4M.cloudPuff(r,i+11):null;if(!p)break;const R=r*s,top=cap-Math.random()*7;
+    const a=Math.random()*TAU,d=40+Math.random()*120;p.scale.multiplyScalar(s);p.position.set(Math.sin(a)*d*.6,top-1.35*R,Math.cos(a)*d);p.userData.R=R;p.userData.noBatch=1;G.add(p);
+    const sp=.4+Math.random()*.8;SKYT.push(dt=>{p.position.x+=dt*sp;if(p.position.x>W/2)p.position.x=-W/2;
+     const c=CAM.position,dx=c.x-p.position.x,dz=c.z-p.position.z;p.visible=!(c.y<top+3&&dx*dx+dz*dz<(2.3*R)*(2.3*R))})}}}
  /* the far kingdom: distant islands, pillars, ships drifting by */
  if(!inside){const far=shade?[]:[['island2',{r:14,seed:3}],['skypillar',{}],['island2',{r:10,seed:9,hell:1}],['minaret',{}],['monolith',{}],['island2',{r:12,seed:5,fall:1}]];
   far.forEach(([k,o],i)=>{try{const m=mkModel(k,o);const a=(i/far.length)*TAU+.4,d=150+(i%3)*40;m.position.set(Math.sin(a)*d,(k==='island2'?20:-30)+(i%2)*14,Math.cos(a)*d);m.scale.multiplyScalar(k==='island2'?1.6:2.2);G.add(m)}catch(e){}});
@@ -133,5 +141,10 @@ const onTick=f=>TICKS.push(f),onClear=f=>CLEARS.push(f);
 {const _u=updKit2;updKit2=function(dt){const r=_u.apply(this,arguments);try{if(playOn){dwTick(dt);if(inB4()){windTick(dt);skyTick(dt);edgeFalls()}for(const f of TICKS)try{f(dt)}catch(e){console.warn('[b4 tick]',e)}}}catch(e){console.warn('[b4]',e)}return r}}
 {const _c=clearKitFx;clearKitFx=function(){try{dwClear();windClear();for(const f of CLEARS)try{f()}catch(e){}}catch(e){}return _c.apply(this,arguments)}}
 /* each Book IV scene builds its sky when play begins */
-{const _bp=beginPlay;beginPlay=function(o){const r=_bp.apply(this,arguments);try{SKYG=null;SKYT=[];if(inB4()){buildSky(S.b4env||'skyday');for(const f of B4BEGIN)try{f()}catch(e){console.warn('[b4 begin]',e)}}}catch(e){console.warn('[b4 sky]',e)}return r}}
+/* Bright sky scenes (white cloudstone under an open sky) bloomed into a white haze with the default bright-pass, so the
+   sky moods raise the bloom threshold and soften its strength; every other scene keeps the player's own settings. */
+const B4GLOW={skyday:1,skydusk:1,skygale:1,grace:1};
+function b4Post(){try{const on=inB4()&&B4GLOW[S.b4env||'skyday'];post.cfg.thr=on?1.2:.8;post.cfg.bloom=OPT.bloom*(on?.6:1)}catch(e){}}
+{const _ao=applyOpt;applyOpt=function(){const r=_ao.apply(this,arguments);b4Post();return r}}
+{const _bp=beginPlay;beginPlay=function(o){const r=_bp.apply(this,arguments);b4Post();try{SKYG=null;SKYT=[];if(inB4()){buildSky(S.b4env||'skyday');for(const f of B4BEGIN)try{f()}catch(e){console.warn('[b4 begin]',e)}}}catch(e){console.warn('[b4 sky]',e)}return r}}
 const B4BEGIN=[];

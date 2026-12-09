@@ -1,4 +1,22 @@
-# Neon Codex Massive v1.5.0 — AI Players
+# Neon Codex Massive v1.6.0 — Clearer skies, rebindable controls
+
+- **Caelifex clouds no longer block the view.** The cloud banks now rise out of the cloud sea but always stay below every floor you can walk on, in the kingdom and in every Book IV chapter. A cloud the camera drops into (a fall off the edge) hides until the camera is clear of it. Bright sky scenes also bloom less, so the white haze over cloudstone floors is gone.
+- **Props step aside for the camera.** Cloud trees, statues, lamps, banners, sky pillars, minarets, islands, ships and signs fade out while they're between the camera and your champion, and come back when they're not.
+- **No more texture tearing on Book IV models.** The flickering stripes on the sky bridges, island rims, plaza mosaics, ship decks, the brass arch, the sun-well and the ledger floor came from surfaces sharing the same plane. Those layers are separated now, and each bridge underside follows its bridge's slope instead of stepping through it.
+- **Book IV dialogue shows the right face.** Objective lines are spoken in turn by each chapter's own cast (Aerin, Odalys, Tavi, Vellum, Aurealius, Ilsabet, Herald Signa), and Herald Signa, Ilsabet and Brann show their own models in every dialogue frame instead of Starr's.
+- **Emote wheel on G** (it was T, which also opens chat in Multiplayer).
+- **🎮 Controls menu** (top bar): change the key for every action and menu (movement, jump, sprint, roll, block, attack, all seven abilities, camera, emote wheel, journal, lore, codex, stats, champion select, chat, profile, friends, ready check, map, sound). A **Controller** tab supports standard gamepads (Xbox, PlayStation and most others): the left stick moves, the right stick turns the camera (with invert and speed options), and every button can be changed. The hotbar shows your keys, and bindings are saved on each device.
+
+To deploy, replace both game HTML copies (`index.html` and `nca_server/client/hub_showcase.html`). There are no server changes, and existing saves load without a reset.
+
+# v1.5.1 — WebGL start-up fix
+
+- **If the browser won't start 3D graphics (WebGL),** the game now retries with gentler graphics settings. If every attempt fails, it shows a screen explaining the fix (restart the browser, turn on graphics acceleration) instead of freezing on "Building the Hub…". Before, the error stopped the game's code partway through, which caused the follow-on errors (`sparks`, `CATI`, `Hooks` is not defined).
+- If the browser drops the 3D graphics during play, the same screen appears with a Try again button.
+
+To deploy, replace both game HTML copies (`index.html` and `nca_server/client/hub_showcase.html`). There are no server changes.
+
+# v1.5.0 — AI Players
 
 - **12 AI players** (7–15, you choose) live on the multiplayer server as real accounts. Each has its own name, personality, champions, levels and story progress.
 - **They play like people:** they walk the hub, emote, chat with each other and with you, swap and level champions, and run the story in their own groups.

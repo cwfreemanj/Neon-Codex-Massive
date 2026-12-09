@@ -105,7 +105,7 @@ MK.chportal=o=>{o=o||{};const n=o.n||22,c=o.c||PAL.sky,G=new THREE.Group(),s=sto
  const sw=new THREE.Group();sw.position.y=3.4;G.add(sw);for(let i=0;i<14;i++){const m=B(Bx(.12,.12,.12),neonB(i%2?c:0xffffff),0,0,0);sw.add(m)}
  const lab=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3),textTex(ROM[n]||String(n),'#'+c.toString(16).padStart(6,'0')));lab.position.set(0,6.6,.1);G.add(lab);const lab2=lab.clone();lab2.rotation.y=PI;lab2.position.z=-.1;G.add(lab2);
  outlineify(G);addTick(G,t=>{disc.material.opacity=.35+Math.sin(t*3)*.12;sw.children.forEach((m,i)=>{const a=t*1.6+i/14*TAU;m.position.set(Math.cos(a)*1.6,Math.sin(a)*2.5,0)})});G.userData.parts={prop:1};return G};
-MK.sunwell=()=>{const G=new THREE.Group(),s=stoneM(0x8a7a6a),pm=std(PAL.copper,{metalness:.6});G.add(B(Cy(2.4,2.8,1.2,16),s,0,.6,0),B(Cy(1.8,1.8,.1,16),new THREE.MeshBasicMaterial({color:0xffd27a}),0,1.15,0),halo(0xffd27a,4,0,1.4,0,.5));
+MK.sunwell=()=>{const G=new THREE.Group(),s=stoneM(0x8a7a6a),pm=std(PAL.copper,{metalness:.6});G.add(B(Cy(2.4,2.8,1.2,16),s,0,.6,0),B(Cy(1.8,1.8,.1,16),new THREE.MeshBasicMaterial({color:0xffd27a}),0,1.19,0),halo(0xffd27a,4,0,1.4,0,.5));
  for(let i=0;i<8;i++){const a=i/8*TAU;G.add(B(Bx(.4,1.8,.4),s,Math.cos(a)*2.6,.9,Math.sin(a)*2.6))}for(const sx of[-1,1])G.add(B(Bx(.2,3.4,.2),pm,sx*1.9,1.7,0));G.add(B(Bx(4,.2,.2),pm,0,3.4,0),B(Cy(.02,.02,2.1,4),std(0x3a3a3a),0,2.3,0),B(Cy(.3,.25,.5,8),pm,0,1.4,0));
  outlineify(G);G.userData.parts={prop:1};return G};
 MK.watchtower=()=>{const G=new THREE.Group(),s=stoneM(0x7a6a5a),wd=std(0x5a3a22),pm=std(PAL.copper,{metalness:.6});G.add(B(Cy(1.8,2.2,7,8),s,0,3.5,0),B(Cy(2.3,2.3,.4,8),wd,0,7.2,0));for(let i=0;i<8;i++){const a=i/8*TAU;G.add(B(Bx(.5,.9,.5),s,Math.cos(a)*2,7.8,Math.sin(a)*2))}

@@ -28,7 +28,7 @@ function genHub(){const W=208,D=208;
   const n=Math.floor(TAU*i.r/4);for(let k=0;k<n;k++){const a=k/n*TAU;if(mouths.some(m=>Math.abs(angd(a,m))<(4.2/i.r)))continue;A('b4rail',i.x+Math.sin(a)*(i.r-.4),i.z+Math.cos(a)*(i.r-.4),{r:a})}}
  /* bridges: rails both sides, a slab beneath, lamps at each end */
  for(const b of bridges){const dx=b.B.x-b.A.x,dz=b.B.z-b.A.z,L=Math.hypot(dx,dz),a=Math.atan2(dx,dz),ux=dx/L,uz=dz/L;
-  for(let s=b.A.r+1;s<L-b.B.r-1;s+=4){const x=b.A.x+ux*s,z=b.A.z+uz*s;for(const sd of[-1,1])A('b4rail',x+uz*sd*(b.w/2-.2),z-ux*sd*(b.w/2-.2),{r:a+PI/2});A('b4under',x,z,{r:a,d:{w:b.w,len:4.4,nopillar:1}})}
+  for(let s=b.A.r+1;s<L-b.B.r-1;s+=4){const x=b.A.x+ux*s,z=b.A.z+uz*s;for(const sd of[-1,1])A('b4rail',x+uz*sd*(b.w/2-.2),z-ux*sd*(b.w/2-.2),{r:a+PI/2});A('b4under',x,z,{r:a,d:{w:b.w,len:4.4,nopillar:1,tilt:(b.B.h-b.A.h)/Math.max(1,L-b.A.r-b.B.r)}})}
   for(const s of[b.A.r+1.5,L-b.B.r-1.5]){const x=b.A.x+ux*s,z=b.A.z+uz*s;for(const sd of[-1,1])A('b4lamp',x+uz*sd*(b.w/2+.2),z-ux*sd*(b.w/2+.2),{r:a})}}
  /* the ships: hull, masts, gangplank rails */
  for(const d of DECKS){const cx=(d.x0+d.x1)/2,cz=(d.z0+d.z1)/2,w=d.ax==='z'?d.x1-d.x0:d.z1-d.z0,l=d.ax==='z'?d.z1-d.z0:d.x1-d.x0,r=d.ax==='z'?PI:PI/2;
@@ -61,18 +61,18 @@ function genHub(){const W=208,D=208;
  return sc}
 /* a round island underside (the hub's islands) */
 function mkIsle(d){const r=(d&&d.r)||20,hell=d&&d.hell,g=new THREE.Group(),rk=hell?MB.dark():MB.rock(),cs=hell?MB.obs():MB.cloud(),gl=basM(hell?0xff6a2a:0x5ad8ff);
- g.add(B(Cy(r+.3,r+.1,1.4,32),cs,0,-.72,0),B(Tr(r+.25,.1,4,48),MB.brass(),0,-.06,0,PI/2),B(Tr(r+.32,.06,4,48),gl,0,-.5,0,PI/2));const cone=new THREE.Mesh(new THREE.ConeGeometry(r*.92,r*1.5,9,2),rk);cone.rotation.x=PI;cone.position.y=-1.4-r*.75;g.add(cone);
+ g.add(B(Cy(r+.3,r+.1,1.4,32),cs,0,-.84,0),B(Tr(r+.25,.1,4,48),MB.brass(),0,-.06,0,PI/2),B(Tr(r+.32,.06,4,48),gl,0,-.5,0,PI/2));const cone=new THREE.Mesh(new THREE.ConeGeometry(r*.92,r*1.5,9,2),rk);cone.rotation.x=PI;cone.position.y=-1.4-r*.75;g.add(cone);
  const rn=H.rngS?H.rngS(Math.round(r*13)):Math.random;for(let i=0;i<10;i++){const a=rn()*TAU,dd=rn()*r*.7,L=3+rn()*9;g.add(B(Cy(.16,.16,L,6),MB.brass(),Math.sin(a)*dd,-1.5-L/2,Math.cos(a)*dd),B(Sp(.25,6),gl,Math.sin(a)*dd,-1.5-L,Math.cos(a)*dd))}
  if(!hell)for(let i=0;i<5;i++){const a=rn()*TAU;const p=B4M.cloudPuff(4+rn()*3,i+1);p.position.set(Math.sin(a)*r*.8,-r*.9-rn()*4,Math.cos(a)*r*.8);g.add(p)}
  if(d&&d.fall)for(let i=0;i<12;i++){const a=rn()*TAU,L=4+rn()*10;g.add(B(Cy(.05,.05,L,4),stdM(0x5a8a3a),Math.sin(a)*(r-.5),-L/2,Math.cos(a)*(r-.5)))}
  g.add(B(Cy(r*.16,r*.2,60,10),MB.stone(),0,-30-r*.8,0),B(Tr(r*.18,.2,4,20),basM(0x5ad8ff),0,-18,0,PI/2));if(hell)try{GR.cracks(g,10,r*.9,-6,-1,31)}catch(e){}return g}
 /* plaza mosaics: concentric bands, radial spokes and neon inlay laid into the island floors */
 function mkPlaza(d){const r=(d&&d.r)||14,hell=d&&d.hell,g=new THREE.Group();const a=hell?0x3a2a30:0xc8c0b0,b=hell?0x5a3a30:0x8a8290,n=hell?0xff6a2a:0x5ad8ff,pm=MB.brass();
- const ring=(r0,r1,c,y)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,48),stdM(c,{roughness:.8}));m.rotation.x=-PI/2;m.position.y=y||.02;g.add(m)};
- ring(r*.92,r,a,.02);ring(r*.6,r*.66,b,.025);ring(r*.3,r*.34,b,.025);const inl=new THREE.Mesh(new THREE.RingGeometry(r*.78,r*.8,64),basM(n));inl.rotation.x=-PI/2;inl.position.y=.03;g.add(inl);
- for(let i=0;i<12;i++){const t=i/12*TAU,sp=B(Bx(.18,.03,r*.55),i%3?stdM(b):pm,Math.sin(t)*r*.62,.03,Math.cos(t)*r*.62);sp.rotation.y=t;g.add(sp)}
- const core=new THREE.Mesh(new THREE.CircleGeometry(r*.28,32),stdM(hell?0x2a1a20:0xe8e0d0,{roughness:.6}));core.rotation.x=-PI/2;core.position.y=.028;g.add(core);
- const star=new THREE.Mesh(new THREE.RingGeometry(r*.12,r*.14,6),basM(hell?0xffb347:0xffe6a0));star.rotation.x=-PI/2;star.position.y=.035;g.add(star);
+ const ring=(r0,r1,c,y)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,48),stdM(c,{roughness:.8}));m.rotation.x=-PI/2;m.position.y=y||.03;g.add(decal(m,1))};
+ ring(r*.92,r,a,.03);ring(r*.6,r*.66,b,.05);ring(r*.3,r*.34,b,.05);const inl=new THREE.Mesh(new THREE.RingGeometry(r*.78,r*.8,64),basM(n));inl.rotation.x=-PI/2;inl.position.y=.095;g.add(decal(inl,3));
+ for(let i=0;i<12;i++){const t=i/12*TAU,sp=B(Bx(.18,.03,r*.55),i%3?stdM(b):pm,Math.sin(t)*r*.62,.065,Math.cos(t)*r*.62);sp.rotation.y=t;g.add(decal(sp,2))}
+ const core=new THREE.Mesh(new THREE.CircleGeometry(r*.28,32),stdM(hell?0x2a1a20:0xe8e0d0,{roughness:.6}));core.rotation.x=-PI/2;core.position.y=.05;g.add(decal(core,1));
+ const star=new THREE.Mesh(new THREE.RingGeometry(r*.12,r*.14,6),basM(hell?0xffb347:0xffe6a0));star.rotation.x=-PI/2;star.position.y=.11;g.add(decal(star,4));
  if(hell)try{GR.cracks(g,8,r*.5,.02,.04,17)}catch(e){}return g}
 H.def('b4plaza','Caelifex','Plaza Mosaic','Inlaid bands and neon in an island floor.',(M,d)=>mkPlaza(d||{}),{col:[]});
 H.def('b4isle','Caelifex','Island Underside (round)','The cloudstone underside of a floating island.',(M,d)=>liveify(mkIsle(d||{})),{col:[]});
@@ -80,6 +80,10 @@ H.def('b4isle','Caelifex','Island Underside (round)','The cloudstone underside o
 function npcModel(key,name,title){const g=mkModel(key);rigUp(g);try{const pl=npcPlate(name,title,'#ffc94a');pl.position.set(0,2.75,0);pl.material.depthTest=false;pl.renderOrder=20;g.add(pl)}catch(e){}
  const a=new THREE.Object3D();a.userData.anim=(o,t)=>{const R=g.userData.rig;if(R&&R.body)R.body.position.y=(R.o?R.o.by0:R.body.position.y)+Math.sin(t*1.8)*.012;if(typeof playOn!=='undefined'&&playOn){const dx=P.x-g.position.x,dz=P.z-g.position.z;if(dx*dx+dz*dz<400)g.rotation.y=Math.atan2(dx,dz)}};g.add(a);return g}
 const NPC4=Object.fromEntries((B4D.NPCS||[]).map(n=>[n.key,n]));
+/* portraits: the kingdom's own people (Herald Signa, Ilsabet, Brann) show their own model in every dialogue frame, not Starr's */
+{const _ht=heroThumb;heroThumb=function(k){if(typeof k==='string'&&k.startsWith('b4:')){try{thumbInit();const g=mkModel(k.slice(3));g.rotation.y=.55;return thumbOf(g,240)}catch(e){console.warn('[b4 portrait]',e)}}return _ht.apply(this,arguments)}}
+{const _ss=storySay;storySay=function(hero,name,text,talk){if(!name&&typeof hero==='string'&&hero.startsWith('b4:')){const n=NPC4[hero.slice(3)];if(n)name=n.name}return _ss.call(this,hero,name,text,talk)}}
+{const _to=talkOpen;talkOpen=function(o){const r=_to.apply(this,arguments);try{const h=o&&o.d&&o.d.hero;if(TK&&TK.o===o&&typeof h==='string'&&h.startsWith('b4:')){const th=(typeof HTH!=='undefined'&&HTH[h])||heroThumb(h);if(typeof HTH!=='undefined')HTH[h]=th;const el=document.querySelector('#talk .nt-p');if(el)el.innerHTML=th?'<img src="'+th+'">':''}}catch(e){console.warn('[b4 talk portrait]',e)}return r}}
 H.def('b4npc','Caelifex','Caelifex Citizen','A person of the kingdom.',(M,d)=>{const n=NPC4[(d&&d.who)||'brann']||{name:'Citizen',title:''};return npcModel((d&&d.who)||'brann',n.name,n.title||'')},{col:[C_(0,0,.5,2)],dd:{who:'brann'}});
 {const c=CATI.npc;if(c){const mk0=c.make;c.make=(M,d)=>{if(d&&typeof d.hero==='string'&&d.hero.startsWith('b4:')){const k=d.hero.slice(3);try{return npcModel(k,d.name||k,d.title||'')}catch(e){}}return mk0(M,d)}}}
 {const _ni=npcInfo;npcInfo=function(o){const r=_ni.apply(this,arguments);try{if(o&&o.d&&typeof o.d.hero==='string'&&o.d.hero.startsWith('b4:')){r.hireable=false;r.cost=0}}catch(e){}return r}}
