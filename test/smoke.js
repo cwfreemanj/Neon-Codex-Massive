@@ -19,12 +19,12 @@ function client(url) {
 async function login(url, name, extra) { const c = client(url); await c.open; c.send({ t: 'hello', name, hero: 'starr', pal: {}, ...extra }); c.w = await c.wait(m => m.t === 'welcome' || m.t === 'denied'); return c; }
 function get(p, headers, raw) { return new Promise(res => { http.get({ port: PORT, path: p, headers: headers || {} }, rs => { const ch = []; rs.on('data', d => ch.push(d)); rs.on('end', () => { const b = Buffer.concat(ch); res({ code: rs.statusCode, type: rs.headers['content-type'], buf: b, j: raw ? null : (() => { try { return JSON.parse(b.toString() || '{}'); } catch (e) { return {}; } })() }); }); }); }); }
 function postJ(p, o, headers) { return new Promise(res => { const r = http.request({ port: PORT, path: p, method: 'POST', headers: { 'content-type': 'application/json', ...(headers || {}) } }, rs => { let b = ''; rs.on('data', d => b += d); rs.on('end', () => res({ code: rs.statusCode, j: JSON.parse(b || '{}') })); }); r.end(JSON.stringify(o)); }); }
-function startServer(extra) { const srv = spawn('node', [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: DIR, WIX_SHARED_SECRET: SECRET, DEV_GRANT: '1', COOL_SCALE: '0', LB_TTL: '0', ...(extra || {}) }, stdio: ['ignore', 'pipe', 'inherit'] }); return new Promise(r => srv.stdout.on('data', d => { if (/on :/.test(d)) r(srv); })); }
+function startServer(extra) { const srv = spawn('node', [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: DIR, WIX_SHARED_SECRET: SECRET, DEV_GRANT: '1', COOL_SCALE: '0', AGENTS: '0', LB_TTL: '0', ...(extra || {}) }, stdio: ['ignore', 'pipe', 'inherit'] }); return new Promise(r => srv.stdout.on('data', d => { if (/on :/.test(d)) r(srv); })); }
 const SHOT = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 0xff, 0xd9]).toString('base64');
 function post(p, body, sig) { return new Promise(res => { const r = http.request({ port: PORT, path: p, method: 'POST', headers: { 'x-signature': sig } }, rs => { let b = ''; rs.on('data', d => b += d); rs.on('end', () => res({ code: rs.statusCode, j: JSON.parse(b || '{}') })); }); r.end(body); }); }
 
 (async () => {
-  const srv = spawn('node', [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: DIR, WIX_SHARED_SECRET: SECRET, DEV_GRANT: '1', COOL_SCALE: '0', LB_TTL: '0' }, stdio: ['ignore', 'pipe', 'inherit'] });
+  const srv = spawn('node', [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: DIR, WIX_SHARED_SECRET: SECRET, DEV_GRANT: '1', COOL_SCALE: '0', AGENTS: '0', LB_TTL: '0' }, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise(r => srv.stdout.on('data', d => { if (/on :/.test(d)) r(); }));
   const URL = 'ws://localhost:' + PORT;
   try {

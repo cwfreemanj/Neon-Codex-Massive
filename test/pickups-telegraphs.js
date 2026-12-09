@@ -174,6 +174,28 @@ test('multiplayer host demotion removes warnings belonging to discarded local en
  finally{Object.assign(NET,old);updEnemies(.02);}
 `);
 
+test('v1.4: a culled enemy mid-attack hides its warning line instead of leaving it stuck',`
+ loadScene('hub',{});const e=spawnEnemy('pumpkin',P.x+150,P.z);e.st='tele';e.tele=lineTele(14,2.3);const g=e.tele;
+ updEnemies(.02);assert.equal(g.parent,null);assert.equal(e.tele,null);assert.equal(LTS.has(g),false);
+`);
+test('v1.4: a warning line replaced without cleanup is swept within a few frames',`
+ const e=spawnEnemy('pumpkin',P.x+8,P.z);e.st='tele';const orphan=lineTele(14,2.3);e.tele=lineTele(14,2.3);const kept=e.tele;
+ for(let i=0;i<10;i++)updEnemies(.02);assert.equal(orphan.parent,null);assert.equal(LTS.has(orphan),false);
+ if(e.tele)assert.equal(e.tele,kept);killEnemy(e);updEnemies(.02);assert.equal(kept.parent,null);
+`);
+test('v1.4: a circle an enemy casts vanishes without firing when that enemy dies first',`
+ const e=spawnEnemy('nightshade',P.x+8,P.z);let fired=0;CUR_E=e;telegraph(P.x+20,P.z,2,.2,()=>fired++);CUR_E=null;const t=TELE[TELE.length-1];
+ assert.equal(t.own,e);killEnemy(e);updFx(.05);assert.equal(t.m.parent,null);assert(!TELE.includes(t));updFx(.3);assert.equal(fired,0);
+`);
+test('v1.4: an enemy that ends itself (a bomber) still lands its last circle',`
+ const e=spawnEnemy('nightshade',P.x+8,P.z);let fired=0;CUR_E=e;telegraph(P.x+20,P.z,2,.05,()=>fired++);killEnemy(e);CUR_E=null;
+ updFx(.1);assert.equal(fired,1);
+`);
+test('v1.4: leaving play clears every warning line and circle',`
+ const e=spawnEnemy('pumpkin',P.x+8,P.z);e.st='tele';e.tele=lineTele(14,2.3);const g=e.tele;telegraph(P.x+20,P.z,2,5,null);const c=TELE[TELE.length-1].m;
+ endPlay();assert.equal(g.parent,null);assert.equal(c.parent,null);assert.equal(TELE.length,0);assert.equal(LTS.size,0);loadScene('hub',{});
+`);
+
 const faults=warnings.filter(w=>!String(w[0]).startsWith("THREE.MeshLambertMaterial: 'flatShading'"));
 assert.equal(faults.length,0,faults.map(w=>w.map(v=>v.stack||String(v)).join(' ')).join('\n'));
 console.log(count+' pickup/telegraph regression groups passed against the shipped game scripts.');

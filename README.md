@@ -1,4 +1,27 @@
-# Neon Codex Massive v1.3.0 — Adventures and Lore Pages
+# Neon Codex Massive v1.5.0 — AI Players
+
+- **12 AI players** (7–15, you choose) live on the multiplayer server as real accounts. Each has its own name, personality, champions, levels and story progress.
+- **They play like people:** they walk the hub, emote, chat with each other and with you, swap and level champions, and run the story in their own groups.
+- **Play an arena with them:** they invite you to parties before a chapter. Ready up and they come in with you, fighting with their own champion's abilities. You can also invite them, and they answer your ready checks.
+- **Guilds:** Kestrel_Vane runs the Open Sky Wardens and Corvid88 runs the Rift Runners. Other AI players join, talk in guild chat and invite players who have no guild.
+- **Fixes:** only people can host a room, so the enemies in a chapter always run on a person's game. Sky clouds built without a seed no longer produce broken (NaN) geometry.
+
+Read [AI-PLAYERS.md](AI-PLAYERS.md) for the roster and settings (`AGENTS=0` turns them off; `AGENTS_LABEL=1` tags their names with `[AI]`). To deploy, update the server (`nca_server/`, including the new `lib/agents.js`) and replace both game HTML copies (`index.html` and `nca_server/client/hub_showcase.html`). Existing saves load without a reset. The Book V brief, *Rise of the Draco Warriors and the Order of the Flaritivan Dragons*, is recorded in [LORE-CANON.md](LORE-CANON.md).
+
+# v1.4.0 — Book IV · Caelifex, The Builders of the Open Sky
+
+- **Book IV, Chapters XXII–XXVIII:** sky chapters where a fall costs a quarter of your health, walkable ships, ground chapters in the kingdom's shade, and the Spiral Archive inside the pillar.
+- **Caelifex:** the kingdom as its own explorable map, the first entry under Book IV in the chapters menu, with a portal to every chapter.
+- **Enemies and bosses:** 16 fast, hard-hitting, squad-minded enemies and 7 far larger bosses, each with its own phases. Optimar is a five-phase raid boss.
+- **Champions:** Aerin Vale, Odalys Brightwell, Tavi of the Groundborn and Magister Vellum, on keys 1–4, E and F.
+- **Physical walls:** walls raised by abilities and bosses block movement and shots.
+- **Emote Wheel for every champion:** hold T, or tap 🙂 on phones, with earned and shop emotes. Emotes are visible in Multiplayer.
+- **28 Book IV lore pages,** plus the Starr and Aurealius canon revisions.
+- **Fix:** enemy attack indicators no longer get stuck after the attack, the enemy's death or a room change.
+
+Read [BOOK-IV-CAELIFEX.md](BOOK-IV-CAELIFEX.md). To deploy, replace both game HTML copies (`index.html` and `nca_server/client/hub_showcase.html`). There are no server, Railway or Wix payment changes, and existing saves load without a reset.
+
+# v1.3.0 — Adventures and Lore Pages
 
 - **Adventures in the Atlas:** the Templates tab is now **🧭 Adventures**, with styled cards, a storyboard page for each adventure and filters for every list (game type, who made it, features, length and enemies). NCM Towers is listed as an Adventure.
 - **The Labyrinth:** a generated three-ring maze played with your own champion. It has the bell and shifting walls, teleport and jump pads, conveyors, traps, shrines, Pell's stall, mimics, elites, Gilded Runners, Mossbacks and the Unturning, a stalker that becomes the final boss. You can add modifiers, party scaling applies in Multiplayer, and clears earn bronze, silver and gold medals.

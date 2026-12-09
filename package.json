@@ -1,11 +1,11 @@
 {
   "name": "neon-codex-server",
-  "version": "1.3.0",
-  "description": "Neon Codex Massive: Book III \u00b7 Ethopraxia, Chapters I\u2013III, seven new champions, new enemy and boss behaviours",
+  "version": "1.5.0",
+  "description": "Neon Codex Massive: Book IV · Caelifex, Chapters XXII–XXVIII, emotes, physical walls, open-sky maps",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/connection-config.js && node test/smoke.js && node test/towers.js && node test/towers-combat.js && node test/expansion.js && node test/client-adapters.js && node test/story-flyers.js && node test/towers-client.js && node test/codex.js && node test/prestige.js && node test/wix-payments.js && node test/scene-sizes.js && node test/build-safety.js && node test/pickups-telegraphs.js && node test/checkout-ui.js",
+    "test": "node test/connection-config.js && node test/smoke.js && node test/towers.js && node test/towers-combat.js && node test/expansion.js && node test/client-adapters.js && node test/story-flyers.js && node test/towers-client.js && node test/codex.js && node test/prestige.js && node test/wix-payments.js && node test/scene-sizes.js && node test/build-safety.js && node test/pickups-telegraphs.js && node test/checkout-ui.js && node test/agents.js",
     "test:legacy": "node test/smoke.js",
     "test:expansion": "node test/towers.js && node test/towers-combat.js && node test/expansion.js && node test/client-adapters.js && node test/story-flyers.js && node test/towers-client.js && node test/codex.js && node test/prestige.js && node test/wix-payments.js",
     "test:connection": "node test/connection-config.js",

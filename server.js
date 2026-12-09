@@ -132,7 +132,7 @@ function safeEq(a, b) { try { const x = Buffer.from(String(a)), y = Buffer.from(
 function seeded(seed) { let h = 1779033703 ^ seed.length; for (let i = 0; i < seed.length; i++) { h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
 
 /* ---------------------------------------------------------------- game data */
-const HEROES = ['starr', 'aurealius', 'willow', 'akira', 'talos', 'dante', 'seraphine', 'vesper', 'brigid', 'fenn', 'leander', 'nyx', 'moros', 'alita', 'rhoka', 'isolde', 'cassian', 'maeve', 'rook', 'elara', 'lucia', 'luxio', 'convex', 'prime'];
+const HEROES = ['starr', 'aurealius', 'willow', 'akira', 'talos', 'dante', 'seraphine', 'vesper', 'brigid', 'fenn', 'leander', 'nyx', 'moros', 'alita', 'rhoka', 'isolde', 'cassian', 'maeve', 'rook', 'elara', 'lucia', 'luxio', 'convex', 'prime', 'lexa', 'ethon', 'velis', 'rennick', 'mirelle', 'aequa', 'kael', 'aerin', 'odalys', 'tavi', 'vellum'];
 /* ---- premium content (Book II: The Rise of the Corinthians) ----
    ITEMS: what each real-money SKU unlocks (prices live in your Wix backend PACKS table, see README).
    COUPONS: comma list in env COUPON_CODES (default ALLOFTHEM) – unlocks every locked champion incl. the premium ones. */
@@ -185,7 +185,7 @@ function newPlayer(name) {
 }
 const power = p => Object.values(p.levels || {}).reduce((a, b) => a + b, 0) + 30 * Object.values(p.pres || {}).reduce((a, b) => a + b, 0);
 function setPres(p, v) { if (v == null) return; p.pres = p.pres || {}; const pr=clamp(v | 0,0,25);if(pr>(p.pres[p.hero]||0)){p.levels=p.levels||{};p.levels[p.hero]=1;}p.pres[p.hero]=Math.max(p.pres[p.hero]||0,pr); }
-function appearance(p) { return { id: p.id, name: p.name, hero: p.hero, pal: p.pal, lv: (p.levels && p.levels[p.hero]) || 1, pr: (p.pres && p.pres[p.hero]) || 0, tag: p.guild && guilds.get(p.guild) ? guilds.get(p.guild).tag : '' }; }
+function appearance(p) { return { id: p.id, name: p.name + (p.agent && agents && agents.label ? ' [AI]' : ''), ai: p.agent ? 1 : undefined, hero: p.hero, pal: p.pal, lv: (p.levels && p.levels[p.hero]) || 1, pr: (p.pres && p.pres[p.hero]) || 0, tag: p.guild && guilds.get(p.guild) ? guilds.get(p.guild).tag : '' }; }
 function profileOf(p, viewer) {
   const g = p.guild && guilds.get(p.guild);
   return { id: p.id, name: p.name, hero: p.hero, pal: p.pal, levels: p.levels, pres: p.pres || {}, power: power(p), kills: p.kills, chapters: p.chapters, bosses: p.bosses, play: p.play, online: online.has(p.id), created: p.created,
@@ -196,13 +196,15 @@ function profileOf(p, viewer) {
 function hubRoom() { for (const r of rooms.values()) if (r.scene === 'hub' && r.kind === 'hub' && r.members.size < HUB_CAP) return r; const r = { id: 'hub#' + (misc.seq++), scene: 'hub', kind: 'hub', cap: HUB_CAP, members: new Set() }; rooms.set(r.id, r); return r; }
 /* shared enemies (client COOP): every room has ONE host that runs the real enemy AI — the first member; when the host leaves,
    the longest-present remaining member takes over and the room is told ({t:'host'}). */
-function pickHost(r) { const h = r.members.values().next().value || null; if (h !== r.host) { r.host = h; if (h) sendRoom(r, { t: 'host', id: h }); } }
+const botId = id => { const o = online.get(id); return !!(o && o.p && o.p.agent); };
+/* AI players never host: they run no enemy simulation. A room with only AI players in it has no host. */
+function pickHost(r) { let h = null; for (const id of r.members) if (!botId(id)) { h = id; break; } if (h !== r.host) { r.host = h; if (h) sendRoom(r, { t: 'host', id: h }); } }
 function leaveRoom(c) {
   const r = c.room; if (!r) return; towers.leave(c, c.ws.readyState !== 1); r.members.delete(c.id); c.room = null; sendRoom(r, { t: 'leave', id: c.id });
   if (!r.members.size) { if(r.kind!=='towers') rooms.delete(r.id); return; } if (r.host === c.id || !r.members.has(r.host)) pickHost(r);
 }
 function joinRoom(c, room, scene) {
-  if (c.room === room) return; leaveRoom(c); room.members.add(c.id); c.room = room; c.scene = scene; if (!room.host || !room.members.has(room.host)) room.host = c.id;
+  if (c.room === room) return; leaveRoom(c); room.members.add(c.id); c.room = room; c.scene = scene; if ((!room.host || !room.members.has(room.host) || botId(room.host)) && !(c.p && c.p.agent)) { const had = room.host; room.host = c.id; if (had && room.members.has(had)) sendRoom(room, { t: 'host', id: c.id }); }
   const list = []; for (const id of room.members) { const o = online.get(id); if (o && id !== c.id) list.push({ ...appearance(o.p), x: o.x, y: o.y, z: o.z, f: o.f, s: o.s, a: o.a, k: o.k || '', u: o.u || 0 }); }
   send(c, { t: 'room', room: room.id, scene, cap: room.cap, players: list, count: room.members.size, host: room.host });
   sendRoom(room, { t: 'join', p: { ...appearance(c.p), x: c.x, y: c.y, z: c.z, f: c.f, s: c.s, a: c.a } }, c.id);
@@ -227,6 +229,7 @@ function handleJoin(c, m) {
   leaveRoom(c); c.scene = scene; send(c, { t: 'room', room: null, scene, players: [], count: 1 }); // solo scene: nobody else visible
 }
 
+let agents = null;
 const towers = require('./lib/towers-service')({rooms,online,send,sendRoom,joinRoom,now,rid});
 
 /* ---------------------------------------------------------------- stars / stats / quests */
@@ -478,6 +481,7 @@ function onMessage(c, raw) {
     case 'join': return handleJoin(c, m);
     case 'pos': if(c.room&&c.room.kind==='towers'){towers.move(c,m);c.f=q2(num(m.f));c.a=clamp(m.a|0,0,63);c.s=q2(clamp(num(m.s),0,30));c.k=typeof m.k==='string'?m.k.slice(0,14):'';c.u=q2(clamp(num(m.u),0,1));c.moved=true;return;} c.x = q2(clamp(num(m.x), -400, 400)); c.y = q2(clamp(num(m.y), -50, 200)); c.z = q2(clamp(num(m.z), -400, 400)); c.f = q2(num(m.f)); c.s = q2(clamp(num(m.s), 0, 30)); c.a = clamp(m.a | 0, 0, 63); c.k = typeof m.k === 'string' ? m.k.replace(/[^a-z0-9_]/gi, '').slice(0, 14) : ''; c.u = q2(clamp(num(m.u), 0, 1)); c.moved = true; return;
     case 'appear': { if (HEROES.includes(m.hero)) p.hero = m.hero; if (m.pal && typeof m.pal === 'object') p.pal = cleanPal(m.pal); setPres(p, m.pr); markDirty(); return broadcastAppear(c); }
+    case 'botpos': if (agents && bucket(c, 'botpos', 60, 120)) agents.drive(c, m); return;
     case 'emote': if (c.room && !limited(c, 'chat')) sendRoom(c.room, { t: 'emote', id: c.id, e: clamp(m.e | 0, 0, 15) }); return;
     case 'chat': {
       if (limited(c, 'chat')) return; let text = maskBad(cleanText(m.text, 200)); if (!text) return; const ch = m.ch, base = { t: 'chat', ch, from: p.id, fromName: p.name, tag: appearance(p).tag, text, ts: now() };
@@ -519,7 +523,7 @@ function onMessage(c, raw) {
       const L = m.levels && typeof m.levels === 'object' ? m.levels : {},PR=m.pres&&typeof m.pres==='object'?m.pres:{};p.pres=p.pres||{};p.levels=p.levels||{};
       for(const k of HEROES){const old=p.pres[k]||0,pr=clamp(PR[k]|0,0,25);if(pr<old)continue;if(pr>old){p.pres[k]=pr;p.levels[k]=L[k]!=null?clamp(L[k]|0,1,60):1;}else if(L[k]!=null)p.levels[k]=Math.max(p.levels[k]||1,clamp(L[k]|0,1,60));}
       const grow = (key, v, cap) => { v = clamp(v | 0, 0, 1e9); if (v > p[key] && v - p[key] <= cap) p[key] = v; else if (v > p[key]) p[key] += cap; };
-      if (m.kills != null) grow('kills', m.kills, 400); if (m.chapters != null) p.chapters = Math.max(p.chapters, clamp(m.chapters | 0, 0, 14)); if (m.bosses != null) grow('bosses', m.bosses, 3); markDirty(); return;
+      if (m.kills != null) grow('kills', m.kills, 400); if (m.chapters != null) p.chapters = Math.max(p.chapters, clamp(m.chapters | 0, 0, 28)); if (m.bosses != null) grow('bosses', m.bosses, 3); markDirty(); return;
     }
     case 'ev': { const k = cleanText(m.k, 10), n = clamp(m.n | 0, 1, 200); const ok = ['kill', 'chapter', 'boss', 'place', 'pchapter', 'smash'].includes(k); if (!ok) return; c.evb = c.evb || { t: now(), n: 0 }; if (now() - c.evb.t > 60000) c.evb = { t: now(), n: 0 }; if (c.evb.n + n > 400) return; c.evb.n += n; if (k === 'kill') p.kills += n; return questEvent(p, k, n); }
     case 'quests': return send(c, { t: 'quests', q: ensureQuests(p) });
@@ -695,5 +699,9 @@ wss.on('connection', (ws, req) => { ws._req = req;
   setTimeout(() => { if (!c.p) { try { ws.close(); } catch (e) { } } }, 15000);
 });
 setInterval(backup, 3600000); setTimeout(backup, 60000);
+/* ---------------------------------------------------------------- AI players (lib/agents.js) */
+agents = require('./lib/agents')({ players, guilds, online, rooms, parties, names, onMessage, newPlayer, dropConn, now, markDirty, HEROES });
+agents.start();
+
 server.listen(PORT, () => console.log(`Neon Codex Massive server on :${PORT} · data in ${DATA_DIR} · wix=${SECRET ? 'on' : 'off'} · origins=${ORIGINS.join(',') || '*'}`));
 module.exports = { server, wss, players, guilds, hmac, flush, PERSISTENT };

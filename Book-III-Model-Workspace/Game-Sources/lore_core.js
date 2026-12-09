@@ -2,9 +2,11 @@
 const GROUPS=[{id:'b1',name:'Book I',sub:'The Neon Codex',ch:['ch1','ch2','ch3','ch4','ch5','ch6','ch7','i1']},{id:'b2',name:'Book II',sub:'The Rise of the Corinthians',ch:['ch8','ch9','ch10','ch11','ch12','ch13','ch14','i2']},
  {id:'b3',name:'Book III',sub:'Ethopraxia',ch:['ch15','ch16','ch17','ch18','ch19','ch20','ch21']},{id:'adv',name:'Adventures',sub:'The Labyrinth · The Grove',ch:['labyrinth','grove']}];
 const LABEL={i1:['Interlude','Between the Books'],i2:['Interlude','Between the Books'],labyrinth:['Adventure','The Labyrinth'],grove:['Adventure','The Grove']};
-const BY=new Map(PAGES.map(p=>[p[0],p]));
+let BY=new Map(PAGES.map(p=>[p[0],p]));
+/* later books add their own pages and shelf */
+function addPages(list,group,label){for(const p of list)if(!BY.has(p[0])){PAGES.push(p);BY.set(p[0],p)}if(group&&!GROUPS.some(g=>g.id===group.id))GROUPS.push(group);if(label)Object.assign(LABEL,label)}
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ROM=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+const ROM=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI','XXII','XXIII','XXIV','XXV','XXVI','XXVII','XXVIII'];
 const D=()=>{const l=PROG._lore||(PROG._lore={});if(!l.p||typeof l.p!=='object')l.p={};if(!l.r||typeof l.r!=='object')l.r={};return l};
 const has=id=>!!D().p[id];
 const chName=c=>{if(LABEL[c])return LABEL[c];try{const C=CHI[c];if(C)return['Chapter '+ROM[C.n],C.title]}catch(e){}return[c,'']};
@@ -69,4 +71,4 @@ addEventListener('keydown',e=>{if(e.code!=='KeyL'||e.repeat||e.ctrlKey||e.metaKe
 function topBtn(){if(document.getElementById('lorebtn'))return;const j=document.getElementById('cdxbtn')||document.getElementById('jbtn');if(!j)return;const b=j.cloneNode(false);b.id='lorebtn';b.innerHTML='📜 Lore';b.title='Lore pages you have found (L)';b.setAttribute('aria-label','Open your lore pages (L)');b.onclick=()=>toggle();j.after(b)}
 function pulse(){const b=document.getElementById('lorebtn');if(b){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}}
 setInterval(topBtn,1500);setTimeout(topBtn,200);
-return{PAGES,GROUPS,grant,grantSet,open,close,toggle,count,has,dropPage,pick,poolFor,total:()=>PAGES.length,drops:()=>DROPS.length};
+return{PAGES,GROUPS,addPages,grant,grantSet,open,close,toggle,count,has,dropPage,pick,poolFor,total:()=>PAGES.length,drops:()=>DROPS.length};
