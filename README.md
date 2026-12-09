@@ -1,4 +1,11 @@
-# Neon Codex Massive v1.6.0 — Clearer skies, rebindable controls
+# Neon Codex Massive v1.6.1 — Emote wheel works in every camera mode
+
+- **The emote wheel now selects in aim mode.** With the mouse locked to the camera, the pointer never moved, so the wheel stayed on one emote. The wheel now follows the mouse's movement while it's open and holds the camera still, so G → flick → release works in aim mode, with a free mouse and in classic camera alike.
+- **Controllers:** while the wheel is held open, either stick picks the slot (the right stick first), and your champion stops walking until it closes.
+
+To deploy, replace both game HTML copies (`index.html` and `nca_server/client/hub_showcase.html`). There are no server changes.
+
+# v1.6.0 — Clearer skies, rebindable controls
 
 - **Caelifex clouds no longer block the view.** The cloud banks now rise out of the cloud sea but always stay below every floor you can walk on, in the kingdom and in every Book IV chapter. A cloud the camera drops into (a fall off the edge) hides until the camera is clear of it. Bright sky scenes also bloom less, so the white haze over cloudstone floors is gone.
 - **Props step aside for the camera.** Cloud trees, statues, lamps, banners, sky pillars, minarets, islands, ships and signs fade out while they're between the camera and your champion, and come back when they're not.

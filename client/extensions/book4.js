@@ -2240,13 +2240,21 @@ const WEL=document.createElement('div');WEL.id='b4wheel';WEL.innerHTML='<div cla
 const BTN=document.createElement('div');BTN.id='b4emo';BTN.textContent='🙂';BTN.title='Emotes';document.body.appendChild(BTN);
 const PAN=document.createElement('div');PAN.id='b4emp';PAN.innerHTML='<div class="bx"></div>';document.body.appendChild(PAN);
 let WON=false,WSEL=-1,WLIST=[],WTOUCH=false;
-function wheelOpen(touch){if(!playOn||P.dead||transition)return;WTOUCH=!!touch;WLIST=wheelOf(Hero.key);WSEL=-1;const wr=WEL.querySelector('.wr');const N=8;let h='';for(let i=0;i<N;i++){const a=i/N*TAU-PI/2,x=170+Math.cos(a)*120,y=170+Math.sin(a)*120,m=EMI[WLIST[i]];h+=`<div class="sl ${m?'':'em'}" data-i="${i}" style="left:${x}px;top:${y}px">${m?`<b>${m.icon}</b>${E(m.n)}`:'<b>·</b>empty'}</div>`}
+function wheelOpen(touch){if(!playOn||P.dead||transition)return;WTOUCH=!!touch;WLIST=wheelOf(Hero.key);WSEL=-1;WX=0;WY=0;const wr=WEL.querySelector('.wr');const N=8;let h='';for(let i=0;i<N;i++){const a=i/N*TAU-PI/2,x=170+Math.cos(a)*120,y=170+Math.sin(a)*120,m=EMI[WLIST[i]];h+=`<div class="sl ${m?'':'em'}" data-i="${i}" style="left:${x}px;top:${y}px">${m?`<b>${m.icon}</b>${E(m.n)}`:'<b>·</b>empty'}</div>`}
  h+=`<div class="ct">EMOTES<small>${WTOUCH?'Tap one':'Release '+(window.NCM_BIND?NCM_BIND.label('emote'):'G')+' over one'}</small><button id="b4emc">⚙ Collection</button></div>`;wr.innerHTML=h;WEL.classList.add('on');WON=true;
  wr.querySelectorAll('.sl').forEach(el=>{el.onpointerenter=()=>hi(+el.dataset.i);el.onclick=()=>{hi(+el.dataset.i);wheelClose(true)}});$('b4emc').onclick=e=>{e.stopPropagation();wheelClose(false);openColl()};
  WEL.onclick=e=>{if(e.target===WEL)wheelClose(false)}}
 function hi(i){WSEL=i;WEL.querySelectorAll('.sl').forEach(el=>el.classList.toggle('hi',+el.dataset.i===i))}
 function wheelClose(play){if(!WON)return;WON=false;WEL.classList.remove('on');if(play&&WSEL>=0&&WLIST[WSEL])playEmote(WLIST[WSEL])}
-addEventListener('mousemove',e=>{if(!WON||WTOUCH)return;const dx=e.clientX-innerWidth/2,dy=e.clientY-innerHeight/2;if(Math.hypot(dx,dy)<40)return hi(-1);let a=Math.atan2(dy,dx)+PI/2;if(a<0)a+=TAU;hi(Math.round(a/(TAU/8))%8)});
+/* Pick a slot by direction from the centre. With the mouse locked to the camera (aim mode) the pointer never moves, so the
+   wheel keeps its own cursor from the mouse's movement and holds the camera still while it is open. Controllers aim
+   it with a stick (NCM_BIND). Every camera and control mode selects the same way. */
+let WX=0,WY=0;
+function wheelAim(dx,dy){if(!WON)return;if(Math.hypot(dx,dy)<40)return hi(-1);let a=Math.atan2(dy,dx)+PI/2;if(a<0)a+=TAU;hi(Math.round(a/(TAU/8))%8)}
+addEventListener('mousemove',e=>{if(!WON||WTOUCH)return;
+ if(document.pointerLockElement){e.stopImmediatePropagation();WX+=e.movementX||0;WY+=e.movementY||0;const r=Math.hypot(WX,WY);if(r>150){WX*=150/r;WY*=150/r}wheelAim(WX,WY)}
+ else wheelAim(e.clientX-innerWidth/2,e.clientY-innerHeight/2)},true);
+window.NCM_WHEEL={on:()=>WON,aim:(x,y)=>{if(!WON)return;if(Math.hypot(x,y)<.45)return;wheelAim(x*100,y*100)}};
 const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)};
 addEventListener('keydown',e=>{if(e.code!=='KeyG'||e.repeat||typing())return;if(typeof MODE!=='undefined'&&MODE!=='play')return;if(!playOn)return;e.preventDefault();e.stopPropagation();wheelOpen(false)},true);
 addEventListener('keyup',e=>{if(e.code!=='KeyG')return;if(WON&&!WTOUCH){e.preventDefault();wheelClose(true)}},true);

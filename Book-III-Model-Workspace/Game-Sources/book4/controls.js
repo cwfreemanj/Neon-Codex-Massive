@@ -97,6 +97,8 @@ function padLoop(t){requestAnimationFrame(padLoop);let gp=null;try{const gs=navi
  PAD.prev=now;
  /* left stick walks (sends the move keys' original codes), right stick turns the camera */
  const ax=gp.axes||[],dz=.35,lx=ax[0]||0,ly=ax[1]||0;
+ /* with the emote wheel open, either stick picks a slot instead of walking or turning the camera */
+ if(window.NCM_WHEEL&&NCM_WHEEL.on()){const rx=ax[2]||0,ry=ax[3]||0;if(Math.hypot(rx,ry)>.45)NCM_WHEEL.aim(rx,ry);else NCM_WHEEL.aim(lx,ly);for(const k in PAD.stick)if(PAD.stick[k]){PAD.stick[k]=0;press(k,false)}return}
  const want={fwd:ly<-dz,back:ly>dz,left:lx<-dz,right:lx>dz};for(const k in want)if(want[k]!==!!PAD.stick[k]){PAD.stick[k]=want[k]?1:0;press(k,want[k])}
  const rx=ax[2]||0,ry=ax[3]||0;
  try{if(typeof playOn!=='undefined'&&playOn&&typeof CY!=='undefined'){const s=S.sens;if(Math.abs(rx)>.15)CY.yaw-=rx*dt*2.8*s;if(Math.abs(ry)>.15){CY.pitch=Math.max(-.2,Math.min(1.25,CY.pitch+(S.inv?-ry:ry)*dt*1.7*s))}if(Math.abs(rx)>.15||Math.abs(ry)>.15)CY.auto=0}}catch(e){}}

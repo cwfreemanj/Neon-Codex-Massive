@@ -1,6 +1,6 @@
 {
   "name": "neon-codex-server",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Neon Codex Massive: Book IV · Caelifex, Chapters XXII–XXVIII, emotes, physical walls, open-sky maps",
   "main": "server.js",
   "scripts": {
