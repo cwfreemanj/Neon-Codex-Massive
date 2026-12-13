@@ -15950,13 +15950,50 @@ PHENTER.apollyx=(e,ph)=>{if(ph===2){phTitle(e,2,'He walls you in a ring of his o
  if(ph===3){phTitle(e,3,'The span is falling apart');bossSay(e,'the span collapses on a rhythm. Read the rivets: <b>stay on the piers that are left</b>.')}};
 BTICK.apollyx=(e,dt)=>{if(e.ph>=3){e.cl=(e.cl===undefined?2:e.cl)-dt;if(e.cl<=0){e.cl=3.2;const A=arenaOf(e),cs=6;const cells=[];for(let x=A.x0+cs/2;x<A.x1;x+=cs)for(let z=A.z0+cs/2;z<A.z1;z+=cs)if(Math.hypot(x-e.x,z-e.z)>5)cells.push([x,z]);
    cells.sort(()=>Math.random()-.5);const n=Math.round(cells.length*.28);for(let i=0;i<n;i++){const[x,z]=cells[i];rectTele(x,z,cs-.3,cs-.3,0,1.3,0xff8a3a,()=>holeAt(x,z,cs-.3,3.4))}}}};
-/* a collapsed span tile: an open hole to the clouds for a few seconds */
-const HOLES=[];
-function holeAt(x,z,s,life){const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s),new THREE.MeshBasicMaterial({color:0xdfe8f8,transparent:true,opacity:.95,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(x,gY(x,z)+.16,z);RT.root.add(m);const eg=new THREE.Mesh(new THREE.EdgesGeometry(new THREE.PlaneGeometry(s,s)),new THREE.LineBasicMaterial({color:0x3a2a30}));m.add(eg);
- HOLES.push({m,x,z,s,life,t:0});try{sparks.emit(x,gY(x,z)+.2,z,0x8a6a44,20,6,.3,.6,-6)}catch(e){}}
+/* a collapsed span tile: the deck tears open onto the sky far below for a few seconds (v1.7.3 look)
+   - a torn, jagged break with hairline cracks running out across the deck
+   - a dark shaft that falls away to open sky, with clouds slowly turning far below
+   - a pulsing ember rim that marks the danger, and chunks of deck that tumble in as it opens
+   The hazard itself is unchanged: the square of side s, for life seconds. */
+const HOLES=[],HDEB=[];let HTX=null,HDG=null;window.NCM_B4HOLE=(x,z,s,l)=>holeAt(x,z,s,l);
+function holeTex(){if(HTX)return HTX;let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,V=[];
+ const mk=f=>{const c=document.createElement('canvas');c.width=c.height=256;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
+ for(let v=0;v<3;v++){const pts=[],N=40,lo=26,hi=230;   // the hazard square fills the middle 80% of the texture
+  for(let i=0;i<N;i++){const u=i/N*4,sd2=Math.floor(u),f=u-sd2;let x,y;if(sd2===0){x=lo+(hi-lo)*f;y=lo}else if(sd2===1){x=hi;y=lo+(hi-lo)*f}else if(sd2===2){x=hi-(hi-lo)*f;y=hi}else{x=lo;y=hi-(hi-lo)*f}
+   const dx=128-x,dy=128-y,d=Math.hypot(dx,dy),j=(R()<.14?14+R()*12:1+R()*9);pts.push([x+dx/d*j,y+dy/d*j])}
+  const path=g=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};
+  const base=mk(g=>{g.lineCap='round';g.lineJoin='round';
+   for(let k=0;k<11;k++){const p=pts[Math.floor(R()*N)];let x=p[0],y=p[1],a=Math.atan2(y-128,x-128)+(R()-.5)*.9,w=2.6;g.strokeStyle='rgba(24,17,13,.8)';g.beginPath();g.moveTo(x,y);
+    for(let q=0;q<5;q++){a+=(R()-.5)*.8;x+=Math.cos(a)*(4+R()*6);y+=Math.sin(a)*(4+R()*6);g.lineTo(x,y)}g.lineWidth=w;g.stroke()}
+   g.save();path(g);g.clip();
+   const gr=g.createRadialGradient(128,128,2,128,128,120);gr.addColorStop(0,'#b9d3f6');gr.addColorStop(.1,'#6688b8');gr.addColorStop(.24,'#1b2c4c');gr.addColorStop(.4,'#090f1c');gr.addColorStop(1,'#020203');g.fillStyle=gr;g.fillRect(0,0,256,256);
+   for(let k=0;k<6;k++){const x=128+(R()-.5)*34,y=128+(R()-.5)*34,r=8+R()*12,c=g.createRadialGradient(x,y,0,x,y,r);c.addColorStop(0,'rgba(240,246,255,.55)');c.addColorStop(1,'rgba(240,246,255,0)');g.fillStyle=c;g.fillRect(x-r,y-r,r*2,r*2)}
+   /* the shaft walls: the same broken outline repeated smaller and darker, like girders and decking seen going down */
+   for(let q=1;q<=4;q++){const k=1-q*.13;g.save();g.translate(128,128);g.scale(k,k);g.translate(-128,-128);path(g);g.strokeStyle='rgba(0,0,0,'+(.35+q*.1)+')';g.lineWidth=16/k;g.stroke();g.strokeStyle='rgba(120,96,70,'+(.32-q*.06)+')';g.lineWidth=1.6/k;g.stroke();g.restore()}
+   path(g);g.strokeStyle='rgba(6,4,3,.98)';g.lineWidth=34;g.stroke();g.strokeStyle='rgba(46,34,25,.95)';g.lineWidth=12;g.stroke();g.strokeStyle='rgba(96,74,52,.9)';g.lineWidth=4;g.stroke();
+   g.restore();path(g);g.strokeStyle='rgba(196,160,110,.95)';g.lineWidth=2.5;g.stroke()});
+  const glow=mk(g=>{path(g);g.lineJoin='round';g.shadowColor='#ff5a14';g.shadowBlur=9;g.strokeStyle='rgba(255,128,48,.85)';g.lineWidth=2.6;g.stroke();g.shadowBlur=0;g.strokeStyle='rgba(255,226,180,.9)';g.lineWidth=1;g.stroke()});
+  V.push({base,glow})}
+ const cloud=mk(g=>{for(let k=0;k<18;k++){const a=R()*6.283,d=R()*58,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d,r=14+R()*24,c=g.createRadialGradient(x,y,0,x,y,r);c.addColorStop(0,'rgba(255,255,255,.6)');c.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=c;g.fillRect(x-r,y-r,r*2,r*2)}});
+ return HTX={V,cloud}}
+function holeAt(x,z,s,life){const T=holeTex(),v=T.V[Math.floor(Math.random()*3)],y=gY(x,z),G=new THREE.Group();
+ const pm=(tex,sz,o,add,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:o,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,polygonOffset:true,polygonOffsetFactor:-2*k,polygonOffsetUnits:-4*k}));m.rotation.x=-PI/2;m.position.y=.012*k;m.renderOrder=4+k;G.add(m);return m};
+ const base=pm(v.base,s/.797,1,false,1),cl=pm(T.cloud,s*.34,.55,false,2),gl=pm(v.glow,s/.797,.9,true,3);
+ G.rotation.y=Math.floor(Math.random()*4)*PI/2;G.position.set(x,y+.06,z);G.scale.setScalar(.05);RT.root.add(G);
+ HOLES.push({m:G,x,z,s,life,t:0,cl,gl,base});
+ /* chunks of deck tumble into the break */
+ if(!HDG)HDG=new THREE.BoxGeometry(1,1,1);for(let i=0;i<8;i++){const a=Math.random()*6.283,r=s*(.2+Math.random()*.28),c=new THREE.Mesh(HDG,new THREE.MeshStandardMaterial({color:i%3?0xb3a68c:0x7d6040,roughness:.85,metalness:i%3?0:.4}));
+  const k=.22+Math.random()*.38;c.scale.set(k*1.4,k*.5,k);c.position.set(x+Math.sin(a)*r,y+.15,z+Math.cos(a)*r);RT.root.add(c);
+  HDEB.push({m:c,vx:-Math.sin(a)*1.2,vy:1.5+Math.random()*2.5,vz:-Math.cos(a)*1.2,sx:(Math.random()-.5)*9,sz:(Math.random()-.5)*9,t:0})}
+ try{sparks.emit(x,y+.2,z,0x9a8264,26,6,.3,.7,-6);sparks.emit(x,y+.1,z,0xffa060,10,4,.2,.4,-2)}catch(e){}}
 onTick(dt=>{for(let i=HOLES.length-1;i>=0;i--){const h=HOLES[i];h.t+=dt;if(h.t>h.life){try{RT.root.remove(h.m)}catch(e){}HOLES.splice(i,1);continue}
-  if(!P.dead&&P.grounded&&Math.abs(P.x-h.x)<h.s/2&&Math.abs(P.z-h.z)<h.s/2){voidFall()}}});
-onClear(()=>{for(const h of HOLES)try{RT.root.remove(h.m)}catch(e){}HOLES.length=0});
+  const o=Math.min(1,h.t/.22),ob=1+2.2*Math.pow(o-1,3)+1.2*Math.pow(o-1,2),left=h.life-h.t,cls=left<.4?left/.4:1;   // snap open with a small overshoot; seal shut at the end
+  h.m.scale.setScalar(Math.max(.05,ob*cls));h.cl.rotation.z+=dt*.22;
+  h.gl.material.opacity=left<.9?.35+.55*Math.abs(Math.sin(h.t*16)):.5+.22*Math.sin(h.t*7);
+  if(!P.dead&&P.grounded&&Math.abs(P.x-h.x)<h.s/2&&Math.abs(P.z-h.z)<h.s/2){voidFall()}}
+ for(let i=HDEB.length-1;i>=0;i--){const d=HDEB[i];d.t+=dt;d.vy-=22*dt;d.m.position.x+=d.vx*dt;d.m.position.y+=d.vy*dt;d.m.position.z+=d.vz*dt;d.m.rotation.x+=d.sx*dt;d.m.rotation.z+=d.sz*dt;
+  if(d.t>.7)d.m.scale.multiplyScalar(Math.pow(.02,dt));if(d.t>1.2){try{RT.root.remove(d.m);d.m.material.dispose()}catch(e){}HDEB.splice(i,1)}}});
+onClear(()=>{for(const h of HOLES)try{RT.root.remove(h.m)}catch(e){}HOLES.length=0;for(const d of HDEB)try{RT.root.remove(d.m);d.m.material.dispose()}catch(e){}HDEB.length=0});
 
 /* =====================================================================  THE CENSUS ENGINE · COUNTER OF THE KINGDOM  ===================================================================== */
 let TALLY=0,TALLYG=null;

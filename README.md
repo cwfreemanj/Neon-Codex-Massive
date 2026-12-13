@@ -1,4 +1,14 @@
-# Neon Codex Massive v1.7.2 — Enemies stay on the map · objectives always open the way · bosses on the move
+# Neon Codex Massive v1.7.3 — Collapsing deck tiles redrawn
+
+- **The collapsing deck tiles in Book IV look like a real break.** These are the ground hazards that drop you and reset you, like the void: Apollyx's collapsing span and the collapsing-deck hazard in other Book IV chapters. Each now shows:
+  - a torn, jagged edge, with cracks running out across the deck;
+  - a dark shaft falling away to a small patch of open sky, with clouds slowly turning far below;
+  - a thin ember-orange rim that pulses, and pulses faster just before the tile seals;
+  - deck chunks tumbling in as it snaps open, and a quick seal at the end.
+  
+  The hazard area and timing are unchanged.
+
+## v1.7.2 — Enemies stay on the map · objectives always open the way · bosses on the move
 
 - **Enemies no longer fall off the map and get stuck.** This applies in every chapter of every book:
   - A foe that falls off a deck, bridge or island dies at once ("FELL!") and counts toward the objective. That includes one that lands on a lower ledge, or is left hanging in the air out of view.
