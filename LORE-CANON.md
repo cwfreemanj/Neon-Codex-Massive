@@ -38,3 +38,45 @@ These are the creator's notes, kept as given in substance:
 - **The original Aurealia.** Ancient prophecies awaken and tell of the original Aurealia: beings who existed long before Aurealius Maximus founded the Order.
 - **The Aurealavarians.** Among the most powerful and omniscient of the Aurealia were the Aurealavarians, who specialised in the Flaritivan practices. From those practices rose many dragons of the Aether, each with its own spiritual element(s) and wisdom.
 - **Throughline.** This continues the remembrance theme: Starr and Aurealius as two forms of one spirit, and the Aurealia as what came before even the founder.
+
+## Book V workshop concept (v1.7.0)
+
+The starter pack in the workshop (🐉 Book V) proposes the following. Treat these names as proposals until approved.
+
+- **Realm:** the Aether, above the sky. Islands weigh almost nothing and hold up mountains. Bridges are made of light, and engines run on a thought.
+- **Chapters XXIX–XXXV:**
+  - XXIX The Flaritivan Lit, on the Ember Stair
+  - XXX Census of Feathers, in the Feather Archipelago
+  - XXXI The Wyvern Roost, among the Roost Spires
+  - XXXII The Forging of Spirits, at the Primordial Forge
+  - XXXIII The Rift of the Left Behind, in the Lowfield Rifts
+  - XXXIV The Aurealavarian Prophecy, in the Sanctum of the First
+  - XXXV Rise of the Draco Warriors, in the Broken Sky
+- **The great warrior:** Kaedrin Vey, a Corinthian-human former Census Ward.
+  - **Bond:** he is bound by the Flaritivan to Vey, a newborn Aether dragon hatched from the Order's forgotten egg.
+  - **Corinthian Form:** pearl plate, a Corinthian halo of two script rings, aether sails for hovering, and the Lumen Glaive.
+  - **Draco Form:** obsidian-violet dragon-scale armour, a horned helm, membrane wings, a tail and burning claws. It fights hand to hand, with violet-and-orange aether blasts and fireballs.
+  - **Transformation:** the Flaritivan Ascension.
+- **Primordial spirits:**
+  - Aurelith (first light)
+  - Ignivar (first ember)
+  - Thalassyne (long tide)
+  - Zephyrion (breath)
+  - Gaiamnos (bedrock memory)
+  - Noxhara (deep quiet)
+  - The Unformed, a rushed spirit and a boss
+- **The Order of the Flaritivan Dragons:**
+  - Solvanyr (elder of dawn)
+  - Pyrellion (keeper of the first flame)
+  - Nimbrathe (storm)
+  - Thalveyn (tide)
+  - Grauvoth (stone)
+  - Umbriel (night)
+- **Other dragons:** Vasha, the wyvern matriarch, and Vorthaxis, the Rift Wyrm, a final boss formed from fear.
+- **Characters:**
+  - Brother Kindle, last keeper of the Flaritivan rite
+  - Archivist-General Corvane, census master
+  - Mirel of the Lowfields, voice of the left-behind
+  - Ysmera, oracle of the Aurealavarians
+- **The last prophecy:** "When the knowing outruns the known, a warrior of dragon and line will turn back, and the turning will be the rising."
+

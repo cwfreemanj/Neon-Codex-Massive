@@ -2022,7 +2022,7 @@ const killBeam=e=>{if(e.beam){try{RT.root.remove(e.beam)}catch(x){}e.beam=null}}
 AIX.b3gild=(e,dt,dxp,dzp,dp,D)=>{flyY(e,dt);e.gt=(e.gt||0)-dt;
  if(e.gt<=0||!e.pat||e.pat.dead||e.pat.hp>=e.pat.max){e.gt=1;let b=null,bf=.98;for(const q of ENEM){if(q===e||q.dead||q.kind==='vowanvil'||q.kind==='gilder')continue;const f=q.hp/q.max,d=Math.hypot(q.x-e.x,q.z-e.z);if(d<16&&f<bf){bf=f;b=q}}e.pat=b}
  const p=e.pat;if(p){const a=Math.atan2(e.x-p.x,e.z-p.z),tx=p.x+Math.sin(a)*3.4,tz=p.z+Math.cos(a)*3.4;moveToward(e,tx,tz,e.spd,dt);e.f+=angd(e.f,FACE(p.x-e.x,p.z-e.z))*Math.min(1,dt*6);
-  if(Math.hypot(p.x-e.x,p.z-e.z)<6){p.hp=Math.min(p.max,p.hp+p.max*.055*dt);p.wardT=Math.max(p.wardT||0,.4);if(!e.beam){e.beam=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffe080,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}));RT.root.add(e.beam)}
+  if(Math.hypot(p.x-e.x,p.z-e.z)<6){p.hp=Math.min(p.max,p.hp+p.max*.055*dt);p.wardT=Math.max(p.wardT||0,.4);if(!e.beam){e.beam=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffe080,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}));RT.root.add(e.beam);ownFx(e.beam,{own:e})}
    const y1=e.y+1.6,y2=p.y+p.h*.6,dx=p.x-e.x,dz=p.z-e.z,L=Math.hypot(dx,dz,y2-y1);e.beam.position.set((e.x+p.x)/2,(y1+y2)/2,(e.z+p.z)/2);e.beam.scale.set(.09,.09,L);e.beam.lookAt(p.x,y2,p.z);if(Math.random()<dt*14)sparks.emit(p.x,p.y+p.h*.6,p.z,0xffe080,2,2,.2,.4,1)}else killBeam(e)}
  else{killBeam(e);kite(e,dt,dp,{lo:7,hi:11});if(e.cd<=0&&dp<12){e.cd=3.2;const[x,z]=leadPt(.4);hazard(x,z,1.5,4.5,{kind:'gilt',dmg:e.dmg*.4,delay:.6})}}
  e.g.position.set(e.x,e.y,e.z);e.g.rotation.y=e.f};
@@ -2060,7 +2060,7 @@ AIX.b3sweep=(e,dt,dxp,dzp,dp,D)=>{e.sw=(e.sw===undefined?3:e.sw)-dt;
   if(e.t>.6&&al>0&&al<11.5&&pe<.8&&!air&&P.roll<=0){if(!S_.ht||TIME-S_.ht>.6){S_.ht=TIME;hurtPlayer(e.dmg,e.x,e.z,7)}}
   if(e.t>3.4){try{RT.root.remove(S_.m)}catch(x){}e.sweep=null;e.st='idle';e.t=0;e.sw=7}e.g.position.set(e.x,e.y,e.z);e.g.rotation.y=e.f;return}
  kite(e,dt,dp,{lo:7,hi:11});
- if(e.sw<=0&&dp<11){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6,11.5).translate(0,5.75,0).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xffe6a0,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));RT.root.add(m);
+ if(e.sw<=0&&dp<11){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6,11.5).translate(0,5.75,0).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xffe6a0,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));RT.root.add(m);ownFx(m,{own:e,st:'sweep'});
   e.sweep={m,a:FACE(TX-e.x,TZ-e.z)+(Math.random()<.5?1.4:-1.4),dir:Math.random()<.5?1:-1};e.st='sweep';e.t=0;sfx(400,.5,'sawtooth',.04,200);try{toast('An <b>Edict</b> sweeps the floor: jump or roll through the beam','bad')}catch(x){}}
  else if(e.cd<=0&&dp<14){e.cd=2.4;eproj(e,{n:1,spd:10,col:0xffe6a0,size:.24,dmg:e.dmg*.7,lead:.2})}fin(e)};
 /* damage rules: a burrowed Briar can't be hit; a clinging Quietling drops off when hurt; Venial's seal turns your hits into his healing */

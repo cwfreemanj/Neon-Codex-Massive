@@ -2285,4 +2285,143 @@ try{if(KITS.starr&&!/Curator/.test(KITS.starr.desc||''))KITS.starr.desc=(KITS.st
  if(KITS.aurealius&&!/founded/.test(KITS.aurealius.desc||''))KITS.aurealius.desc=(KITS.aurealius.desc||'')+' The Order was founded by Aurealius Maximus and his cohorts. He does not remember founding it. He simply is it, and is still learning what that means.'}catch(e){}
 const B4API={sky:()=>({g:!!SKYG,par:!!(SKYG&&SKYG.parent),n:SKYT.length,inb4:inB4(),play:playOn}),skyTick,rooms:()=>S&&S.b4rooms,inB4,EMO,DW,INTER,genHub,playEmote,wheelOf,NE5,BOSS5,KITS4:K4,hz:()=>HZ4.length,sweep:()=>SWEEP.length};
 
+/* ---- g9_guard.js ---- */
+/* =====================================================================================================
+   GUARD (v1.7.2) · safety systems for every chapter in every book
+   1. Falls     · a foe that drops off the map dies at once and counts for the objective ("FELL!"). A boss is carried back into its arena instead.
+   2. Edge sense· foes look ahead along their path and never walk, strafe, dodge or get nudged off a ledge, deck edge or void on their own.
+                  Only a real throw (a strong knockback from a player) can send one over, and then rule 1 applies.
+                  Every foe remembers the last solid ground it stood on: one that starts to drop off without being thrown is put back.
+   3. Warden    · once a second the current objective re-checks its win conditions:
+                  - every door / path of an objective that is already complete is open (and every door once the chapter is done);
+                  - a door waiting on an objective that does not exist opens;
+                  - a foe slot that has no living foe (environment, despawn, failed spawn) counts as cleared;
+                  - a foe that is stranded (below the map, hanging over the void, outside the map) is resolved;
+                  - foes that the fight has left behind (asleep, far away, behind something) are drawn back to the players;
+                  - a missing anchor counts as destroyed; a missing boss is brought back to its arena.
+   4. Footwork  · bosses keep moving between and after their attacks: they close the distance, hold their preferred range,
+                  circle and strafe, back off when crowded, and shuffle as they turn, with walk / run / strafe / backpedal animation.
+   ===================================================================================================== */
+const GUARD={fell:0,saved:0,lured:0,slots:0,doors:0,bosses:0,anchors:0,log:[],THROW:6,on:true};
+window.NCM_GUARD=GUARD;
+const gGuest=()=>{try{return typeof COOP!=='undefined'&&COOP.guest()}catch(e){return false}};
+const gFloor=(x,z,y)=>{try{return typeof ground==='function'?ground(x,z,y):RT.terr.H(x,z)}catch(e){return RT.terr.H(x,z)}};
+const gVoid=(x,z,h)=>{try{const T=RT.terr;return !!(T.P&&T.P(x,z)===4&&h<=T.H(x,z)+.4)}catch(e){return false}};
+const gNum=v=>typeof v==='number'&&isFinite(v);
+const gLive=e=>e&&!e.dead&&!e.pup&&!e.wall&&!e.ally&&e.team!=='p';
+const gDist=e=>{try{return typeof COOP!=='undefined'&&COOP.dist?COOP.dist(e):Math.hypot(P.x-e.x,P.z-e.z)}catch(x){return Math.hypot(P.x-e.x,P.z-e.z)}};
+let GFLOOR=-30,GSID=null;
+const killY=()=>Math.min(-18,GFLOOR-5);
+
+/* ---------- 2 · edge sense: look ahead before every step ---------- */
+{const _m=moveActor;moveActor=function(a,mx,mz,dt,j){
+ try{if(GUARD.on&&a!==P&&!a.fly&&!a.wall&&!a.pup&&RT.terr&&(mx||mz)&&!(a.ly>0||a.lvy>0)&&playOn){
+  const kn=Math.hypot(a.kx||0,a.kz||0);if(!a.boss&&kn>=GUARD.THROW)a._thT=TIME;const thrown=!a.boss&&a._thT&&TIME-a._thT<.5&&kn>.8;
+  if(!thrown&&a.grounded!==false){const base=a.y,drop=a.boss?3.2:2.4,la=(a.r||.5)+.7,len=Math.hypot(mx,mz);
+   const onV=gVoid(a.x,a.z,gFloor(a.x,a.z,base+STEP)),bad=(x,z)=>{const h=gFloor(x,z,base+STEP);return h<base-drop||(!onV&&gVoid(x,z,h))};
+   const probe=(dx,dz)=>{const l=Math.hypot(dx,dz);if(l<1e-6)return false;return bad(a.x+dx+dx/l*la,a.z+dz+dz/l*la)||bad(a.x+dx,a.z+dz)};
+   if(len>1e-6&&probe(mx,mz)){if(Math.abs(mx)>1e-6&&!probe(mx,0))mz=0;else if(Math.abs(mz)>1e-6&&!probe(0,mz))mx=0;else{mx=0;mz=0}
+    if(Math.hypot(a.kx||0,a.kz||0)<GUARD.THROW){a.kx=0;a.kz=0}a._edge=TIME}}}}catch(e){}
+ return _m.call(this,a,mx,mz,dt,j)}}
+
+/* ---------- 1 · falls ---------- */
+function gFell(e){if(e.dead)return;GUARD.fell++;e.noDrop=true;e._fell=1;const y=Math.max(e.y,e._safe?e._safe.y:e.y);
+ try{dmgNum(e.x,y+2,e.z,'FELL!','crit');sparks.emit(e.x,y+.5,e.z,0xeef2f6,22,7,.3,.8,-4)}catch(x){}
+ try{killEnemy(e)}catch(x){e.dead=true;e.deadT=.2;if(e.key&&PS&&PS.killed)PS.killed[e.key]=e.tag||1}}
+function gHome(e){const A=e.boss&&typeof arenaOf==='function'&&(S.b4rooms||[]).length?arenaOf(e):null;let x,z;
+ if(A){x=(A.x0+A.x1)/2;z=(A.z0+A.z1)/2}else if(e.home){x=e.home.x;z=e.home.z}else{x=S.spawn?S.spawn.x:0;z=S.spawn?S.spawn.z:0}
+ const s=gSpot(x,z,null,0,8)||{x,z,y:gFloor(x,z,999)};return s}
+function gRecover(e,why){const s=e._safe&&!why?e._safe:gHome(e);e.x=s.x;e.z=s.z;e.y=s.y+.05;e.vy=0;e.kx=e.kz=0;e.grounded=true;e._ft=0;
+ if(e.g)e.g.position.set(e.x,e.y,e.z);GUARD.saved++;if(e.boss){GUARD.bosses++;try{sparks.ring(e.x,e.y+.4,e.z,e.hc||0xffc94a,40,9,.3,.8);toast('<b>'+(e.bname||'The boss')+'</b> claws back onto the arena!','bad')}catch(x){}}}
+/* a free spot on solid ground near (cx,cz): same height band as cy (if given), not void, not inside anything, not at an edge */
+function gSpot(cx,cz,cy,r0,r1){for(let r=r0;r<=r1;r+=1.5)for(let i=0;i<14;i++){const a=i/14*6.283+r*.7,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r,h=gFloor(x,z,(cy!==null&&cy!==undefined?cy:h0(x,z))+2.5);
+  if(!gNum(h)||h<GFLOOR-1||gVoid(x,z,h))continue;if(cy!==null&&cy!==undefined&&Math.abs(h-cy)>1.6)continue;
+  if(typeof blockedS==='function'&&(blockedS(x,h+.7,z)||blockedS(x,h+1.7,z)))continue;
+  let edge=false;for(let k=0;k<6&&!edge;k++){const b=k/6*6.283,hh=gFloor(x+Math.sin(b)*1.6,z+Math.cos(b)*1.6,h+2.5);if(hh<h-2.4||gVoid(x+Math.sin(b)*1.6,z+Math.cos(b)*1.6,hh))edge=true}
+  if(!edge)return{x,z,y:h}}return null}
+const h0=(x,z)=>{let h=RT.terr.H(x,z);return h<-50?0:h};
+let gSafeT=0;
+onTick(dt=>{if(!GUARD.on||!playOn||!S||gGuest()||!RT.terr)return;
+ if(S.id!==GSID){GSID=S.id;try{GFLOOR=b4FloorMin()}catch(e){GFLOOR=-10}}
+ gSafeT-=dt;const upd=gSafeT<=0;if(upd)gSafeT=.25;const KY=killY();
+ for(const e of ENEM){if(!gLive(e))continue;
+  if(!gNum(e.x)||!gNum(e.z)||!gNum(e.y)){if(e.boss)gRecover(e,1);else gFell(e);continue}
+  if(e.fly){if(e.y<KY){if(e.boss)gRecover(e,1);else gFell(e)}continue}
+  if(e.ly>0||e.lvy>0)continue;
+  const H=gFloor(e.x,e.z,e.y+.6);
+  /* standing on solid ground: remember it */
+  if(e.grounded!==false&&e.y-H<.3&&!gVoid(e.x,e.z,H)&&H>KY+2){if(upd)e._safe={x:e.x,y:e.y,z:e.z};e._ft=0;continue}
+  /* on a void tile */
+  if(e.grounded!==false&&gVoid(e.x,e.z,H)){if(e._safe&&!e._vs){if(e.boss)gRecover(e);else gFell(e)}else e._vs=1;continue}
+  /* off the ground: falling, or hanging in the air while asleep / out of view */
+  e._ft=(e._ft||0)+dt;const thrown=e._thT&&TIME-e._thT<1.5,below=gFloor(e.x,e.z,e.y+.6),drop=e._safe?e._safe.y-below:0;
+  if(e.y<KY||below<KY){if(e.boss)gRecover(e,1);else gFell(e);continue}
+  if(drop>2.4&&!thrown&&e._safe&&e._ft<.6){gRecover(e);continue}           // slipped off without being thrown: put it back
+  if(e._slp&&e._ft>.5){if(drop>6.5||below<GFLOOR-1){if(e.boss)gRecover(e,1);else gFell(e)}else{e.y=below+.05;e.vy=0;e.grounded=true;if(e.g)e.g.position.y=e.y}continue}
+  if(e._safe&&e._safe.y-e.y>6.5&&e._ft>.3){if(e.boss)gRecover(e,1);else gFell(e)}}});
+/* landing after a long drop also counts (fell onto a lower deck, ledge or island that is not part of the fight) */
+{const _m=moveActor;moveActor=function(a,mx,mz,dt,j){const was=a.grounded,y0=a.y;const r=_m.apply(this,arguments);
+ try{if(a!==P&&gLive(a)&&!a.fly&&!was&&a.grounded&&a._safe&&a._safe.y-a.y>6.5&&playOn&&!gGuest()){if(a.boss)gRecover(a,1);else gFell(a)}}catch(e){}return r}}
+
+/* ---------- 3 · objective warden ---------- */
+const WARD={miss:{},far:{},t:0,stepT:0,stepI:-1,sid:null,orph:0};
+function gStepFoes(s){const out=[];for(const o of S.objs){const c=CATI[o.k];if(!c||c.ent!=='spawner'||o.d.tag!==s.tag)continue;const n=typeof DIFF!=='undefined'?DIFF.count(o.d.count||1):(o.d.count||1);for(let i=0;i<n;i++)out.push({key:o.id+':'+i,o})}return out}
+function gLure(e){const s=gSpot(P.x,P.z,P.y,6,12);if(!s)return false;e.x=s.x;e.z=s.z;e.y=s.y+.05;e.vy=0;e.kx=e.kz=0;e.grounded=true;e._safe={x:s.x,y:s.y,z:s.z};e.aggro=true;e._slp=0;
+ if(e.g){e.g.position.set(e.x,e.y,e.z);e.g.visible=true}try{sparks.ring(e.x,e.y+.3,e.z,e.hc||0xb36bff,26,6,.25,.6);dmgNum(e.x,e.y+e.h+.6,e.z,'HERE!','crit')}catch(x){}GUARD.lured++;return true}
+function gDoors(Q){const n=PS.done?Q.steps.length:Math.min(PS.i,Q.steps.length),done=new Set(Q.steps.slice(0,n).map(s=>s.id)),ids=new Set(Q.steps.map(s=>s.id));let ch=0;
+ for(const gt of OB.gates){if(gt.open)continue;const u=gt.o.d&&gt.o.d.until;if(PS.done||done.has(u)||(u&&!ids.has(u)&&WARD.orph>2)){openGate(gt);ch++;GUARD.doors++;GUARD.log.push(['door',S.id,u]);if(GUARD.log.length>200)GUARD.log.splice(0,50)}}
+ for(const cn of OB.conns){const sh=cn.o.d&&cn.o.d.show;if(sh&&done.has(sh)&&(!cn.g.visible||RT.hidden.has(cn.o.id))){cn.g.visible=true;RT.hidden.delete(cn.o.id);ch++}}
+ if(ch)try{buildCols()}catch(e){}}
+function ward(dt){const Q=S&&S.quest;if(!Q||!PS||typeof CHI==='undefined'||!CHI[S.id])return;
+ if(WARD.sid!==S.id){WARD.sid=S.id;WARD.miss={};WARD.far={};WARD.stepI=-1;WARD.orph=0}WARD.orph+=dt;
+ gDoors(Q);if(PS.done)return;
+ const s=Q.steps[PS.i];if(!s)return;if(WARD.stepI!==PS.i){WARD.stepI=PS.i;WARD.stepT=0;WARD.far={}}WARD.stepT+=dt;let fix=0;
+ if(s.type==='kill'){const slots=gStepFoes(s);let killed=0;const live=[];
+  for(const sl of slots){if(PS.killed[sl.key]){killed++;continue}const e=ENEM.find(q=>q.key===sl.key&&!q.dead);
+   if(!e){WARD.miss[sl.key]=(WARD.miss[sl.key]||0)+dt;if(WARD.miss[sl.key]>=3){PS.killed[sl.key]=sl.o.d.tag||1;GUARD.slots++;fix++;GUARD.log.push(['slot',S.id,sl.key])}continue}
+   WARD.miss[sl.key]=0;live.push(e)}
+  /* the fight has started here (a foe of this objective is down, or it has run a while) and a foe sits out of it: asleep, far away, or out of reach */
+  const begun=killed>0||WARD.stepT>45;
+  for(const e of live){const d=gDist(e),away=d>26&&!(e.engaged)&&(e._slp||e.st==='idle'||!e.aggro),hi=Math.abs(e.y-P.y)>7&&d>8;
+   if(away||hi)WARD.far[e.key]=(WARD.far[e.key]||0)+dt;else WARD.far[e.key]=0;
+   const lim=live.length<=3?8:14;if(begun&&WARD.far[e.key]>=lim){if(gLure(e)){WARD.far[e.key]=0;fix++;GUARD.log.push(['lure',S.id,e.key])}}}
+  if(live.length&&live.length<=3&&begun&&!WARD.told&&fix){WARD.told=1;try{toast('The last foes of this objective are drawn to you.','obj')}catch(x){}}}
+ else if(s.type==='destroy'){for(const o of S.objs){const c=CATI[o.k];if(!c||c.ent!=='anchor'||o.d.tag!==s.tag||PS.killed[o.id])continue;const a=ANCH.find(q=>q.o.id===o.id);
+   if(!a||a.dead){WARD.miss[o.id]=(WARD.miss[o.id]||0)+dt;if(WARD.miss[o.id]>=3){PS.killed[o.id]=o.d.tag||1;GUARD.anchors++;fix++;if(a){a.dead=true;try{a.g.visible=false;RT.hidden.add(o.id)}catch(x){}}}}else WARD.miss[o.id]=0}}
+ else if(s.type==='boss'){for(const o of S.objs){const c=CATI[o.k];if(!c||c.ent!=='boss'||o.d.tag!==s.tag||PS.killed[o.id])continue;const b=ENEM.find(q=>q.key===o.id&&!q.dead);
+   if(!b){WARD.miss[o.id]=(WARD.miss[o.id]||0)+dt;if(WARD.miss[o.id]>=4){WARD.miss[o.id]=0;try{spawnEnemy(o.d.kind||'warrok',o.x,o.z,o.d.tag,o.id,Object.assign(o.d.hp&&o.d.hp!==900?{hp:o.d.hp}:{},o.d.name?{bname:o.d.name}:{}));GUARD.bosses++;fix++;GUARD.log.push(['boss',S.id,o.id])}catch(x){console.warn('[guard] boss',x)}}}
+   else{WARD.miss[o.id]=0;if(b.home&&Math.hypot(b.x-b.home.x,b.z-b.home.z)>70)gRecover(b,1)}}}
+ if(fix){try{renderTracker()}catch(x){}try{saveProg()}catch(x){}}
+ try{evalQuest()}catch(x){}}
+onTick(dt=>{if(!GUARD.on||!playOn||!S||gGuest())return;WARD.t+=dt;if(WARD.t<1)return;const d=WARD.t;WARD.t=0;try{ward(d)}catch(e){console.warn('[guard] ward',e)}});
+onClear(()=>{WARD.sid=null;WARD.told=0});
+
+/* ---------- 4 · boss footwork ---------- */
+const prefOf=e=>{if(e._pref)return e._pref;const D=EDEF[e.kind]||{},ms=D.moves||[];let far=0,tot=0,reach=1e9;for(const m of ms){const o=m[2]||{};tot+=m[1];if((o.minD||0)>=5)far+=m[1];if(o.maxD&&!o.minD)reach=Math.min(reach,o.maxD)}
+ let p=D.pref||(D.fly||e.fly?9:Math.max(3.6,Math.min(8.5,(e.r||1)*1.3+2.6+(tot?far/tot*5:0))));if(reach<1e9)p=Math.min(p,Math.max(3,reach*.8));e._pref=p;e._rng=tot&&far/tot>.25;return p};
+function bossFoot(e,dt,dp,x0,z0,st0){if(!GUARD.on||e.dead||!e.engaged||P.dead||e.stun>0||(e.spd||0)<=0||e.noMove||e.wall)return;const r=e.rig||{};
+ if(e.st!==st0&&e.st==='rec'){const pref=prefOf(e),off=Math.abs(dp-pref);e.cd=(e.cd||0)+(off>2.5?1.1:.7)+Math.random()*.6}   // a beat of footwork between attacks
+ const moving=e.st==='idle'||e.st==='rec',moved=Math.hypot(e.x-x0,e.z-z0);
+ if(!moving){/* winding up or attacking: turn on the spot with a shuffle; the attack itself owns the position */
+  const tf=Math.abs(angd(e._lf===undefined?e.f:e._lf,e.f));e._lf=e.f;if(!e.fly&&tf>dt*.6&&moved<1e-3)walkAnim(e,dt,Math.min(2.2,tf/dt*1.1));if(r.body)r.body.rotation.z*=.85;return}
+ const pref=prefOf(e),spd=e.spd*(e.st==='rec'?.45:1);
+ if(moved>spd*dt*.35){/* the boss is already closing in: lean into the run */if(r.body&&!e.fly)r.body.rotation.x+=(-.07-r.body.rotation.x)*Math.min(1,dt*5);if(r.body)r.body.rotation.z*=.85;e._fwm=1;return}
+ e._sdT=(e._sdT||0)-dt;if(e._sdT<=0||!e._sd){e._sd=e._sd?(Math.random()<.65?-e._sd:e._sd):(Math.random()<.5?1:-1);e._sdT=1.8+Math.random()*2.2}
+ let mode='strafe';if(dp>pref+2)mode='close';else if(dp<pref-1.6&&e._rng)mode='back';
+ /* leash: never drift far from home */
+ if(e.home&&Math.hypot(e.x-e.home.x,e.z-e.home.z)>(EDEF[e.kind].leash||60)*.6){mode='home'}
+ const bx=e.x,bz=e.z;
+ if(mode==='close')moveToward(e,TX,TZ,spd*1.05,dt);
+ else if(mode==='back')moveToward(e,TX,TZ,-spd*.62,dt);
+ else if(mode==='home')moveToward(e,e.home.x,e.home.z,spd*.8,dt);
+ else strafe(e,dt,spd*.72,e._sd);
+ const mv=Math.hypot(e.x-bx,e.z-bz);if(mode==='strafe'&&mv<spd*dt*.15){e._st=(e._st||0)+dt;if(e._st>.4){e._sd=-e._sd;e._st=0}}else e._st=0;
+ e.f+=angd(e.f,FACE(TX-e.x,TZ-e.z))*Math.min(1,dt*6);
+ /* animation: walk / run cycle by the real speed; lean into the run, back for a backpedal, sideways for a strafe */
+ const sp=mv/Math.max(dt,1e-3);if(!e.fly){walkAnim(e,dt,sp);if(mode==='back')e.bob-=2*dt*sp*2.6}else{try{flyY(e,dt)}catch(x){}}
+ if(r.body){const lx=mode==='close'?-.08:mode==='back'?.07:0,lz=mode==='strafe'?-e._sd*.1:0;r.body.rotation.x+=(lx-r.body.rotation.x)*Math.min(1,dt*5);r.body.rotation.z+=(lz-r.body.rotation.z)*Math.min(1,dt*5)}
+ try{e.g.position.set(e.x,e.y+(e.hop||0),e.z);e.g.rotation.y=e.f}catch(x){}}
+if(typeof aiBossX==='function'){const _ab=aiBossX;aiBossX=function(e,dt,dxp,dzp,dp){const x0=e.x,z0=e.z,st0=e.st;const r=_ab.apply(this,arguments);try{bossFoot(e,dt,dp,x0,z0,st0)}catch(x){}return r}}
+if(typeof aiWarden==='function'){const _aw=aiWarden;aiWarden=function(e,dt,dxp,dzp,dp){const x0=e.x,z0=e.z,st0=e.st;const r=_aw.apply(this,arguments);try{if(e.boss)bossFoot(e,dt,dp,x0,z0,st0)}catch(x){}return r}}
+
 return{B4M,B4D,API:typeof B4API!=='undefined'?B4API:null}})();

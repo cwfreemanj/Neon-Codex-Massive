@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opengame.io/schema/opengame.json",
+  "title": "Neon Codex Massive",
+  "tagline": "auto",
+  "description": "A neon fantasy action RPG: pick from 35 champions, fight through 28 story chapters across four books of the Aurealium Order, and team up in a shared online hub with parties, guilds and leaderboards.",
+  "genre": "auto",
+  "kind": "game",
+  "controls": "auto",
+  "players": {
+    "mode": "online",
+    "min": 1,
+    "max": 16
+  }
+}

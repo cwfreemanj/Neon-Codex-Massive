@@ -1,4 +1,41 @@
-# Neon Codex Massive v1.6.1 — Emote wheel works in every camera mode
+# Neon Codex Massive v1.7.2 — Enemies stay on the map · objectives always open the way · bosses on the move
+
+- **Enemies no longer fall off the map and get stuck.** This applies in every chapter of every book:
+  - A foe that falls off a deck, bridge or island dies at once ("FELL!") and counts toward the objective. That includes one that lands on a lower ledge, or is left hanging in the air out of view.
+  - Foes look ahead along their path and never walk, strafe or get nudged off an edge on their own. Only a real throw from a strong hit can send one over.
+  - A foe that starts to slip off without being thrown is put back where it last stood.
+  - A boss that falls is carried back into its arena instead of dying.
+- **Objectives keep checking their win conditions** (Book IV first, but every chapter is covered). Once a second, the current objective makes sure that:
+  - every door of a finished objective is open, and every door once the chapter is complete;
+  - a foe that was destroyed by the environment, despawned or never spawned counts as cleared;
+  - the last foes of a fight that are stranded, asleep far away or out of reach are drawn back to you;
+  - a missing anchor counts as destroyed, and a missing boss returns to its arena.
+- **Bosses move like fighters.** Every boss in Books I, III and IV now:
+  - closes the distance and holds its own preferred range;
+  - circles and strafes around you, and backs off if it fights at range;
+  - shuffles as it turns, with walk, run, strafe and backpedal animation.
+
+  The Chapter XXIV boss, Apollyx, used to stand in place. It now moves for about 60% of the fight. Book IV bosses cover 30–50 m in 20 seconds.
+
+## v1.7.0 — No lingering attack paths · Book V workshop
+
+- **Enemy attack paths no longer stay on the ground, anywhere in the game.** The ones in your Book III screenshots were the Edict's sweeping beam. It was left behind when an Edict died, fell asleep or was staggered mid-sweep. The Gilder's healing beam had the same problem. Every effect an enemy makes during its turn is now tracked with that enemy:
+  - Effects an enemy is holding go when it dies, falls asleep or leaves.
+  - A beam tied to an attack goes the moment the enemy stops that attack.
+  - Twice a second, a game-wide check removes anything an enemy left behind that has stopped changing. It also removes any see-through effect that hasn't changed for 20 seconds.
+- **Book V starter pack in the workshop** (🐉 Book V, next to 🌤 Book IV), for *Rise of the Draco Warriors and the Order of the Flaritivan Dragons*, set in the Aether:
+  - the preface and seven chapters (XXIX–XXXV);
+  - the great warrior Kaedrin Vey, with his Corinthian and Draco forms and the transformation between them;
+  - six primordial spirits, the dragons of the Aether, seven enemies, seven bosses and story characters;
+  - the Aether kit of objects and a diorama;
+  - level designs drawn room by room;
+  - the story and lore pages.
+
+  The pack is described in [BOOK-V-AETHER.md](BOOK-V-AETHER.md).
+
+To deploy, replace both game HTML copies (`index.html` and `nca_server/client/hub_showcase.html`). There are no server changes. To preview Book V, open `Book-III-Model-Workspace/Claude-Workshop/index.html` through a static server and press 🐉 Book V.
+
+# v1.6.1 — Emote wheel works in every camera mode
 
 - **The emote wheel now selects in aim mode.** With the mouse locked to the camera, the pointer never moved, so the wheel stayed on one emote. The wheel now follows the mouse's movement while it's open and holds the camera still, so G → flick → release works in aim mode, with a free mouse and in classic camera alike.
 - **Controllers:** while the wheel is held open, either stick picks the slot (the right stick first), and your champion stops walking until it closes.
