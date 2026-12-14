@@ -233,7 +233,8 @@ MK.ysmera=()=>{const M=charMats({armor:0xeae0ff,trim:PAL.gold,cloth:0xb9a8ff,glo
  R.head.add(B(Bx(.36,.5,.1),M.hair,0,.2,-.18),scriptRing(.3,PAL.gold,12,.012).translateY(.4).translateZ(-.24),B(Bx(.32,.04,.04),M.glow,0,.22,.17));
  const robe=new THREE.Group();R.body.add(robe);robe.add(B(Cy(.24,.5,1,10),veil(0xb9a8ff,.55),0,-.55,0));R.legR.visible=R.legL.visible=false;
  const scroll=new THREE.Group();R.handL.add(scroll);scroll.add(B(Cy(.05,.05,.5,8),M.trim,0,-.05,.1,0,0,PI/2),B(Bx(.42,.02,.3),std(0xfff6e0,{side:THREE.DoubleSide}),0,-.05,.25));
- motes(G,0xffe6a0,10,.9,2.4,'star');tick(G,t=>{R.root.position.y=.15+Math.sin(t*1.4)*.08});return parts(cmFinish(R,M,G),{kind:'staff'})};
+ motes(G,0xffe6a0,10,.9,2.4,'star');tick(G,t=>{R.root.position.y=.15+Math.sin(t*1.4)*.08});G.userData.noGround=true;   /* a spirit seer: she drifts above the floor on purpose */
+ return parts(cmFinish(R,M,G),{kind:'staff'})};
 MK.kindle=()=>{const M=charMats({armor:0x6a3a2a,trim:0xc8913a,cloth:0xb85a2a,glow:PAL.orange,hair:0x2a1a14,skin:0xc98e6a}),G=new THREE.Group(),R=humanoid(M,{tw:.52,hs:.34,sw:.31});
  R.head.add(B(Bx(.36,.08,.34),M.skin,0,.4,0));R.head.add(B(Bx(.3,.03,.03),M.glow,0,.33,.18));const robe=new THREE.Group();R.body.add(robe);robe.add(B(Cy(.28,.44,.85,8),M.cloth,0,-.48,0),B(Bx(.6,.12,.44),M.trim,0,.02,0));
  R.chest.add(B(Bx(.14,.5,.46),M.cloth,.12,.25,0,0,0,.4));const lan=new THREE.Group();R.handR.add(lan);lan.position.set(0,-.2,.1);lan.add(B(Cy(.12,.14,.22,8),M.trim),B(Sp(.08,8),emi(PAL.orange,2.6)),halo(PAL.orange,1,0,0,0,.85),B(Tr(.08,.015,4,10),M.trim,0,.18,0));

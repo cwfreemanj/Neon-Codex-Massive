@@ -1,4 +1,15 @@
-# Neon Codex Massive v1.7.3 — Collapsing deck tiles redrawn
+# Neon Codex Massive v1.7.4 — Every walker stands on the ground
+
+- **Apollyx, the Chapter XXIV boss, no longer floats.** Its six crane legs were too short: they ended about 1.8 m above the deck.
+  - The lower legs are longer now, so the tips plant on the floor.
+  - Apollyx walks on them with a six-leg gait (two alternating tripods) instead of sliding.
+- **Three more models fixed the same way:** the rivet spider (0.33 m), the Book IV Brute (0.36 m) and the Mason (0.16 m). The ground under each foe is also checked when it spawns: any legged foe whose feet end above the floor is lowered onto it.
+- **This can't ship again unnoticed:**
+  - `npm test` now includes `test/ground-contact.js`. It spawns all 103 walking enemies and bosses in the real client and fails the build if any model's lowest solid part is more than 15 cm off the ground. Run against v1.7.3, it catches all four floating models.
+  - The workshop has a ground check too (`ground-check.js`). Any walking character that floats gets a red ring on the floor and a red bar across the gap, in every viewer. Type `NCK_GROUND.audit()` in the console to check every Book IV and V character at once. Ysmera, the Book V spirit seer, floats on purpose and is exempt.
+- The AI-player test waits for the bots' human-like delays instead of a fixed time, so it no longer fails now and then.
+
+## v1.7.3 — Collapsing deck tiles redrawn
 
 - **The collapsing deck tiles in Book IV look like a real break.** These are the ground hazards that drop you and reset you, like the void: Apollyx's collapsing span and the collapsing-deck hazard in other Book IV chapters. Each now shows:
   - a torn, jagged edge, with cracks running out across the deck;

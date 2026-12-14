@@ -78,7 +78,7 @@ MK.apollyx=()=>{const G=OLD.apollyx(),P=G.userData.parts,M=G.userData.cm,Rg=G.us
  const pack=new THREE.Group();pack.position.set(0,.35,-.3);Rg.chest.add(pack);pack.add(B(Cy(.18,.18,.6,10),pm,0,0,0),B(Cy(.12,.12,.5,8),pm,.24,.05,0),B(Sp(.2,8),pm,0,.35,0));smoke(pack,0,.6,0,0xd8d0d8,.4,4);smoke(pack,.24,.4,0,0xd8d0d8,.3,3);
  Rg.head.add(B(Tr(.07,.015,4,12),M.trim,.1,.24,.2),B(Sp(.06,8),new THREE.MeshBasicMaterial({color:PAL.sky}),.1,.24,.21));
  const bp=new THREE.Group();bp.position.set(0,.45,-.24);Rg.chest.add(bp);bp.add(B(Bx(.62,.9,.03),std(0x2a4a8a,{side:THREE.DoubleSide}),0,-.45,0));for(let i=0;i<5;i++)bp.add(B(Bx(.5,.015,.035),new THREE.MeshBasicMaterial({color:0xbfe8ff}),0,-.15-i*.15,.01));
- for(const L of P.legs){const up=L.children[0];up.add(B(Cy(.05,.05,.8,6),pm,.55,.14,0,0,0,PI/2),B(Bx(.16,.16,.16),M.trim,1.05,0,0));const lo=up.children.find(c=>c.isGroup);if(lo)lo.add(B(Cy(.03,.03,.9,6),M.glow,.5,.08,0,0,0,PI/2))}
+ for(const L of P.legs){const up=L.children[0];up.add(B(Cy(.05,.05,.8,6),pm,.55,.14,0,0,0,PI/2),B(Bx(.16,.16,.16),M.trim,1.05,0,0));const lo=up.children.find(c=>c.isGroup);if(lo)lo.add(B(Cy(.03,.03,1.5,6),M.glow,.8,.08,0,0,0,PI/2))}
  P.carriage.add(B(Bx(1.4,.1,.1),hazard(3),0,.3,.62));rivets(P.carriage,M.trim,Array.from({length:12},(_,i)=>[Math.cos(i/12*TAU)*.68,.05,Math.sin(i/12*TAU)*.68]));
  neonize(G,PAL.sky,.4,40);return big(G,2.2)};
 /* the Census Engine: a cracked glass dome with an ember core, steam whistles, punch-card spools */

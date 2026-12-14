@@ -43,7 +43,7 @@ MK.corsair=()=>{const M=charMats({armor:0x4a3a30,trim:PAL.brass,cloth:0x2a4a6a,g
  const gp=new THREE.Group();R.handL.add(gp);gp.add(B(Bx(.08,.14,.08),M.dark,0,-.08,0),B(Cy(.04,.04,.3,8),M.trim,0,-.05,.15,PI/2),B(Co(.06,.1,4),M.glow,0,-.05,.33,PI/2));
  return done(R,M,G,{weapon:cut,grapple:gp,kind:'sword'},0xff4fd8)};
 /* Boiler Brute: a juggernaut with a boiler on its back, piston fists and a screaming steam whistle */
-MK.brute=()=>{const M=charMats({armor:0x3a3a44,trim:PAL.brass,cloth:0x2a2a30,glow:0xff6a2a,hair:0,skin:0x6a5a50}),G=new THREE.Group(),R=humanoid(M,{tw:.95,th:.75,hs:.32,sw:.58,hw:.36,ul:.46,fl:.44,by0:1.05});
+MK.brute=()=>{const M=charMats({armor:0x3a3a44,trim:PAL.brass,cloth:0x2a2a30,glow:0xff6a2a,hair:0,skin:0x6a5a50}),G=new THREE.Group(),R=humanoid(M,{tw:.95,th:.75,hs:.32,sw:.58,hw:.36,ul:.55,fl:.53,by0:.87});   /* legs reach the ground (was .36 m short) */
  const pm=brass(),boil=new THREE.Group();boil.position.set(0,.55,-.42);R.chest.add(boil);boil.add(B(Cy(.38,.38,.9,14),pm,0,0,0),B(Cy(.4,.4,.06,14),M.dark,0,.3,0),B(Cy(.4,.4,.06,14),M.dark,0,-.3,0),B(Cy(.12,.14,.7,8),M.dark,.22,.75,0),B(Cy(.08,.08,.3,6),pm,-.2,.55,0));
  boil.add(B(Cy(.13,.13,.04,12),new THREE.MeshBasicMaterial({color:0xf2ead8}),0,.05,.39,PI/2),B(Bx(.02,.1,.01),ember(),0,.08,.42,0,0,.6));smoke(boil,.22,1.15,0,0x3a3440,.6,5);smoke(boil,-.2,.75,0,0xe8e8f0,.3,3);
  R.chest.add(B(Bx(.98,.5,.6),M.armor,0,.28,0),B(Bx(.4,.3,.05),ember(),0,.22,.31));for(const s of['R','L']){R['hand'+s].add(B(Bx(.36,.34,.36),pm,0,-.12,0),B(Cy(.06,.06,.4,8),M.dark,0,.12,-.12));pipe(R['el'+s],V(0,0,-.12),V(0,-.3,-.14),.04,M.dark)}
@@ -51,7 +51,7 @@ MK.brute=()=>{const M=charMats({armor:0x3a3a44,trim:PAL.brass,cloth:0x2a2a30,glo
 /* Rivet Spider: one of Apollyx's little builders; six legs, a rivet gun for an abdomen, lays mines */
 MK.rivetspider=()=>{const m=charMats({armor:0x5a4a3a,trim:PAL.brass,cloth:0,glow:PAL.sky,hair:0,skin:0}),G=new THREE.Group(),car=new THREE.Group();G.add(car);car.position.y=.8;
  car.add(B(Sp(.3,10),m.armor),B(Cy(.22,.18,.5,10),m.trim,0,0,-.4,PI/2),B(Cy(.08,.08,.3,8),m.dark,0,0,-.72,PI/2),B(Oc(.06),m.glow,.09,.12,.26),B(Oc(.06),m.glow,-.09,.12,.26),B(Oc(.04),m.glow,0,.18,.24));
- const legs=[];for(let i=0;i<6;i++){const sd=i<3?1:-1,k=i%3,L=new THREE.Group();L.position.set(sd*.2,0,.12-k*.15);L.rotation.y=sd>0?-(-.6+k*.6):PI+(-.6+k*.6);car.add(L);legs.push(L);const up=new THREE.Group();L.add(up);up.rotation.z=.7;up.add(B(Bx(.62,.06,.06),m.trim,.31,0,0));const lo=new THREE.Group();lo.position.x=.62;up.add(lo);lo.rotation.z=-2;lo.add(B(Bx(.85,.05,.05),m.armor,.42,0,0),B(Co(.04,.12,4),m.glow,.86,0,0,0,0,-PI/2))}
+ const legs=[];for(let i=0;i<6;i++){const sd=i<3?1:-1,k=i%3,L=new THREE.Group();L.position.set(sd*.2,0,.12-k*.15);L.rotation.y=sd>0?-(-.6+k*.6):PI+(-.6+k*.6);car.add(L);legs.push(L);const up=new THREE.Group();L.add(up);up.rotation.z=.7;up.add(B(Bx(.62,.06,.06),m.trim,.31,0,0));const lo=new THREE.Group();lo.position.x=.62;up.add(lo);lo.rotation.z=-2;lo.add(B(Bx(1.15,.05,.05),m.armor,.575,0,0),B(Co(.04,.12,4),m.glow,1.17,0,0,0,0,-PI/2))}   /* lower leg long enough to reach the ground from the .8 carriage */
  outlineify(G);neonize(G,PAL.sky,.25,12);G.userData.parts={legs,body:car};return G};
 /* Levy Drone: a floating coin-collector from the Aerarium; a ring of coins, grabbing claws, a magenta lens */
 MK.levydrone=()=>{const m=charMats({armor:0x2a2238,trim:PAL.gold,cloth:0,glow:PAL.neon,hair:0,skin:0}),G=new THREE.Group(),b=new THREE.Group();G.add(b);b.position.y=1.5;

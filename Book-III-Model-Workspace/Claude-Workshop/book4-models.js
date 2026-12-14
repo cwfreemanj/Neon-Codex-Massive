@@ -99,7 +99,7 @@ MK.signifer=()=>{const m=charMats({armor:PAL.navy,trim:PAL.gold,cloth:PAL.red,gl
  eagle.add(halo(PAL.gold,1.1,0,0,0,.55));
  const ban=new THREE.Group();ban.position.set(0,1.75,0);b.add(ban);ban.add(B(Bx(.62,.04,.04),m.trim),B(Bx(.56,.62,.03),m.cloth,0,-.34,0),B(Bx(.18,.18,.035),m.glow,0,-.32,.01,0,0,PI/4));
  outlineify(G);return parts(G,{body:b,props:[pr],eagle,banner:ban,flyer:1})};
-MK.mason=()=>{const cm=new THREE.MeshStandardMaterial({color:PAL.cloud2,roughness:.9,flatShading:true}),m=charMats({armor:PAL.cloud,trim:PAL.brass,cloth:PAL.navy,glow:PAL.sky,hair:0,skin:0}),G=new THREE.Group(),R=humanoid(Object.assign({},m,{armor:cm}),{tw:.9,th:.8,hs:.4,sw:.56,hw:.32,ul:.44,fl:.42,by0:.9});
+MK.mason=()=>{const cm=new THREE.MeshStandardMaterial({color:PAL.cloud2,roughness:.9,flatShading:true}),m=charMats({armor:PAL.cloud,trim:PAL.brass,cloth:PAL.navy,glow:PAL.sky,hair:0,skin:0}),G=new THREE.Group(),R=humanoid(Object.assign({},m,{armor:cm}),{tw:.9,th:.8,hs:.4,sw:.56,hw:.32,ul:.48,fl:.46,by0:.82});   /* legs reach the ground (was .16 m short) */
  R.chest.add(B(roughIco(.5,3,1),cm,0,.45,-.08),B(Tr(.5,.05,5,20),m.trim,0,.3,0,PI/2),B(Oc(.16),m.glow,0,.42,.32));R.head.add(B(Bx(.3,.06,.05),m.glow,0,.25,.22));
  for(const s of['R','L'])R['sh'+s].add(B(roughIco(.24,s==='R'?5:9,0),cm,0,.02,0));
  const tr=new THREE.Group();R.handR.add(tr);tr.add(B(Bx(.08,.08,.3),m.trim,0,-.05,.1),B(Bx(.42,.03,.32),m.steel,0,-.08,.36));
@@ -147,7 +147,7 @@ MK.apollyx=()=>{const M=mk(P_APO),G=new THREE.Group(),R=humanoid(M,{tw:.56,hs:.3
  R.head.add(B(Bx(.44,.06,.42),M.trim,0,.45,0),B(Cy(.2,.2,.16,10),M.trim,0,.55,0),B(Cy(.07,.07,.05,8),M.glow,.1,.24,.18,PI/2));
  const car=new THREE.Group();car.position.y=1.5;G.add(car);car.add(B(Cy(.6,.7,.5,12),M.trim),B(Tr(.65,.05,4,20),M.glow,0,.1,0,PI/2),gear(.4,.04,10,M.trim));car.children[2].rotation.x=PI/2;car.children[2].position.y=-.28;
  const legs=[];for(let i=0;i<6;i++){const a=i/6*TAU+PI/6,L=new THREE.Group();L.position.set(Math.cos(a)*.55,0,Math.sin(a)*.55);L.rotation.y=-a;car.add(L);legs.push(L);
-  const up=new THREE.Group();L.add(up);up.rotation.z=.7;up.add(B(Bx(1.1,.1,.1),M.armor,.55,0,0));const lo=new THREE.Group();lo.position.x=1.1;up.add(lo);lo.rotation.z=-2;lo.add(B(Bx(1.4,.08,.08),M.trim,.7,0,0),B(Co(.05,.2,4),M.glow,1.42,0,0,0,0,-PI/2))}
+  const up=new THREE.Group();L.add(up);up.rotation.z=.7;up.add(B(Bx(1.1,.1,.1),M.armor,.55,0,0));const lo=new THREE.Group();lo.position.x=1.1;up.add(lo);lo.rotation.z=-2;lo.add(B(Bx(2.18,.09,.09),M.trim,1.09,0,0),B(Bx(.16,.16,.16),M.armor,1.2,0,0),B(Co(.06,.2,4),M.glow,2.2,0,0,0,0,-PI/2))}   /* the lower leg reaches the ground: the tip plants at y≈0 under the 1.5 carriage */
  const crane=new THREE.Group();crane.position.set(0,.6,-.25);R.chest.add(crane);crane.add(B(Bx(.1,1.6,.1),M.trim,0,.8,0),B(Bx(1.6,.1,.1),M.trim,.6,1.6,0),B(Cy(.008,.008,.8,3),M.dark,1.3,1.2,0),B(Bx(.18,.14,.18),M.glow,1.3,.8,0));
  const div=new THREE.Group();R.handR.add(div);div.add(B(Cy(.02,.01,.9,4),M.steel,.06,-.45,0,0,0,.15),B(Cy(.02,.01,.9,4),M.steel,-.06,-.45,0,0,0,-.15),B(Sp(.06,6),M.trim));
  R.handL.add(B(Bx(.5,.03,.36),M.cloth,0,-.1,.12));

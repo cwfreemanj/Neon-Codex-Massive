@@ -113,7 +113,7 @@ MK.signifer=()=>{const m=charMats({armor:PAL.navy,trim:PAL.gold,cloth:PAL.red,gl
  eagle.add(halo(PAL.gold,1.1,0,0,0,.55));
  const ban=new THREE.Group();ban.position.set(0,1.75,0);b.add(ban);ban.add(B(Bx(.62,.04,.04),m.trim),B(Bx(.56,.62,.03),m.cloth,0,-.34,0),B(Bx(.18,.18,.035),m.glow,0,-.32,.01,0,0,PI/4));
  outlineify(G);return parts(G,{body:b,props:[pr],eagle,banner:ban,flyer:1})};
-MK.mason=()=>{const cm=new THREE.MeshStandardMaterial({color:PAL.cloud2,roughness:.9,flatShading:true}),m=charMats({armor:PAL.cloud,trim:PAL.brass,cloth:PAL.navy,glow:PAL.sky,hair:0,skin:0}),G=new THREE.Group(),R=humanoid(Object.assign({},m,{armor:cm}),{tw:.9,th:.8,hs:.4,sw:.56,hw:.32,ul:.44,fl:.42,by0:.9});
+MK.mason=()=>{const cm=new THREE.MeshStandardMaterial({color:PAL.cloud2,roughness:.9,flatShading:true}),m=charMats({armor:PAL.cloud,trim:PAL.brass,cloth:PAL.navy,glow:PAL.sky,hair:0,skin:0}),G=new THREE.Group(),R=humanoid(Object.assign({},m,{armor:cm}),{tw:.9,th:.8,hs:.4,sw:.56,hw:.32,ul:.48,fl:.46,by0:.82});   /* legs reach the ground (was .16 m short) */
  R.chest.add(B(roughIco(.5,3,1),cm,0,.45,-.08),B(Tr(.5,.05,5,20),m.trim,0,.3,0,PI/2),B(Oc(.16),m.glow,0,.42,.32));R.head.add(B(Bx(.3,.06,.05),m.glow,0,.25,.22));
  for(const s of['R','L'])R['sh'+s].add(B(roughIco(.24,s==='R'?5:9,0),cm,0,.02,0));
  const tr=new THREE.Group();R.handR.add(tr);tr.add(B(Bx(.08,.08,.3),m.trim,0,-.05,.1),B(Bx(.42,.03,.32),m.steel,0,-.08,.36));
@@ -161,7 +161,7 @@ MK.apollyx=()=>{const M=mk(P_APO),G=new THREE.Group(),R=humanoid(M,{tw:.56,hs:.3
  R.head.add(B(Bx(.44,.06,.42),M.trim,0,.45,0),B(Cy(.2,.2,.16,10),M.trim,0,.55,0),B(Cy(.07,.07,.05,8),M.glow,.1,.24,.18,PI/2));
  const car=new THREE.Group();car.position.y=1.5;G.add(car);car.add(B(Cy(.6,.7,.5,12),M.trim),B(Tr(.65,.05,4,20),M.glow,0,.1,0,PI/2),gear(.4,.04,10,M.trim));car.children[2].rotation.x=PI/2;car.children[2].position.y=-.28;
  const legs=[];for(let i=0;i<6;i++){const a=i/6*TAU+PI/6,L=new THREE.Group();L.position.set(Math.cos(a)*.55,0,Math.sin(a)*.55);L.rotation.y=-a;car.add(L);legs.push(L);
-  const up=new THREE.Group();L.add(up);up.rotation.z=.7;up.add(B(Bx(1.1,.1,.1),M.armor,.55,0,0));const lo=new THREE.Group();lo.position.x=1.1;up.add(lo);lo.rotation.z=-2;lo.add(B(Bx(1.4,.08,.08),M.trim,.7,0,0),B(Co(.05,.2,4),M.glow,1.42,0,0,0,0,-PI/2))}
+  const up=new THREE.Group();L.add(up);up.rotation.z=.7;up.add(B(Bx(1.1,.1,.1),M.armor,.55,0,0));const lo=new THREE.Group();lo.position.x=1.1;up.add(lo);lo.rotation.z=-2;lo.add(B(Bx(2.18,.09,.09),M.trim,1.09,0,0),B(Bx(.16,.16,.16),M.armor,1.2,0,0),B(Co(.06,.2,4),M.glow,2.2,0,0,0,0,-PI/2))}   /* the lower leg reaches the ground: the tip plants at y≈0 under the 1.5 carriage */
  const crane=new THREE.Group();crane.position.set(0,.6,-.25);R.chest.add(crane);crane.add(B(Bx(.1,1.6,.1),M.trim,0,.8,0),B(Bx(1.6,.1,.1),M.trim,.6,1.6,0),B(Cy(.008,.008,.8,3),M.dark,1.3,1.2,0),B(Bx(.18,.14,.18),M.glow,1.3,.8,0));
  const div=new THREE.Group();R.handR.add(div);div.add(B(Cy(.02,.01,.9,4),M.steel,.06,-.45,0,0,0,.15),B(Cy(.02,.01,.9,4),M.steel,-.06,-.45,0,0,0,-.15),B(Sp(.06,6),M.trim));
  R.handL.add(B(Bx(.5,.03,.36),M.cloth,0,-.1,.12));
@@ -343,7 +343,7 @@ MK.apollyx=()=>{const G=OLD.apollyx(),P=G.userData.parts,M=G.userData.cm,Rg=G.us
  const pack=new THREE.Group();pack.position.set(0,.35,-.3);Rg.chest.add(pack);pack.add(B(Cy(.18,.18,.6,10),pm,0,0,0),B(Cy(.12,.12,.5,8),pm,.24,.05,0),B(Sp(.2,8),pm,0,.35,0));smoke(pack,0,.6,0,0xd8d0d8,.4,4);smoke(pack,.24,.4,0,0xd8d0d8,.3,3);
  Rg.head.add(B(Tr(.07,.015,4,12),M.trim,.1,.24,.2),B(Sp(.06,8),new THREE.MeshBasicMaterial({color:PAL.sky}),.1,.24,.21));
  const bp=new THREE.Group();bp.position.set(0,.45,-.24);Rg.chest.add(bp);bp.add(B(Bx(.62,.9,.03),std(0x2a4a8a,{side:THREE.DoubleSide}),0,-.45,0));for(let i=0;i<5;i++)bp.add(B(Bx(.5,.015,.035),new THREE.MeshBasicMaterial({color:0xbfe8ff}),0,-.15-i*.15,.01));
- for(const L of P.legs){const up=L.children[0];up.add(B(Cy(.05,.05,.8,6),pm,.55,.14,0,0,0,PI/2),B(Bx(.16,.16,.16),M.trim,1.05,0,0));const lo=up.children.find(c=>c.isGroup);if(lo)lo.add(B(Cy(.03,.03,.9,6),M.glow,.5,.08,0,0,0,PI/2))}
+ for(const L of P.legs){const up=L.children[0];up.add(B(Cy(.05,.05,.8,6),pm,.55,.14,0,0,0,PI/2),B(Bx(.16,.16,.16),M.trim,1.05,0,0));const lo=up.children.find(c=>c.isGroup);if(lo)lo.add(B(Cy(.03,.03,1.5,6),M.glow,.8,.08,0,0,0,PI/2))}
  P.carriage.add(B(Bx(1.4,.1,.1),hazard(3),0,.3,.62));rivets(P.carriage,M.trim,Array.from({length:12},(_,i)=>[Math.cos(i/12*TAU)*.68,.05,Math.sin(i/12*TAU)*.68]));
  neonize(G,PAL.sky,.4,40);return big(G,2.2)};
 /* the Census Engine: a cracked glass dome with an ember core, steam whistles, punch-card spools */
@@ -520,7 +520,7 @@ MK.corsair=()=>{const M=charMats({armor:0x4a3a30,trim:PAL.brass,cloth:0x2a4a6a,g
  const gp=new THREE.Group();R.handL.add(gp);gp.add(B(Bx(.08,.14,.08),M.dark,0,-.08,0),B(Cy(.04,.04,.3,8),M.trim,0,-.05,.15,PI/2),B(Co(.06,.1,4),M.glow,0,-.05,.33,PI/2));
  return done(R,M,G,{weapon:cut,grapple:gp,kind:'sword'},0xff4fd8)};
 /* Boiler Brute: a juggernaut with a boiler on its back, piston fists and a screaming steam whistle */
-MK.brute=()=>{const M=charMats({armor:0x3a3a44,trim:PAL.brass,cloth:0x2a2a30,glow:0xff6a2a,hair:0,skin:0x6a5a50}),G=new THREE.Group(),R=humanoid(M,{tw:.95,th:.75,hs:.32,sw:.58,hw:.36,ul:.46,fl:.44,by0:1.05});
+MK.brute=()=>{const M=charMats({armor:0x3a3a44,trim:PAL.brass,cloth:0x2a2a30,glow:0xff6a2a,hair:0,skin:0x6a5a50}),G=new THREE.Group(),R=humanoid(M,{tw:.95,th:.75,hs:.32,sw:.58,hw:.36,ul:.55,fl:.53,by0:.87});   /* legs reach the ground (was .36 m short) */
  const pm=brass(),boil=new THREE.Group();boil.position.set(0,.55,-.42);R.chest.add(boil);boil.add(B(Cy(.38,.38,.9,14),pm,0,0,0),B(Cy(.4,.4,.06,14),M.dark,0,.3,0),B(Cy(.4,.4,.06,14),M.dark,0,-.3,0),B(Cy(.12,.14,.7,8),M.dark,.22,.75,0),B(Cy(.08,.08,.3,6),pm,-.2,.55,0));
  boil.add(B(Cy(.13,.13,.04,12),new THREE.MeshBasicMaterial({color:0xf2ead8}),0,.05,.39,PI/2),B(Bx(.02,.1,.01),ember(),0,.08,.42,0,0,.6));smoke(boil,.22,1.15,0,0x3a3440,.6,5);smoke(boil,-.2,.75,0,0xe8e8f0,.3,3);
  R.chest.add(B(Bx(.98,.5,.6),M.armor,0,.28,0),B(Bx(.4,.3,.05),ember(),0,.22,.31));for(const s of['R','L']){R['hand'+s].add(B(Bx(.36,.34,.36),pm,0,-.12,0),B(Cy(.06,.06,.4,8),M.dark,0,.12,-.12));pipe(R['el'+s],V(0,0,-.12),V(0,-.3,-.14),.04,M.dark)}
@@ -528,7 +528,7 @@ MK.brute=()=>{const M=charMats({armor:0x3a3a44,trim:PAL.brass,cloth:0x2a2a30,glo
 /* Rivet Spider: one of Apollyx's little builders; six legs, a rivet gun for an abdomen, lays mines */
 MK.rivetspider=()=>{const m=charMats({armor:0x5a4a3a,trim:PAL.brass,cloth:0,glow:PAL.sky,hair:0,skin:0}),G=new THREE.Group(),car=new THREE.Group();G.add(car);car.position.y=.8;
  car.add(B(Sp(.3,10),m.armor),B(Cy(.22,.18,.5,10),m.trim,0,0,-.4,PI/2),B(Cy(.08,.08,.3,8),m.dark,0,0,-.72,PI/2),B(Oc(.06),m.glow,.09,.12,.26),B(Oc(.06),m.glow,-.09,.12,.26),B(Oc(.04),m.glow,0,.18,.24));
- const legs=[];for(let i=0;i<6;i++){const sd=i<3?1:-1,k=i%3,L=new THREE.Group();L.position.set(sd*.2,0,.12-k*.15);L.rotation.y=sd>0?-(-.6+k*.6):PI+(-.6+k*.6);car.add(L);legs.push(L);const up=new THREE.Group();L.add(up);up.rotation.z=.7;up.add(B(Bx(.62,.06,.06),m.trim,.31,0,0));const lo=new THREE.Group();lo.position.x=.62;up.add(lo);lo.rotation.z=-2;lo.add(B(Bx(.85,.05,.05),m.armor,.42,0,0),B(Co(.04,.12,4),m.glow,.86,0,0,0,0,-PI/2))}
+ const legs=[];for(let i=0;i<6;i++){const sd=i<3?1:-1,k=i%3,L=new THREE.Group();L.position.set(sd*.2,0,.12-k*.15);L.rotation.y=sd>0?-(-.6+k*.6):PI+(-.6+k*.6);car.add(L);legs.push(L);const up=new THREE.Group();L.add(up);up.rotation.z=.7;up.add(B(Bx(.62,.06,.06),m.trim,.31,0,0));const lo=new THREE.Group();lo.position.x=.62;up.add(lo);lo.rotation.z=-2;lo.add(B(Bx(1.15,.05,.05),m.armor,.575,0,0),B(Co(.04,.12,4),m.glow,1.17,0,0,0,0,-PI/2))}   /* lower leg long enough to reach the ground from the .8 carriage */
  outlineify(G);neonize(G,PAL.sky,.25,12);G.userData.parts={legs,body:car};return G};
 /* Levy Drone: a floating coin-collector from the Aerarium; a ring of coins, grabbing claws, a magenta lens */
 MK.levydrone=()=>{const m=charMats({armor:0x2a2238,trim:PAL.gold,cloth:0,glow:PAL.neon,hair:0,skin:0}),G=new THREE.Group(),b=new THREE.Group();G.add(b);b.position.y=1.5;
@@ -1232,6 +1232,12 @@ const EA4={
  skiff:(g,P4,t)=>{if(P4.body)P4.body.rotation.z=Math.sin(t*1.1)*.05},
  cherub:(g,P4,t)=>{if(P4.wings2)P4.wings2.forEach((w,i)=>w.rotation.y=(i?-1:1)*(.3+Math.sin(t*9)*.45));if(P4.halo2)P4.halo2.rotation.z=t*1.5},
  sentinel:(g,P4,t)=>{if(P4.wings2)P4.wings2.forEach((w,i)=>w.rotation.y=(i?-1:1)*(.2+Math.sin(t*(i?5.3:4.1))*.25))},
+ apollyx:(g,P4,t)=>{const u=g.userData;if(!P4.legs)return;const dt=u._at===undefined?0:Math.min(.1,Math.max(0,t-u._at));u._at=t;const p=g.getWorldPosition(new THREE.Vector3());
+  const v=u._ap&&dt>0?Math.min(8,p.distanceTo(u._ap)/dt):0;u._ap=p;u._av=(u._av||0)+(v-(u._av||0))*Math.min(1,dt*6);const k=Math.min(1,u._av/1.2);u._ph=(u._ph||0)+dt*(2.2+u._av*2.4);
+  /* six legs, two alternating tripods: a swinging leg lifts and reaches forward, the planted ones push back */
+  P4.legs.forEach((L,i)=>{if(L.userData.ry0===undefined)L.userData.ry0=L.rotation.y;const up=L.children[0],ph=u._ph+(i%2?Math.PI:0),sw=Math.sin(ph);
+   L.rotation.y=L.userData.ry0+sw*.22*k;if(up){if(up.userData.rz0===undefined)up.userData.rz0=up.rotation.z;up.rotation.z=up.userData.rz0+Math.max(0,Math.cos(ph))*.16*k+Math.sin(t*1.6+i)*.02}});
+  if(P4.carriage){if(P4.carriage.userData.y0===undefined)P4.carriage.userData.y0=P4.carriage.position.y;P4.carriage.position.y=P4.carriage.userData.y0+Math.abs(Math.sin(u._ph))*.05*k}},
  rivetspider:(g,P4,t)=>{if(P4.legs)P4.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*10+i*1.7)*.25)},
  levydrone:(g,P4,t)=>{if(P4.body)P4.body.rotation.y=t*1.2},
  fleeting:(g,P4,t)=>{if(P4.wisp)P4.wisp.rotation.y=t*2},
@@ -2460,5 +2466,13 @@ function bossFoot(e,dt,dp,x0,z0,st0){if(!GUARD.on||e.dead||!e.engaged||P.dead||e
  try{e.g.position.set(e.x,e.y+(e.hop||0),e.z);e.g.rotation.y=e.f}catch(x){}}
 if(typeof aiBossX==='function'){const _ab=aiBossX;aiBossX=function(e,dt,dxp,dzp,dp){const x0=e.x,z0=e.z,st0=e.st;const r=_ab.apply(this,arguments);try{bossFoot(e,dt,dp,x0,z0,st0)}catch(x){}return r}}
 if(typeof aiWarden==='function'){const _aw=aiWarden;aiWarden=function(e,dt,dxp,dzp,dp){const x0=e.x,z0=e.z,st0=e.st;const r=_aw.apply(this,arguments);try{if(e.boss)bossFoot(e,dt,dp,x0,z0,st0)}catch(x){}return r}}
+
+/* ---------- 5 · planted feet: a legged model whose feet end above its ground point is lowered onto it once, when it spawns ---------- */
+const PLANT={};
+function gPlant(e){if(!e||!e.g||e.fly||e._plant!==undefined)return;let off=PLANT[e.kind];const r=e.rig||{};
+ if(off===undefined&&(r.legL||r.legR)){e.g.position.set(e.x,e.y,e.z);e.g.updateMatrixWorld(true);let mn=1e9;for(const n of['legL','legR']){const L=r[n];if(!L||!L.visible)continue;const b=new THREE.Box3().setFromObject(L);if(isFinite(b.min.y))mn=Math.min(mn,b.min.y)}
+  const f=mn-e.y;off=mn<1e8&&f>.08&&f<.7?-f:0}
+ e._plant=off||0;if(off)for(const c of e.g.children)c.position.y+=off}
+if(typeof spawnEnemy==='function'){const _sp=spawnEnemy;spawnEnemy=function(){const e=_sp.apply(this,arguments);try{gPlant(e)}catch(x){}return e}}
 
 return{B4M,B4D,API:typeof B4API!=='undefined'?B4API:null}})();
