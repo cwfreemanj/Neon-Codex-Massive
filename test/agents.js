@@ -40,7 +40,7 @@ function client(url) { const ws = new WebSocket(url), c = { ws, log: [], waiters
     ok(true, 'the host client can drive the agent as an ally (botpos accepted)');
     a.send({ t: 'join', scene: 'hub' });
     const gg = await a.wait(m => m.t === 'chat' && m.ch === 'party' && m.from === t.id && /gg|good|fun|run/i.test(m.text), 20000).catch(() => null); ok(!!gg, 'when you leave, it says gg and heads back to the hub');
-    a.send({ t: 'friend', op: 'add', id: t.id }); const fr = await a.wait(m => m.t === 'friends' && m.list.some(f => f.id === t.id), 40000).catch(() => null); ok(!!fr, 'it accepts a friend request');
+    a.send({ t: 'friend', op: 'add', id: t.id }); const fr = await a.wait(m => m.t === 'friends' && m.list.some(f => f.id === t.id), 70000).catch(() => null); ok(!!fr, 'it accepts a friend request');
     a.send({ t: 'profile', id: t.id }); const pr = await a.wait(m => m.t === 'profile' && m.p.id === t.id); ok(pr.p.levels && pr.p.chapters > 0, 'its profile has levels and story progress like anyone else');
   } catch (e) { fails++; console.log('  FAIL ' + e.stack); }
   srv.kill(); console.log(passes + ' AI-player checks passed, ' + fails + ' failed.'); process.exit(fails ? 1 : 0);

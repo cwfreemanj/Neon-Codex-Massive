@@ -72,7 +72,28 @@ function blade(m,len,w,o={}){const g=new THREE.Group();g.add(B(Bx(.026,w,len),o.
 function addTip(g,z){const t=new THREE.Object3D();t.position.set(0,0,z);g.add(t);return t}
 function cape(m,w,h,y,z,mat){const g=new THREE.Group();g.position.set(0,y,z);g.add(B(Bx(w,h,.04),mat||m.cloth,0,-h/2,0),B(Bx(w,.06,.06),m.trim,0,-h,0));return g}
 function ponytail(m,n,x,y,z,len,mat){const g=new THREE.Group();g.position.set(x,y,z);let p=g;for(let i=0;i<n;i++){const s=new THREE.Group();s.position.y=i?-len:0;p.add(s);s.add(B(Bx(.1-i*.012,len,.1-i*.012),mat||m.hair,0,-len/2,0));s.rotation.x=.25;p=s}return g}
-function cmFinish(R,m,G){G.add(R.root);R.m=m;G.userData.rig=R;G.userData.cm=m;outlineify(G);return G}
+/* eyes for every character head that has none (v1.7.5): two small glowing eyes on the upper front of the head, in the
+   character's glow colour, like the earlier champions and enemies. A head that already has glowing eyes or a visor keeps them.
+   The eyes sit on the real front surface (face, helmet or hood), found by casting a ray at the head from the front. */
+function ensureEyes(R,m,G){try{const h=R&&R.head;if(!h||R.noEyes||(G&&G.userData.noEyes)||h.userData.noEyes||!h.visible)return;(G||h).updateMatrixWorld(true);
+ const inv=new THREE.Matrix4().copy(h.matrixWorld).invert(),solid=[],glow=[];let big=null,bv=0,face=null;
+ h.traverse(o=>{if(!o.isMesh||!o.visible||o.userData.hull||!o.material||Array.isArray(o.material)||o.name==='eye')return;let v=true,q=o;while(q&&q!==h){if(q.visible===false){v=false;break}q=q.parent}if(!v)return;
+  o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)),mt=o.material,s=b.getSize(new THREE.Vector3());
+  const lit=mt.isMeshBasicMaterial||(mt.emissive&&(mt.emissiveIntensity||0)>=.5&&mt.emissive.getHex()>0x181818);
+  if(lit){if(mt.blending!==THREE.AdditiveBlending&&(mt.opacity===undefined||mt.opacity>.5))glow.push(b)}
+  else if(mt.opacity===undefined||mt.opacity>=.5){solid.push(o);const box=o.geometry.type==='BoxGeometry',skin=!!(m&&m.skin&&mt===m.skin),vol=s.x*s.y*s.z*(skin?100:box?10:1);if(vol>bv){bv=vol;big=b;face=mt}}});
+ if(!big||!solid.length)return;const sz=big.getSize(new THREE.Vector3()),c=big.getCenter(new THREE.Vector3());
+ {let n=0,vis=false;for(const b of glow){const gc=b.getCenter(new THREE.Vector3()),gs=b.getSize(new THREE.Vector3());if(gc.z>=c.z+sz.z*.15&&gc.y>=big.min.y+sz.y*.4&&gc.y<=big.min.y+sz.y*.85&&gs.y<sz.y*.45&&gs.x<sz.x*1.1){n++;if(gs.y>=.045&&gs.x>=sz.x*.45)vis=true}}if(n>=2||vis)return}   /* a pair of eyes, or a real visor; a thin line across the face is not eyes */
+ let col=(m&&((m.eye&&m.eye.color)||(m.glow&&m.glow.color)))?((m.eye&&m.eye.color)||m.glow.color).getHex():0xfff0c0;
+ /* the eyes must read against the face: on a face of about the same lightness they turn dark */
+ if(face&&face.color){const a={},b={};face.color.getHSL(a);new THREE.Color(col).getHSL(b);if(Math.abs(a.l-b.l)<.3)col=a.l>.45?0x16161f:0xfff0c0}
+ const mat=new THREE.MeshBasicMaterial({color:col});
+ const ey=big.min.y+sz.y*.6,ex=sz.x*.22,w=Math.min(.12,Math.max(.05,sz.x*.2)),hh=Math.min(.07,Math.max(.035,sz.y*.1)),rc=new THREE.Raycaster(),dir=new THREE.Vector3(0,0,-1).transformDirection(h.matrixWorld);
+ for(const sx of[-1,1]){const o=new THREE.Vector3(sx*ex,ey,big.max.z+2).applyMatrix4(h.matrixWorld);rc.set(o,dir);const hit=rc.intersectObjects(solid,false)[0];let z=big.max.z+.01;
+  if(hit){const p=hit.point.clone().applyMatrix4(inv);if(p.z>big.min.z)z=p.z+.012}
+  const e=new THREE.Mesh(new THREE.BoxGeometry(w,hh,.03),mat);e.position.set(sx*ex,ey,z);e.name='eye';e.userData.noOutline=1;h.add(e)}
+ h.userData.eyesAdded=1}catch(e){}}
+function cmFinish(R,m,G){G.add(R.root);R.m=m;G.userData.rig=R;G.userData.cm=m;ensureEyes(R,m,G);outlineify(G);return G}
 /* ---------- Corinthian wings (from the game's CORI module) ---------- */
 function featherWing(mF,mG,mB,s){const w=new THREE.Group(),arm=new THREE.Group();w.add(arm);
  const pts=[],P2=[[0,0],[.55,.18],[1.15,.36],[1.6,.2],[1.75,-.25],[1.45,-.75],[1.0,-1.0],[.5,-.85],[.12,-.45]];for(let i=1;i<P2.length-1;i++)pts.push(P2[0][0],P2[0][1],0,P2[i][0],P2[i][1],0,P2[i+1][0],P2[i+1][1],0);

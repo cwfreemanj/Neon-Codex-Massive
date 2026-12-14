@@ -6,7 +6,7 @@
    · 16 new enemies (fast, hard-hitting and cunning) and 7 bosses, larger than any before, each with its own phases
    · Aerin Vale, Odalys Brightwell, Tavi of the Groundborn and Magister Vellum as playable champions (keys 1–4, E, F)
    · Physical walls (abilities and bosses that raise walls block movement and shots)
-   · The Emote Wheel (hold T, or 🙂 on phones) for every champion, with earned and shop emotes
+   · The Emote Wheel (hold G, or 🙂 on phones) for every champion, with earned and shop emotes
    · 28 Book IV lore pages. Needs book3.js (B3G.NCK) and lore.js (NCM_LORE). */
 const NCM_B4=(()=>{if(typeof B3G==='undefined'||!B3G||!B3G.NCK){console.warn('[b4] Book III shim missing');return null}
 const H=HUB;let _MO=null;
@@ -281,8 +281,13 @@ const OLD={};for(const k in MK)OLD[k]=MK[k];
 const lineM=c=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.9});
 function edge(m,c,ang){const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,ang||30),lineM(c));e.userData.noPick=1;m.add(e);return e}
 /* neon-edge the larger hard-surface pieces of a model (skips glow, cloth, skin) */
-function neonize(G,c,min,max){const L=[];G.traverse(o=>{if(!o.isMesh||o.userData.hull||o.material.isMeshBasicMaterial||o.material.side===THREE.DoubleSide)return;o.geometry.computeBoundingBox();const s=o.geometry.boundingBox.getSize(V());const big=Math.max(s.x*o.scale.x,s.y*o.scale.y,s.z*o.scale.z);if(big>=(min||.3))L.push(o)});
+/* v1.7.5: edge trim is OFF everywhere (neonize.on=false): traced edges read as a wireframe on characters, enemies and props alike.
+   When it is switched back on, it only traces large flat-sided structures (ships, decks, towers). Characters (anything with a rig) and rounded or faceted
+   parts get none: on those the edge lines read as a wireframe. */
+function neonize(G,c,min,max){if(!neonize.on)return;let rig=!!(G.userData&&G.userData.rig);if(!rig)G.traverse(o=>{if(o.userData&&o.userData.rig)rig=true});if(rig)return;
+ const L=[];G.traverse(o=>{if(!o.isMesh||o.userData.hull||!o.geometry||o.geometry.type!=='BoxGeometry'||o.material.isMeshBasicMaterial||o.material.side===THREE.DoubleSide)return;o.geometry.computeBoundingBox();const s=o.geometry.boundingBox.getSize(V());const big=Math.max(s.x*o.scale.x,s.y*o.scale.y,s.z*o.scale.z);if(big>=(min||.3))L.push(o)});
  const flick=[];L.slice(0,max||40).forEach((o,i)=>{const e=edge(o,c);if(i%7===3)flick.push(e)});addTick(G,(t)=>{for(const e of flick)e.material.opacity=Math.random()<.04?.1:.9})}
+neonize.on=false;
 function addTick(G,f){(G.userData.ticks=G.userData.ticks||[]).push(f)}
 const ember=()=>new THREE.MeshBasicMaterial({color:0xff6a2a});
 /* ember cracks: thin glowing zig-zags laid on a surface */
@@ -1512,6 +1517,13 @@ const nearPt4=r=>{const a=Math.random()*TAU,d=Math.random()*r;return inArena4(TX
 const arenaOf=e=>{if(!e.ar){const R=(S.b4rooms||[]).find(r=>e.home&&e.home.x>=r.x0-1&&e.home.x<=r.x1+1&&e.home.z>=r.z0-1&&e.home.z<=r.z1+1);e.ar=R||{x0:-S.w/2+3,x1:S.w/2-3,z0:-S.d/2+3,z1:S.d/2-3}}return e.ar};
 const inAr=(e,x,z)=>{const A=arenaOf(e);return[clamp(x,A.x0+1.5,A.x1-1.5),clamp(z,A.z0+1.5,A.z1-1.5)]};
 const arC=e=>{const A=arenaOf(e);return[(A.x0+A.x1)/2,(A.z0+A.z1)/2]};
+/* a spot on solid arena deck (v1.7.6): the deck under it and all round it (radius rr) sits at the boss's floor height, inside the arena.
+   Pillars and anchors are placed here, so none can stand over the open sky or drop out of reach. */
+function deckSpot(e,x,z,rr){const A=arenaOf(e),hx=e.home?e.home.x:e.x,hz=e.home?e.home.z:e.z,fy=gY(hx,hz);
+ const ok=(px,pz)=>{if(px<A.x0+rr||px>A.x1-rr||pz<A.z0+rr||pz>A.z1-rr)return false;if(Math.abs(gY(px,pz)-fy)>1)return false;for(let k=0;k<8;k++){const a=k/8*TAU;if(Math.abs(gY(px+Math.sin(a)*rr,pz+Math.cos(a)*rr)-fy)>1)return false}return true};
+ if(ok(x,z))return[x,z];const[cx,cz]=arC(e);
+ for(let s=1;s<=14;s++){const t=s/14,mx=x+(cx-x)*t,mz=z+(cz-z)*t;if(ok(mx,mz))return[mx,mz];for(let k=0;k<8;k++){const a=k/8*TAU,px=mx+Math.sin(a)*s*.7,pz=mz+Math.cos(a)*s*.7;if(ok(px,pz))return[px,pz]}}
+ for(let r=3;r<=14;r+=1.5)for(let k=0;k<12;k++){const a=k/12*TAU,px=hx+Math.sin(a)*r,pz=hz+Math.cos(a)*r;if(ok(px,pz))return[px,pz]}return[hx,hz]}
 /* a rectangular warning (for grid lasers, collapsing span tiles, beams) */
 function rectTele(x,z,w,d,a,T,col,fn){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:col||0xff3a4a,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}));m.rotation.order='YXZ';m.rotation.y=a||0;m.rotation.x=-PI/2;m.position.set(x,gY(x,z)+.14,z);
  const rg=new THREE.Mesh(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w,d)),new THREE.LineBasicMaterial({color:col||0xff3a4a}));m.add(rg);RT.root.add(m);TELE.push({m,x,z,r:0,t:0,tt:T,fn,own:(CUR_E&&!CUR_E.dead)?CUR_E:null});return m}
@@ -1685,7 +1697,7 @@ BTICK.legate=(e,dt)=>{if(e.ph>=3){e.sp4=(e.sp4===undefined?3:e.sp4)-dt;if(e.sp4<
 const ANCH4=[],SHEL=[];let CHAN=null;
 const playersAt=(x,z,r)=>{let n=0;if(!P.dead&&Math.hypot(P.x-x,P.z-z)<r)n++;try{if(typeof NET!=='undefined'&&NET.mp()&&NET.remote)for(const q of NET.remote.values())if(q&&Math.hypot((q.x||0)-x,(q.z||0)-z)<r)n++}catch(e){}return n};
 function ringMesh(r,col,op){const m=new THREE.Mesh(new THREE.RingGeometry(r*.86,r,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op||.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-PI/2;return m}
-function optAnchors(e){const[cx,cz]=arC(e),A=arenaOf(e),dx=(A.x1-A.x0)*.34,dz=(A.z1-A.z0)*.34;for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const x=cx+sx*dx,z=cz+sz*dz,g=new THREE.Group();g.position.set(x,gY(x,z)+.1,z);g.add(ringMesh(2.4,0x5ad8ff,.85));const core=new THREE.Mesh(new THREE.CircleGeometry(2.1,32),new THREE.MeshBasicMaterial({color:0x5ad8ff,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false}));core.rotation.x=-PI/2;g.add(core);
+function optAnchors(e){const[cx,cz]=arC(e),A=arenaOf(e),dx=(A.x1-A.x0)*.34,dz=(A.z1-A.z0)*.34;for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const[x,z]=deckSpot(e,cx+sx*dx,cz+sz*dz,2.6),g=new THREE.Group();g.position.set(x,gY(x,z)+.1,z);g.add(ringMesh(2.4,0x5ad8ff,.85));const core=new THREE.Mesh(new THREE.CircleGeometry(2.1,32),new THREE.MeshBasicMaterial({color:0x5ad8ff,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false}));core.rotation.x=-PI/2;g.add(core);
   const post=B(Cy(.2,.25,2.4,8),new THREE.MeshStandardMaterial({color:0xc8913a,metalness:.6,roughness:.35}),0,1.2,0);g.add(post,B(Oc(.35),new THREE.MeshBasicMaterial({color:0x5ad8ff}),0,2.7,0));RT.root.add(g);ANCH4.push({x,z,g,core,held:0})}}
 onClear(()=>{try{if(S&&S._mood0){S.mood=S._mood0;delete S._mood0}}catch(e){}for(const a of ANCH4)try{RT.root.remove(a.g)}catch(e){}ANCH4.length=0;for(const s of SHEL)try{RT.root.remove(s.g)}catch(e){}SHEL.length=0;CHAN=null;try{$('b4chan')&&$('b4chan').remove()}catch(e){}});
 function shelters(e){const[cx,cz]=arC(e),A=arenaOf(e);for(let i=0;i<3;i++){const x=A.x0+(A.x1-A.x0)*(i+.5)/3,z=cz+(i===1?-(A.z1-A.z0)*.22:(A.z1-A.z0)*.18);const g=mkModel('span',{a:new THREE.Vector3(-5,0,0),b:new THREE.Vector3(5,0,0)});const roof=new THREE.Group();roof.add(g);g.scale.setScalar(.55);roof.position.set(x,gY(x,z)+22,z);RT.root.add(roof);
@@ -1694,7 +1706,7 @@ function shelters(e){const[cx,cz]=arC(e),A=arenaOf(e);for(let i=0;i<3;i++){const
 onTick(dt=>{for(const s of SHEL){s.t+=dt;const y=Math.max(gY(s.x,s.z)+4.2,s.y0-s.t*16);s.g.position.y=y;if(y<=gY(s.x,s.z)+4.3&&!s.land){s.land=1;try{boomAt(s.x,s.z,4,30,0xffe6a0);CY.shake=1}catch(x){}}}});
 const sheltered=()=>SHEL.some(s=>s.land&&Math.hypot(P.x-s.x,P.z-s.z)<s.r);
 Object.assign(BM,{
- b4raise:{T:1,start(e){const[cx,cz]=arC(e);e.pp=[];for(let i=0;i<4;i++){const a=i/4*TAU+PI/4;const[x,z]=inAr(e,e.x+Math.sin(a)*6,e.z+Math.cos(a)*6);e.pp.push([x,z]);telegraph(x,z,1.6,1,null,0x5ad8ff)}},tick(e,dt){faceT(e,dt,2);arms(e,-3)},fire(e){e.pillars=(e.pillars||[]).filter(p=>!p.dead);for(const[x,z]of e.pp){if(e.pillars.length>=4)break;const p=wallFoe('b4pillar',x,z,0);if(p){e.pillars.push(p);boomAt(x,z,1.8,e.dmg*.6,0x5ad8ff)}}arms(e,0);bossSay(e,'raises the Builder’s pillars. While they stand he can barely be hurt: <b>hold all four anchors at once</b> to break them.')},cd:()=>1.2},
+ b4raise:{T:1,start(e){const[cx,cz]=arC(e);e.pp=[];for(let i=0;i<4;i++){const a=i/4*TAU+PI/4;const[x0,z0]=inAr(e,e.x+Math.sin(a)*6,e.z+Math.cos(a)*6);const[x,z]=deckSpot(e,x0,z0,1.8);e.pp.push([x,z]);telegraph(x,z,1.6,1,null,0x5ad8ff)}},tick(e,dt){faceT(e,dt,2);arms(e,-3)},fire(e){e.pillars=(e.pillars||[]).filter(p=>!p.dead);for(const[x,z]of e.pp){if(e.pillars.length>=4)break;const p=wallFoe('b4pillar',x,z,0);if(p){e.pillars.push(p);boomAt(x,z,1.8,e.dmg*.6,0x5ad8ff)}}arms(e,0);bossSay(e,'raises the Builder’s pillars. While they stand he can barely be hurt: <b>hold all four anchors at once</b> to break them.')},cd:()=>1.2},
  b4aqueduct:{T:.5,start(e){const A=arenaOf(e),vert=Math.random()<.5,n=3;for(let i=0;i<n;i++){const u=(i+.5)/n+rr(-.08,.08);const x=vert?A.x0+(A.x1-A.x0)*u:(A.x0+A.x1)/2,z=vert?(A.z0+A.z1)/2:A.z0+(A.z1-A.z0)*u,w=vert?2:A.x1-A.x0,d=vert?A.z1-A.z0:2;rectTele(x,z,w,d,0,1.3,0x5ad8ff,()=>beamHit(x,z,w,d,0,e.dmg*.9,0x5ad8ff))}},tick(e,dt){faceT(e,dt,2)},fire(e){sfx(400,.6,'sine',.05,200)},cd:()=>1.1},
  b4discs:{T:.6,tick(e,dt){faceT(e,dt,3)},fire(e){const a=FACE(TX-e.x,TZ-e.z);for(let i=-2;i<=2;i++)disc(e,a+i*.35,{dmg:e.dmg*.55,sp:15,out:1.1,curve:i*.5,oy:3,col:i%2?0xff4fd8:0x9dff7a,size:2.2})},cd:()=>1},
  b4strike:{T:1,start(e){const A=arenaOf(e),fromL=Math.random()<.5;for(let r=0;r<3;r++){const z=TZ+(r-1)*4;for(let i=0;i<7;i++){const x=fromL?A.x0+2+i*((A.x1-A.x0-4)/6):A.x1-2-i*((A.x1-A.x0-4)/6);telegraph(x,z,1.7,1.2+i*.12,()=>boomAt(x,z,1.7,e.dmg*.7,0xff4fd8),0xff4fd8)}}try{toast('<b>Dreadnought Strike</b>: the Armada fires on the summit!','bad')}catch(x){}},tick(e,dt){faceT(e,dt,2);arms(e,-2.6)},fire(e){arms(e,0)},cd:()=>1.2},
@@ -1710,8 +1722,9 @@ PHENTER.optimar=(e,ph)=>{if(ph===2){phTitle(e,2,'The Conqueror calls the Armada'
  if(ph===5){phTitle(e,5,'The Last Band');const[cx,cz]=arC(e);const s=SHEL.length?SHEL[1]||SHEL[0]:{x:cx,z:cz};CHAN={x:s.x,z:s.z,r:4.6,p:0,graceT:50};e.invuln4=1;e.invTxt='ONLY THE LAST BAND';chanUI();bossSay(e,'stands at the Column. <b>Channel together under the shelter</b> to carve the last band before the Grace finishes falling!')}};
 function applyGrace(on){try{const m=H.MOODS.grace;if(on&&m){S._mood0=S._mood0||S.mood;S.mood='grace';applyMoodScene()}}catch(e){}}
 function chanUI(){let el=$('b4chan');if(!el){el=document.createElement('div');el.id='b4chan';el.style.cssText='position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;width:min(420px,80vw);font:600 12px system-ui;color:#fff2c0;text-align:center;pointer-events:none';el.innerHTML='<div id="b4chT">THE LAST BAND</div><div style="height:10px;border:1px solid #ffe6a0;border-radius:6px;overflow:hidden;margin:4px 0"><div id="b4chF" style="height:100%;width:0;background:linear-gradient(90deg,#ffc35a,#fff2c0)"></div></div><div style="height:6px;border:1px solid #ff8ab0;border-radius:6px;overflow:hidden"><div id="b4grF" style="height:100%;width:100%;background:#ff8ab0"></div></div><div id="b4chS" style="opacity:.8;margin-top:3px">Stand in the light together to carve · the pink bar is the Grace</div>';document.body.appendChild(el)}}
-BTICK.optimar=(e,dt)=>{if(!ANCH4.length)optAnchors(e);if(!e.r0){e.r0=1;e.pillars=[];for(let i=0;i<4;i++){const a=i/4*TAU+PI/4;const[x,z]=inAr(e,e.x+Math.sin(a)*7,e.z+Math.cos(a)*7);const p=wallFoe('b4pillar',x,z,0);if(p)e.pillars.push(p)}bossSay(e,'stands behind four Builder’s pillars. <b>Hold all four anchors at once</b> to break them.')}
+BTICK.optimar=(e,dt)=>{if(!ANCH4.length)optAnchors(e);if(!e.r0){e.r0=1;e.pillars=[];for(let i=0;i<4;i++){const a=i/4*TAU+PI/4;const[x0,z0]=inAr(e,e.x+Math.sin(a)*7,e.z+Math.cos(a)*7);const[x,z]=deckSpot(e,x0,z0,1.8);const p=wallFoe('b4pillar',x,z,0);if(p)e.pillars.push(p)}bossSay(e,'stands behind four Builder’s pillars. <b>Hold all four anchors at once</b> to break them.')}
  /* the Builder's anchors: all four held at once breaks the pillars (one player each; alone, an anchor stays latched for 7 s after you leave it) */
+ if(e.pillars){const fy=gY(e.home?e.home.x:e.x,e.home?e.home.z:e.z);for(const p of e.pillars){if(p.dead)continue;if(!(isFinite(p.x)&&isFinite(p.y))||p.y<fy-2||Math.abs(gY(p.x,p.z)-fy)>1){const[x,z]=deckSpot(e,isFinite(p.x)?p.x:e.x,isFinite(p.z)?p.z:e.z,1.8);p.x=x;p.z=z;p.y=gY(x,z);p.vy=0;p.kx=p.kz=0;try{p.g.position.set(x,p.y,z)}catch(x2){}if(p.wcol){p.wcol.x=x;p.wcol.z=z;p.wcol.y0=p.y-.3;p.wcol.y1=p.y+7}try{const w=DW.find(w=>w.owner===p);if(w)w.y0=p.y;buildCols()}catch(x2){}try{sparks.ring(x,p.y+.3,z,0x5ad8ff,26,5,.2,.5)}catch(x2){}}}}
  let all=e.pillars&&e.pillars.some(p=>!p.dead);for(const a of ANCH4){const n=playersAt(a.x,a.z,2.4);if(n)a.held=TIME+(partyN()>1?.3:7);const on=a.held>TIME;a.core.material.opacity=on?.45:.12;a.core.material.color.setHex(on?0xffe6a0:0x5ad8ff);if(!on)all=false}
  if(all){for(const p of e.pillars)if(!p.dead){killEnemy(p)}e.pillars=[];e.stun=Math.max(e.stun||0,3.5);e.expo4=TIME+6;for(const a of ANCH4)a.held=0;try{titleCard('THE PILLARS BREAK','Optimar is exposed','Strike now!');CY.shake=1.2}catch(x){}}
  if(e.ph===2&&e.bat){e.bt4=(e.bt4||5)-dt;if(e.bt4<=0){e.bt4=6;for(const b of e.bat)if(!b.dead){const a=FACE(TX-b.x,TZ-b.z);lineBooms(b.x,b.z,a,8,2.6,1.6,.9,.08,e.dmg*.6,0xff4fd8)}}}
@@ -2312,7 +2325,7 @@ function openColl(shop){const k=Hero.key,D=EDATA(),eq=wheelOf(k),L=forHero(k),st
 const EMO={openShop:()=>openColl(true),open:openColl,play:playEmote,list:EM.map(r=>r[0]),stop:stopEmote,wheelOf};
 try{window.NCM_EMOTES=EMO}catch(e){}
 /* new emotes announce themselves once */
-onTick(dt=>{EMO._t=(EMO._t||0)-dt;if(EMO._t>0)return;EMO._t=3;try{const D=EDATA();for(const m of Object.values(EMI)){if(!m.src.startsWith('e:')||D.seen[m.id])continue;if(m.who!=='all'&&m.who!==Hero.key)continue;if(earned(m.src.slice(2))){D.seen[m.id]=1;toast('🎉 New emote unlocked: <b>'+m.icon+' '+E(m.n)+'</b> (hold T)','good');saveProg()}}}catch(e){}});
+onTick(dt=>{EMO._t=(EMO._t||0)-dt;if(EMO._t>0)return;EMO._t=3;try{const D=EDATA();for(const m of Object.values(EMI)){if(!m.src.startsWith('e:')||D.seen[m.id])continue;if(m.who!=='all'&&m.who!==Hero.key)continue;if(earned(m.src.slice(2))){D.seen[m.id]=1;toast('🎉 New emote unlocked: <b>'+m.icon+' '+E(m.n)+'</b> (hold '+((window.NCM_BIND&&NCM_BIND.label('emote'))||'G')+')','good');saveProg()}}}catch(e){}});
 
 /* ---- g8_lore.js ---- */
 /* =====================================================================================================
@@ -2474,5 +2487,51 @@ function gPlant(e){if(!e||!e.g||e.fly||e._plant!==undefined)return;let off=PLANT
   const f=mn-e.y;off=mn<1e8&&f>.08&&f<.7?-f:0}
  e._plant=off||0;if(off)for(const c of e.g.children)c.position.y+=off}
 if(typeof spawnEnemy==='function'){const _sp=spawnEnemy;spawnEnemy=function(){const e=_sp.apply(this,arguments);try{gPlant(e)}catch(x){}return e}}
+
+/* ---------- 6 · players never get stuck under the platforms (Book IV, v1.7.6) ----------
+   Every Book IV chapter is built on one floor level (the decks, islands and bridges at the rooms' floor height, with raised decks above it).
+   Anything well below that floor is the underside of the kingdom: hidden terrain under the spans, undersides of islands, the cloud bank.
+   A player who ends up there (standing more than 2.5 m under the floor, or falling more than 7 m below it, or outside the map)
+   falls through the clouds like the void: a quarter of their health, and they wake on the last open-sky ground they stood on.
+   That safe point is kept here, not taken from wherever they last touched down, so it can never be a spot under a platform. */
+const PSAFE={sid:null,floor:0,spot:null,t:0,n:0};
+function b4Floor(){const R=S.b4rooms||[];const fl=[];for(const r of R){const hs=[];for(let i=0;i<5;i++)for(let j=0;j<5;j++)hs.push(gFloor(r.x0+(r.x1-r.x0)*(i+.5)/5,r.z0+(r.z1-r.z0)*(j+.5)/5,60));hs.sort((a,b)=>a-b);const m=hs[12];if(m>-20)fl.push(m)}
+ if(!fl.length)try{fl.push(gFloor(S.spawn.x,S.spawn.z,60))}catch(e){fl.push(0)}return Math.min(...fl)}
+onTick(dt=>{if(!GUARD.on||!playOn||!S||!RT.terr||typeof inB4!=='function'||!inB4())return;
+ if(PSAFE.sid!==S.id){PSAFE.sid=S.id;PSAFE.floor=b4Floor();PSAFE.spot=null;PSAFE.n=0}
+ const F=PSAFE.floor;
+ /* foes: the same floor rule (a foe stranded under the platforms dies; a boss is carried back) */
+ if(!gGuest())for(const e of ENEM){if(!gLive(e)||e.fly||e.ly>0)continue;if(e.grounded!==false&&e.y<F-2.5){if(e.boss)gRecover(e,1);else gFell(e)}}
+ if(P.dead)return;PSAFE.t-=dt;
+ const out=Math.abs(P.x)>S.w/2+2||Math.abs(P.z)>S.d/2+2;
+ if(P.grounded&&P.y>=F-.6&&!out){if(PSAFE.t<=0){PSAFE.t=.25;PSAFE.spot={x:P.x,y:P.y,z:P.z}}return}
+ if((P.grounded&&P.y<F-2.5)||P.y<F-7||out){PSAFE.n++;GUARD.log.push(['player',S.id,P.x.toFixed(1),P.y.toFixed(1),P.z.toFixed(1)]);
+  P.safe=PSAFE.spot||{x:S.spawn.x,y:gFloor(S.spawn.x,S.spawn.z,60),z:S.spawn.z};try{voidFall()}catch(e){P.x=P.safe.x;P.z=P.safe.z;P.y=P.safe.y+.4;P.vy=0}}});
+window.NCM_PSAFE=PSAFE;
+
+/* ---- g10_props.js ---- */
+/* =====================================================================================================
+   DESTRUCTIBLE PROPS (v1.7.5) · every book, like Book I
+   Adds the chapter dressing of Books I–IV to the smashable-prop system (DST): hit them and they shake, chip and then break,
+   and the shards are built from the prop's own meshes, so each one breaks the way it is made:
+     wood -> splinters and planks · metal -> bright bars and sparks · stone -> cubes and dust · leaf/cloth/paper -> flutter
+     glowing props (lanterns, lamps, braziers, ember blooms) also burst into sparks of their own glow colour and their light goes out.
+   Structural pieces (walls, rails, pillars, arches, spans, lifts, islands, towers, big statues) and anything an objective uses stay whole.
+   hp = hits to break · nocol = reach for props without a collider · fall = trees topple · glow = spark burst · role = what unnamed parts are made of
+   ===================================================================================================== */
+(()=>{if(typeof DST==='undefined'||!DST.DEF)return;const D=DST.DEF,add=(k,v)=>{if(!D[k])D[k]=Object.assign({nocol:.9},v)};
+ /* Books I–II: the dungeon, cloud and rift dressing */
+ add('brazier',{hp:2,glow:1,drop:.15});add('lamp',{hp:2,glow:1});add('bones',{hp:1,nocol:.7,role:'bone'});add('rubble',{hp:2,role:'stone'});
+ add('skullpole',{hp:2});add('cobweb',{hp:1,nocol:.8,role:'cloth'});add('stalag',{hp:3,role:'stone'});add('banner',{hp:2,role:'cloth'});
+ add('waystone',{hp:3,role:'stone',drop:.2});add('feathers',{hp:1,nocol:.8,role:'cloth'});add('emberbloom',{hp:1,nocol:.7,glow:1,role:'leaf'});
+ add('fallenwing',{hp:3,role:'cloth'});add('chainpyl',{hp:3,role:'metal'});
+ /* Book III: workshops, ledgers and courts */
+ add('lanternpost',{hp:2,glow:1});add('workbench',{hp:3,drop:.25});add('scaffold',{hp:3});add('vowpost',{hp:2});
+ add('supplycrate',{hp:1,drop:.4});add('toolrack',{hp:2,drop:.2});add('ledgerstack',{hp:1,nocol:.8,role:'cloth'});
+ add('jurybench',{hp:2});add('testimonytree',{hp:4,fall:1});add('anvilblock',{hp:3,role:'metal'});
+ /* Book IV: the sky kingdom */
+ add('b4stormlantern',{hp:2,glow:1});add('b4lamp',{hp:2,glow:1});add('b4banner',{hp:2,role:'cloth'});
+ add('b4wheat',{hp:1,straw:1,nocol:.75});add('b4ctree',{hp:4,fall:1.1});add('b4deckcannon',{hp:4,role:'metal',drop:.3});
+})();
 
 return{B4M,B4D,API:typeof B4API!=='undefined'?B4API:null}})();

@@ -16,8 +16,13 @@ const OLD={};for(const k in MK)OLD[k]=MK[k];
 const lineM=c=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.9});
 function edge(m,c,ang){const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,ang||30),lineM(c));e.userData.noPick=1;m.add(e);return e}
 /* neon-edge the larger hard-surface pieces of a model (skips glow, cloth, skin) */
-function neonize(G,c,min,max){const L=[];G.traverse(o=>{if(!o.isMesh||o.userData.hull||o.material.isMeshBasicMaterial||o.material.side===THREE.DoubleSide)return;o.geometry.computeBoundingBox();const s=o.geometry.boundingBox.getSize(V());const big=Math.max(s.x*o.scale.x,s.y*o.scale.y,s.z*o.scale.z);if(big>=(min||.3))L.push(o)});
+/* v1.7.5: edge trim is OFF everywhere (neonize.on=false): traced edges read as a wireframe on characters, enemies and props alike.
+   When it is switched back on, it only traces large flat-sided structures (ships, decks, towers). Characters (anything with a rig) and rounded or faceted
+   parts get none: on those the edge lines read as a wireframe. */
+function neonize(G,c,min,max){if(!neonize.on)return;let rig=!!(G.userData&&G.userData.rig);if(!rig)G.traverse(o=>{if(o.userData&&o.userData.rig)rig=true});if(rig)return;
+ const L=[];G.traverse(o=>{if(!o.isMesh||o.userData.hull||!o.geometry||o.geometry.type!=='BoxGeometry'||o.material.isMeshBasicMaterial||o.material.side===THREE.DoubleSide)return;o.geometry.computeBoundingBox();const s=o.geometry.boundingBox.getSize(V());const big=Math.max(s.x*o.scale.x,s.y*o.scale.y,s.z*o.scale.z);if(big>=(min||.3))L.push(o)});
  const flick=[];L.slice(0,max||40).forEach((o,i)=>{const e=edge(o,c);if(i%7===3)flick.push(e)});addTick(G,(t)=>{for(const e of flick)e.material.opacity=Math.random()<.04?.1:.9})}
+neonize.on=false;
 function addTick(G,f){(G.userData.ticks=G.userData.ticks||[]).push(f)}
 const ember=()=>new THREE.MeshBasicMaterial({color:0xff6a2a});
 /* ember cracks: thin glowing zig-zags laid on a surface */

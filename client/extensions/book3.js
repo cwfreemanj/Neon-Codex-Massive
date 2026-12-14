@@ -17,7 +17,7 @@ const NCK=(()=>{const p=H.prim,GC=new Map(),gm=(k,f)=>{let g=GC.get(k);if(!g){g=
  const phy=(c,o)=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.42,metalness:.15,clearcoat:.5,clearcoatRoughness:.3,flatShading:true},o||{}));
  const HaloL=(m,c,s,x,y,z,op)=>{const h=p.halo(c,s,x,y,z,op);(m.halos||(m.halos=[])).push(h);return h};
  return{PI,prim:Object.assign({},p,{CyP}),glowTex:p.glowTex,outlineify:H.outlineify,charMats:H.charMats,std,emi,bas,phy,humanoid:H.humanoid,PK:H.PK,PZ:H.PZ,poseApply:H.poseApply,sampleClip:H.sampleClip,
-  HaloL,addTip:H.addTip,cmFinish:H.cmFinish,featherWing:CORI.featherWing,batWing:CORI.batWing,wingPair:CORI.wingPair,wingPose:CORI.wingPose,ponytail:()=>new THREE.Group(),rngS:H.rngS}})();
+  HaloL,addTip:H.addTip,cmFinish:(R,m,G)=>{const g=H.cmFinish(R,m,G);ensureEyes(R,m,g);return g},featherWing:CORI.featherWing,batWing:CORI.batWing,wingPair:CORI.wingPair,wingPose:CORI.wingPose,ponytail:()=>new THREE.Group(),rngS:H.rngS}})();
 /* =====================================================================================================
    NEON CODEX · BOOK III — ETHOPRAXIA: THE SEMBALIST PERSPECTIVE  ·  model package (Claude revision 1)
    Every model is built from the game's own primitives (B/Bx/Cy/Co/Sp/Oc/Tr, charMats, humanoid, outline hulls,

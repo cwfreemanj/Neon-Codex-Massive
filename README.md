@@ -1,4 +1,37 @@
-# Neon Codex Massive v1.7.4 — Every walker stands on the ground
+# Neon Codex Massive v1.7.6 — Nobody gets stuck under Book IV's platforms · Optimar's pillars stay reachable
+
+- **Players can't get stranded under the platforms in Book IV.**
+  - **The cause:** stepping off an edge could land you on the hidden structures under the decks and islands, 15–30 m down. You stayed alive, and the fall-recovery never fired, because it only looked for the true void.
+  - **What happens now:** every Book IV chapter is built on one floor level, with decks, islands and bridges at floor height and raised decks above it. If you're standing more than 2.5 m below that floor, falling more than 7 m below it, or outside the map, you fall through the clouds like the void: you lose a quarter of your health and wake on the last open-sky ground you stood on.
+  - That return point only updates while you're standing on the deck, so it can never be a spot under a platform.
+  - Foes stranded down there die (bosses are carried back), the same rule as on the deck.
+  - Tested: in every Book IV chapter, the player was dropped off edges and placed on the lowest spots under the platforms. All came straight back to the deck, and a normal playthrough triggered no recoveries.
+- **Optimar's pillars (Chapter XXVIII) can't fall out of reach.**
+  - **The cause:** the pillars and the four anchors were placed at fixed points around Optimar, only kept inside the arena's rectangle, so some landed over open sky.
+  - **What happens now:** the pillars and anchors are placed on solid deck, with the ground all round them checked at the arena's floor height. A pillar that ever ends up off the deck is put back on it.
+  - Tested: in three fights every pillar stood on the deck, and a pillar pushed out into the sky was put back.
+- The AI-player test waits longer for a bot to accept a friend request, matching the bots' human-like delays.
+
+## v1.7.5 — No wireframes · props break in every book · everyone has eyes
+
+- **No more wireframe look.** Book IV traced neon lines along the edges of its models. On rounded and faceted parts that drew every facet, like the Sky Legionary's face.
+  - Edge tracing is now off everywhere.
+  - The two remaining wireframe effects are redrawn: the boss shield bubble is a soft glowing shell with two crossed rings, and the monument's hologram globe has latitude and longitude rings.
+  - `npm test` now includes `test/no-wireframes.js`. It builds every enemy, boss, champion and object model (137 + 35 + 375) and fails if any has a wireframe or traced edges. On v1.7.4 it flags 62 models.
+- **Props break in every book, like Book I.** Hit them and they shake, chip, then break apart into pieces of what they're made of: wood splinters, metal bars, stone and dust, or fluttering leaves, cloth and paper. Lanterns, lamps, braziers and ember blooms burst into sparks of their own glow colour and their light goes out.
+  - **Books I–II:** braziers, lamps, bones, rubble, skull poles, cobwebs, stalagmites, banners, waystones, feather piles, ember blooms, fallen wings, chain pylons.
+  - **Book III:** lantern posts, workbenches, scaffolds, vow posts, supply crates, tool racks, ledger stacks, jury benches, anvil blocks; testimony trees topple.
+  - **Book IV:** storm lanterns, lamps, banners, wheat, deck cannons, supply crates; cloud trees topple.
+  - Walls, rails, pillars, arches, spans, lifts, islands, towers, large statues and anything an objective uses stay unbreakable, so no path or objective can be broken.
+  - Pieces from props that don't name their materials are matched by the material itself: metal, stone, leaf, cloth or wood.
+- **Eyes on every character.** Characters built with the Book III–V kit that had no eyes get two glowing eyes on the upper front of the face, in their own glow colour, like the earlier champions and enemies.
+  - The eyes sit on the real face, helmet or hood surface. On a face of similar colour they turn dark so they read clearly.
+  - A pair of eyes or a real visor counts as eyes already. A thin line across the face doesn't.
+  - Book I–II characters are unchanged.
+  - **Gained eyes:** Lexa, Ethon, Velis, Rennick, Aequa, Tavi, Vellum, Brute, Cherub, Promissor, Indulgent, Absolver, Penitent, Absolon, the Unturning, the Falxman, the Seer, Echo, Apollyx and Deceval. In the workshop also Herald, Brann, Ilsabet and the Book V cast.
+- The emote-unlock message now shows your real emote key (default G) instead of the old "hold T".
+
+## v1.7.4 — Every walker stands on the ground
 
 - **Apollyx, the Chapter XXIV boss, no longer floats.** Its six crane legs were too short: they ended about 1.8 m above the deck.
   - The lower legs are longer now, so the tips plant on the floor.
