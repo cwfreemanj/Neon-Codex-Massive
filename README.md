@@ -1,4 +1,38 @@
-# Neon Codex Massive v1.8.1 — The chapter menu opens again · Brother Kindle has his own spot
+# Neon Codex Massive v1.9.0 — Nova VFX: 117 animated 3D effects, brought into the game
+
+- **The Nova Orbit 117 effects library now runs in the game.** It has 117 animated 3D effects in 12 palettes. Each one is cached the first time it is built, warmed before you need it, follows whatever it is attached to, and fades out. The ✨ effects quality option drops the minor ones on low settings, and no more than 8 (low) or 18 play at once.
+- **Judged strictly.** An existing effect was replaced only when it looked too plain to read; everywhere else a Nova effect was added on top of what was there. Replaced:
+  - **Kaedrin · Script Ward:** two flat rings → a void eye-sigil (Iris Lock) held in front of her.
+  - **Kaedrin · transformation:** two expanding rings → a Phoenix Heart and a Crown Break. Releasing the form plays a Warp Jump.
+  - **Mirel · Everyone Came Looking:** twelve plain pillars → a Lotus Awakening with two Firefly Lanterns.
+  - **Enemy wards, in every book:** a flat spinning torus → a hexagonal cage of light (Hex Cage) in the ward's colour.
+  - **The Books I–III boss rage bubble:** its two flat rings → a dome of light (Aegis). The faint shell is kept.
+  - **Pyrellion's spark:** a plain octahedron → a small Phoenix Heart.
+- **Book V champions:** every ability in all three kits has its own effect now.
+  - Kaedrin: Blink Echo, Helix Drive, Solar Flare, Spiral Dash, Meteor Dive, Flame Jet and Quasar Bloom.
+  - Mirel: Firefly Lantern, Ivy Ascent, Life Pulse, Flame Jet and Crescent Sweep.
+  - Corvane: Drill Rush, Thunder Drum, Bass Cathedral and Revive Beacon.
+- **Book V foes:**
+  - Tally Seraph: Scan Lattice when it counts you, Life Pulse when it heals an ally.
+  - Prism Warden: Prism Split. Quill Sentinel: Iris Lock while its core is open. Rift Brute: Ground Split.
+  - Weeping Mask: Thunder Drum on its scream. Fearling: Obsidian Shatter when it splits. Featherwisp: Crown Break on the dazzle.
+- **Book V bosses:**
+  - Pyrellion: Cinderfall, Sun Covenant when the fire is given, and a Phoenix Heart when the egg hatches.
+  - The Unformed: Magma Caldera, Fountain Veil, Sand Devil or Stone Leviathan in the element zone it takes, and Hourglass Seal on Grauvoth's stillness.
+  - Dreadmire: a Lotus Awakening for each mask you calm.
+  - Aurealavar: Aegis when it shields an ally, and Sun Covenant for the prophecy.
+  - Vorthaxis: a Seraph Halo on each gift zone, and a Radiant Mantle on you inside a zone or under the Draco blessing.
+- **Book V hazards:** falling fragments (Meteor Dive), rifts (Rift Zipper) and sinking ground (Gravity Implosion).
+- **Across all books:**
+  - Every boss gets a dome while it cannot be hurt, a Crown Break on each new phase, and a Spectrum Finale in its own colour when it dies.
+  - Marked and taunted foes carry a Doom Mark overhead, and so do you when a Tally Seraph or Census Ward marks you.
+  - Levelling up raises a Revive Beacon round you, and respawning brings you in on a Teleport Column.
+  - Large effects are drawn softer so they do not wash out to white under the bloom.
+- **The workshop has a ✨ Nova VFX page.** It shows all 117 effects, grouped into 18 gameplay categories (shields, heals, marks, melee, projectiles, impacts, ground, fire, frost, storm, water and wind, nature, portals, summons, ultimates, boss set pieces, sky, machines).
+  - Each effect plays in any palette and shows where the game uses it.
+  - The full list is in `NOVA-VFX.md`.
+
+## v1.8.1 — The chapter menu opens again · Brother Kindle has his own spot
 
 - **The chapter menu opens again.** In v1.8.0 it stayed blank (only the blurred backdrop), so no chapter could be picked.
   - **The cause:** Book V chapters were set to difficulty tier 8, but the menu draws the tier as a row of seven skulls. Drawing "seven minus eight" empty skulls threw an error, which stopped the whole menu.
