@@ -1,6 +1,8 @@
 # Book V · Rise of the Draco Warriors and the Order of the Flaritivan Dragons
 
-This is the starter model and story pack, a concept to preview before the port. To view it, open `Book-III-Model-Workspace/Claude-Workshop/index.html` through a static server (for example `python3 -m http.server`) and press **🐉 Book V** in the header.
+**In the game since v1.8.0:** Chapters XXIX–XXXV, the Flaritivan Roost hub, twelve foes, seven bosses with their phases, and Kaedrin Vey, Mirel and Corvane as playable champions (see the README for the full list). The game runs the same model and data files, so whatever you see here is what plays.
+
+This is also the workshop's model and story pack. To view it, open `Book-III-Model-Workspace/Claude-Workshop/index.html` through a static server (for example `python3 -m http.server`) and press **🐉 Book V** in the header.
 
 | File | What it holds |
 |---|---|
@@ -70,3 +72,12 @@ In the workshop, ✦ Transform plays the transformation and swaps the forms.
 - The chapter scenes (ch29–ch35) are built from these level designs.
 - AI is written for every enemy, dragon, spirit and boss.
 - The Book V lore pages go into the Lore menu, and the Book V emotes go onto the wheel.
+
+
+## v1.8.0 · the port
+- **New foes:** the Census Ward, the Quillwing Archer, the Weeping Mask, the Prism Warden and the Ash Drakeling, with models, abilities and animations.
+- **New champions:**
+  - Mirel and Corvane get full kits (`CHAMPS` in `book5-data.js`) and champion-grade models.
+  - Kaedrin plays as two forms: Corinthian, and the Draco Form through the Flaritivan Ascension.
+- **Dragon breath** starts at the jaw (`breath` in `book5.js` follows the head), in the workshop and in the game.
+- **In the game:** `nca_server/client/extensions/book4.js` now carries Book V too (`g11`–`g15` in the build: world, foes, bosses, champions, hub).

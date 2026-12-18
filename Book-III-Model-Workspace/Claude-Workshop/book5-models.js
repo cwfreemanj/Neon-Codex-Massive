@@ -186,7 +186,7 @@ MK.tallyseraph=()=>{const G=new THREE.Group(),b=new THREE.Group();b.position.y=2
  const quill=B(Co(.03,.5,4),br,.32,-.2,.15,0,0,-2.4);b.add(quill);
  tick(G,(t,dt)=>{b.rotation.z+=dt*.4;b.position.y=2+Math.sin(t*1.8)*.15;W.forEach((w,i)=>w.scale.setScalar(1+Math.sin(t*3+i)*.06));quill.rotation.y=Math.sin(t*8)*.3});return parts(G,{body:b,flyer:1,eye:b.children[1]})};
 function fearBody(s,masks){const G=new THREE.Group(),sh=std(0x1a1028,{roughness:.9}),cr=emi(PAL.orange,2),cv=emi(PAL.violet,2);const body=new THREE.Group();body.position.y=1.1*s;G.add(body);
- body.add(B(roughIco(.55*s,11,1),sh));body.add(B(roughIco(.35*s,12,1),sh,0,.6*s,.1*s));for(let i=0;i<8;i++){const t=B(Bx(.1*s,.8*s,.02*s),sh,Math.cos(i)*.4*s,-.55*s,Math.sin(i)*.4*s,(Math.random()-.5)*.4,i,(Math.random()-.5)*.4);body.add(t)}
+ body.add(B(roughIco(.55*s,11,1),sh));body.add(B(roughIco(.35*s,12,1),sh,0,.6*s,.1*s));/* shadow tendrils trail down to the floor: a fear has weight, it stands on the ground it haunts */for(let i=0;i<8;i++){const t=B(Bx(.1*s,1.1*s,.02*s),sh,Math.cos(i)*.4*s,-.6*s,Math.sin(i)*.4*s,(Math.random()-.5)*.3,i,(Math.random()-.5)*.3);body.add(t)}
  for(let i=0;i<5;i++)body.add(B(Bx(.03*s,.5*s,.03*s),i%2?cr:cv,(Math.random()-.5)*.8*s,(Math.random()-.3)*.6*s,.35*s,0,0,Math.random()-.5));
  const MS=[];const mm=std(0xfff8f0,{roughness:.35});for(let i=0;i<masks;i++){const m=new THREE.Group();m.add(B(Bx(.32*s,.4*s,.07*s),mm),B(Bx(.08*s,.03*s,.03*s),i%2?cr:cv,-.07*s,.06*s,.04*s),B(Bx(.08*s,.03*s,.03*s),i%2?cr:cv,.07*s,.06*s,.04*s),B(Bx(.14*s,.02*s,.03*s),std(0x1a1028),0,-.1*s,.04*s,0,0,i%2?.4:-.4));body.add(m);MS.push({m,a:i/Math.max(1,masks)*TAU})}
  for(const sx of[-1,1]){const arm=new THREE.Group();arm.position.set(sx*.5*s,.2*s,.1*s);body.add(arm);arm.add(B(Bx(.14*s,.7*s,.14*s),sh,0,-.3*s,0,0,0,sx*.3));for(let i=0;i<3;i++)arm.add(B(Co(.03*s,.25*s,3),cr,sx*.15*s+(i-1)*.05*s,-.72*s,.05*s,PI))}
@@ -239,15 +239,83 @@ MK.kindle=()=>{const M=charMats({armor:0x6a3a2a,trim:0xc8913a,cloth:0xb85a2a,glo
  R.head.add(B(Bx(.36,.08,.34),M.skin,0,.4,0));R.head.add(B(Bx(.3,.03,.03),M.glow,0,.33,.18));const robe=new THREE.Group();R.body.add(robe);robe.add(B(Cy(.28,.44,.85,8),M.cloth,0,-.48,0),B(Bx(.6,.12,.44),M.trim,0,.02,0));
  R.chest.add(B(Bx(.14,.5,.46),M.cloth,.12,.25,0,0,0,.4));const lan=new THREE.Group();R.handR.add(lan);lan.position.set(0,-.2,.1);lan.add(B(Cy(.12,.14,.22,8),M.trim),B(Sp(.08,8),emi(PAL.orange,2.6)),halo(PAL.orange,1,0,0,0,.85),B(Tr(.08,.015,4,10),M.trim,0,.18,0));
  tick(G,t=>lan.children[1].scale.setScalar(1+Math.sin(t*8)*.12));return parts(cmFinish(R,M,G),{kind:'staff'})};
-MK.corvane=()=>{const M=charMats({armor:0xdfe6f0,trim:0xc8913a,cloth:0x2a3a6a,glow:PAL.violet,hair:0x6a6a7a,skin:0xd0a080}),G=new THREE.Group(),R=humanoid(M,{tw:.52,hs:.35,sw:.32});
- R.head.add(B(Bx(.38,.1,.36),M.hair,0,.4,0));for(const x of[-.08,.08])R.head.add(B(Tr(.05,.012,4,10),M.trim,x,.25,.18),B(Cy(.04,.04,.01,10),emi(PAL.violet,1.4),x,.25,.185,PI/2));
- const coat=new THREE.Group();R.body.add(coat);coat.add(B(Bx(.56,.7,.06),M.cloth,0,-.36,-.22,.1));R.chest.add(B(Bx(.6,.12,.46),M.trim,0,.42,0));
- const led=new THREE.Group();R.handL.add(led);led.add(B(Bx(.36,.48,.06),std(0x3a2418),0,-.1,.12),B(Bx(.32,.44,.07),std(0xf2ead8),0,-.1,.13));for(let i=0;i<5;i++)led.add(B(Bx(.24,.012,.01),emi(PAL.violet,1.3),0,.06-i*.07,.17));
- const quill=feather(.5,0xffffff,PAL.gold);quill.rotation.x=1.2;R.handR.add(quill);return parts(cmFinish(R,M,G),{kind:'staff'})};
-MK.mirel=()=>{const M=charMats({armor:0x7a6a4a,trim:0x5a4a3a,cloth:0x8a7a5a,glow:0xffd27a,hair:0x6a4a2a,skin:0xd8a880}),G=new THREE.Group(),R=humanoid(M,{tw:.48,hs:.34,sw:.3});
- const hat=new THREE.Group();R.head.add(hat);hat.add(B(Cy(.4,.4,.03,14),std(0xd8c088,{roughness:.9}),0,.4,0),B(Cy(.2,.24,.16,10),std(0xd8c088,{roughness:.9}),0,.48,0));
- R.chest.add(B(Bx(.5,.4,.08),M.cloth,0,.22,.2));const tool=new THREE.Group();R.handR.add(tool);tool.add(B(Cy(.025,.025,1.5,6),std(0x5a3a22),0,0,.2,PI/2),B(Bx(.05,.32,.12),std(0x9a9aa8,{metalness:.6}),0,.12,.95));
- const lamp=new THREE.Group();R.handL.add(lamp);lamp.position.y=-.15;lamp.add(B(Cy(.07,.08,.14,6),std(0x5a4a3a)),B(Sp(.045,6),emi(0xffd27a,1.4)));return parts(cmFinish(R,M,G),{kind:'staff'})};
+
+/* =====================================================================================================
+   v1.8 · FIVE MORE FOES OF THE AETHER, and MIREL and CORVANE as full champions
+   ===================================================================================================== */
+/* CENSUS WARD · the Legion's counters: pearl plate, a ledger-shield that tallies every blow it takes, and a marking spear */
+MK.censusward=()=>{const M=charMats({armor:0xe8e4f4,trim:PAL.gold,cloth:0x2a2a6a,glow:PAL.violet,hair:0x2a2030,skin:0xc89a78}),G=new THREE.Group(),R=humanoid(M,{tw:.56,hs:.34,sw:.34});
+ const helm=new THREE.Group();R.head.add(helm);helm.add(B(Bx(.42,.36,.42),M.armor,0,.22,0),B(Bx(.44,.08,.46),M.trim,0,.36,0),B(Bx(.3,.05,.04),M.glow,0,.2,.22));for(let i=0;i<5;i++)helm.add(B(Bx(.04,.18,.04),M.trim,0,.48+i*.02,-.12+i*.06,-.4+i*.15));
+ R.chest.add(B(Bx(.62,.5,.44),M.armor,0,.18,0),B(Bx(.64,.06,.46),M.trim,0,.4,0));for(let i=0;i<4;i++)R.chest.add(B(Bx(.05,.12,.02),M.glow,-.15+i*.1,.18,.23));
+ const shield=new THREE.Group();R.handL.add(shield);shield.position.set(0,.05,.12);shield.rotation.x=PI/2;shield.add(B(Bx(.7,.95,.08),std(0xf4efe0,{roughness:.6}),0,0,0),B(Bx(.74,.06,.1),M.trim,0,.47,0),B(Bx(.74,.06,.1),M.trim,0,-.47,0));
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!(r===3&&c>1))shield.add(B(Bx(.05,.16,.02),emi(PAL.violet,1.6),-.2+c*.13,.25-r*.2,.05));shield.add(B(Bx(.6,.03,.02),emi(PAL.orange,1.8),0,-.38,.05,0,0,.3));
+ const spear=new THREE.Group();R.handR.add(spear);spear.add(B(Cy(.03,.03,2.4,6),std(0x5a3a22),0,0,.2,PI/2),B(Co(.07,.4,4),M.trim,0,0,1.55,PI/2),B(Tr(.08,.02,4,10),emi(PAL.violet,1.6),0,0,1.28));
+ return parts(cmFinish(R,M,G),{kind:'spear',shield,weapon:spear})};
+/* QUILLWING ARCHER · scouts on four feather wings who loose quills that pin you where you stand */
+MK.quillarcher=()=>{const M=charMats({armor:0xf4f0ff,trim:PAL.gold,cloth:0x3a7ac8,glow:PAL.teal,hair:0xf0e0c0,skin:0xe0b090}),G=new THREE.Group(),R=humanoid(M,{tw:.46,hs:.33,sw:.29});
+ R.head.add(B(Bx(.4,.14,.4),M.hair,0,.36,-.02),B(Bx(.42,.06,.1),M.trim,0,.3,.18));for(const sx of[-1,1])R.head.add(B(Co(.03,.28,4),std(0xfff6e8),sx*.2,.36,-.05,-.6,0,sx*-.9));
+ R.chest.add(B(Bx(.5,.42,.36),M.armor,0,.14,0),B(Bx(.52,.05,.38),M.trim,0,.36,0));const wings=[];
+ for(const up of[0,1])for(const sx of[-1,1]){const w=new THREE.Group();w.position.set(sx*.16,.34-up*.26,-.22);R.chest.add(w);for(let i=0;i<4;i++){const f=feather((.62-i*.08)*(up?.75:1),i%2?0xf4ecff:0xfff6ee,PAL.gold);f.position.set(sx*i*.04,-i*.03,-i*.02);f.rotation.set(-.55-i*.06,0,sx*(-.55-i*.16)+(up?.9*sx:0));w.add(f)}wings.push(w)}
+ const bow=new THREE.Group();R.handL.add(bow);bow.position.set(0,.02,.02);bow.rotation.x=PI/2;const lim=std(0xd8c088,{roughness:.5}),gl=emi(PAL.teal,1.8);bow.add(B(Cy(.025,.025,.6,5),lim,0,.32,0,.3),B(Cy(.025,.025,.6,5),lim,0,-.32,0,-.3),B(Bx(.07,.2,.07),M.trim,0,0,0),B(Cy(.006,.006,1.3,3),gl,0,0,-.1));
+ const quiv=new THREE.Group();R.body.add(quiv);quiv.position.set(.18,.1,-.24);quiv.add(B(Cy(.08,.08,.6,6),std(0x5a3a22),0,0,0,.3));for(let i=0;i<4;i++)quiv.add(B(Cy(.008,.008,.3,3),emi(PAL.teal,1.4),(i-1.5)*.03,.38,0,.3));
+ tick(G,t=>{const c=clip(G),fl=c==='hover'||c==='shoot'||c==='hopback'?1:0;wings.forEach((w,i)=>{const sx=i%2?1:-1;w.rotation.y=sx*-(.15+Math.sin(t*(fl?14:2)+i)*(fl?.35:.06));w.rotation.z=sx*(fl?Math.sin(t*14+i)*.15:0)})});
+ return parts(cmFinish(R,M,G),{kind:'bow',wings2:wings,weapon:bow})};
+/* WEEPING MASK · a porcelain mask that someone wore to hide a fear; the fear is still inside it. It weeps light and screams */
+MK.weepingmask=()=>{const G=new THREE.Group(),por=std(0xf6f0ea,{roughness:.35}),sh=std(0x1a1028,{roughness:.9}),tear=emi(PAL.violet,2.2),or=emi(PAL.orange,2);const body=new THREE.Group();body.position.y=1.9;G.add(body);
+ const mask=new THREE.Group();body.add(mask);mask.add(B(Sp(.55,16,10),por,0,0,0),B(Bx(.5,.05,.06),std(0xd8c8b0),0,.32,.22,0,0,0));mask.children[0].scale.set(1,1.25,.45);
+ for(const sx of[-1,1]){mask.add(B(Bx(.18,.07,.06),sh,sx*.2,.1,.24,0,0,sx*.25));const tr=new THREE.Group();tr.position.set(sx*.2,.02,.25);mask.add(tr);for(let i=0;i<4;i++)tr.add(B(Bx(.035,.12,.02),tear,0,-i*.13,0))}
+ mask.add(B(Bx(.24,.05,.05),sh,0,-.28,.24),B(Bx(.05,.16,.02),or,0,.36,.25));
+ const veils=[];for(let i=0;i<9;i++){const v=new THREE.Group();const a=(i/8-.5)*PI*1.3;v.position.set(Math.sin(a)*.34,-.2,-Math.cos(a)*.12-.05);v.rotation.y=a*.5;body.add(v);const L=.7+((i*37)%5)*.08;v.add(B(Bx(.26,L,.025),veil(i%2?0x2a1a40:0x3a1a5a,.72,.25),0,-L/2,0));const tip=new THREE.Group();tip.position.y=-L;v.add(tip);tip.add(B(Bx(.2,.35,.02),veil(0x6a3aa8,.5,.6),0,-.17,0));v.userData.tip=tip;veils.push(v)}
+ body.add(halo(PAL.violet,1.6,0,0,-.2,.35));
+ tick(G,t=>{const c=clip(G);body.position.y=1.9+Math.sin(t*1.7)*.12;veils.forEach((v,i)=>{v.rotation.x=.18+Math.sin(t*2.1+i)*.2;v.rotation.z=Math.sin(t*1.6+i*1.3)*.16;v.userData.tip.rotation.x=Math.sin(t*2.6+i)*.4});mask.rotation.z=c==='howl'?Math.sin(t*30)*.08:Math.sin(t*.8)*.06;mask.scale.setScalar(c==='howl'?1.08:1)});
+ G.userData.noGround=true;return parts(G,{body,mask,veils,float:1})};
+/* PRISM WARDEN · a pearl-and-crystal construct around a turning prism heart; light that enters it leaves as three beams */
+MK.prismwarden=()=>{const G=new THREE.Group(),st=std(0xece6f4,{roughness:.7}),gd=goldM(),cr=new THREE.MeshPhysicalMaterial({color:PAL.aether,emissive:PAL.aether,emissiveIntensity:.8,roughness:.1,transmission:.3,transparent:true,opacity:.85,flatShading:true});
+ const vs=emi(PAL.violet,1.8),dk=std(0x3a2a5a,{roughness:.6});const body=new THREE.Group();body.position.y=2.2;G.add(body);body.add(B(Bx(1.6,1.4,1.1),st,0,0,0),B(Bx(1.7,.14,1.2),gd,0,.72,0),B(Bx(1.2,.5,.9),st,0,-.9,0),B(Bx(1.3,.1,.95),gd,0,-.62,0),B(Bx(.9,.9,.08),dk,0,.05,.56));for(const sx of[-1,1]){body.add(B(Bx(.05,1.2,.04),vs,sx*.55,0,.57),B(Bx(.05,.9,.04),vs,sx*.81,-.1,.3));const sh=crystal(.55,PAL.aether,sx>0?5:2);sh.position.set(sx*.85,.95,-.1);sh.rotation.z=sx*-.5;body.add(sh)}for(let i=0;i<3;i++){const c=crystal(.35+i*.1,PAL.violet,i+9);c.position.set(-.3+i*.3,.9,-.45);c.rotation.x=-.4;body.add(c)}
+ const heart=new THREE.Group();heart.position.set(0,.05,.62);body.add(heart);heart.add(B(Oc(.5),cr),B(Oc(.24),emi(0xffffff,2)),halo(PAL.violet,1.8,0,0,0,.7));const hr=new THREE.Mesh(new THREE.TorusGeometry(.62,.035,4,28),gd);heart.parent.add(hr);hr.position.copy(heart.position);
+ const head=new THREE.Group();head.position.y=1.05;body.add(head);head.add(B(Bx(.7,.55,.6),st),B(Bx(.74,.1,.64),gd,0,.3,0),B(Bx(.5,.08,.05),emi(PAL.violet,2),0,.02,.31));const hc=crystal(.45,PAL.aether,4);hc.position.y=.5;head.add(hc);
+ const LG=[],AR=[];for(const sx of[-1,1]){const l=new THREE.Group();l.position.set(sx*.45,-1.1,0);body.add(l);l.add(B(Bx(.5,1.1,.55),st,0,-.55,0),B(Bx(.6,.2,.7),gd,0,-1.05,.05));LG.push(l);
+  const a=new THREE.Group();a.position.set(sx*1,.45,0);body.add(a);a.add(B(Bx(.5,.5,.5),gd,0,0,0),B(Bx(.42,1.2,.42),st,0,-.75,0));const cl=crystal(.8,PAL.aether,sx>0?3:7);cl.position.y=-1.45;cl.rotation.x=PI;a.add(cl);AR.push(a)}
+ tick(G,t=>{const c=clip(G);heart.rotation.y=t*(c==='beam'?6:1.2);heart.rotation.x=t*.7;LG.forEach((l,i)=>l.rotation.x=c==='walk'?Math.sin(t*4+i*PI)*.35:0);
+  AR.forEach((a,i)=>a.rotation.x=c==='slam'?-Math.max(0,Math.sin(Math.min(1,(t%1.4)/1.4)*PI))*2.4:c==='beam'?-1.2:Math.sin(t*1.2+i)*.06)});
+ return parts(G,{body,heart,head,arms:AR,legs:LG,heavy:1})};
+/* ASH DRAKELING · a wingless young fire-drake from the Flaritivan's cinders: it scuttles, spits embers and charges */
+MK.ashdrake=()=>{const G=new THREE.Group(),bm=std(0x3a2a2a,{roughness:.55,metalness:.2}),bl=std(0x8a4a2a,{roughness:.6}),em=emi(PAL.orange,2.2),ey=emi(PAL.ember,2.6);
+ const body=new THREE.Group();body.position.y=.65;G.add(body);body.add(B(Bx(.7,.5,1.4),bm),B(Bx(.55,.18,1.2),bl,0,-.28,0));for(let i=0;i<5;i++)body.add(B(Co(.07,.24,4),em,0,.32,.5-i*.28,-.35));
+ const head=new THREE.Group();head.position.set(0,.22,.85);body.add(head);head.add(B(Bx(.42,.32,.5),bm),B(Bx(.32,.18,.4),bm,0,-.05,.38));const jaw=new THREE.Group();jaw.position.set(0,-.14,.1);head.add(jaw);jaw.add(B(Bx(.3,.08,.6),bl,0,0,.25));
+ for(const sx of[-1,1]){head.add(B(Bx(.08,.06,.04),ey,sx*.14,.06,.26),B(Co(.04,.26,4),std(PAL.gold,{metalness:.6}),sx*.14,.2,-.12,-1.1,0,sx*.3))}
+ const TL=[];let prev=body;for(let i=0;i<5;i++){const s=new THREE.Group();s.position.set(0,0,i?-.32:-.7);prev.add(s);s.add(B(Bx(.4-i*.06,.3-i*.04,.4),bm,0,0,-.15));s.add(B(Co(.05,.16,4),em,0,.2-i*.02,-.15,-.3));TL.push(s);prev=s}
+ const LG=[];for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]]){const l=new THREE.Group();l.position.set(sx*.38,-.1,sz*.45);body.add(l);l.add(B(Bx(.18,.55,.2),bm,0,-.25,0),B(Bx(.24,.08,.3),bl,0,-.52,.06));LG.push(l)}
+ const flame=new THREE.Group();flame.position.set(0,-.05,.62);head.add(flame);flame.add(B(Sp(.12,8),em),halo(PAL.orange,.8,0,0,0,.6));
+ tick(G,t=>{const c=clip(G),run=c==='lunge'||c==='walk';LG.forEach((l,i)=>l.rotation.x=Math.sin(t*(run?14:3)+(i===0||i===3?0:PI))*(run?.6:.08));TL.forEach((s,i)=>s.rotation.y=Math.sin(t*(run?8:2)-i*.6)*.25);
+  jaw.rotation.x=c==='breath'?.45+Math.sin(t*24)*.05:.05;flame.scale.setScalar(c==='breath'?1.6+Math.sin(t*30)*.3:.6+Math.sin(t*6)*.15);body.position.y=.65+(run?Math.abs(Math.sin(t*14))*.06:0)});
+ return parts(G,{body,head,jaw,tail:TL,legs:LG})};
+
+/* MIREL OF THE LOWFIELDS · champion: the lampwright of the left-behind. A wide hat, a patched travelling coat over a feather
+   mantle, and the Lowfield Lamp on a tall shepherd's staff: its warm light calms fear-masks and mends people */
+MK.mirel=()=>{const M=charMats({armor:0x7a6a4a,trim:0xc8913a,cloth:0x8a6a4a,glow:0xffb347,hair:0x6a4a2a,skin:0xd8a880}),G=new THREE.Group(),R=humanoid(M,{tw:.48,hs:.34,sw:.3});
+ const hat=new THREE.Group();R.head.add(hat);hat.add(B(Cy(.46,.46,.03,16),std(0xd8c088,{roughness:.9}),0,.4,0),B(Cy(.2,.25,.2,12),std(0xd8c088,{roughness:.9}),0,.5,0),B(Cy(.255,.255,.05,12),M.trim,0,.43,0));
+ const fe=feather(.45,0xfff6ee,PAL.ember);fe.position.set(.2,.5,-.05);fe.rotation.set(-.6,0,-.5);hat.add(fe);R.head.add(B(Bx(.4,.18,.06),M.hair,0,.18,-.2));
+ R.chest.add(B(Bx(.52,.44,.38),M.cloth,0,.16,0),B(Bx(.1,.46,.04),M.trim,.12,.16,.2),B(Bx(.18,.14,.04),std(0x5a6a7a),-.14,.24,.2));
+ const mantle=new THREE.Group();R.chest.add(mantle);mantle.position.set(0,.36,-.2);for(let i=0;i<9;i++){const f=feather(.5,i%2?0xfff6ee:0xf0d8b0,PAL.gold);f.position.set((i-4)*.06,0,-.02);f.rotation.set(-2.95,0,(i-4)*.07);mantle.add(f)}
+ const coat=new THREE.Group();R.body.add(coat);coat.add(B(Cy(.27,.4,.8,8),M.cloth,0,-.42,0),B(Bx(.2,.5,.05),std(0x6a5a3a),.18,-.5,.26,0,0,.1));
+ const staff=new THREE.Group();R.handR.add(staff);staff.add(B(Cy(.03,.035,2.1,6),std(0x5a3a22),0,0,.15,PI/2),B(Tr(.18,.03,4,12),std(0x5a3a22),0,.18,1.2,0,PI/2,0),B(Bx(.34,.04,.2),std(0x8a8a90,{metalness:.7,roughness:.35}),0,-.16,1.12,.2));
+ const lamp=new THREE.Group();lamp.position.set(0,0,1.25);staff.add(lamp);lamp.add(B(Bx(.22,.06,.22),M.trim,0,.14,0),B(Bx(.22,.06,.22),M.trim,0,-.14,0));for(const[x,z]of[[-1,-1],[1,-1],[-1,1],[1,1]])lamp.add(B(Bx(.025,.28,.025),M.trim,x*.1,0,z*.1));
+ const fl=B(Sp(.08,8),emi(0xffd27a,2.6));lamp.add(fl,halo(0xffb347,1.4,0,0,0,.9));
+ tick(G,t=>{fl.scale.setScalar(1+Math.sin(t*7)*.12+Math.sin(t*13)*.05);mantle.rotation.x=Math.sin(t*1.3)*.05});
+ return parts(cmFinish(R,M,G),{kind:'staff',weapon:staff,lamp})};
+/* CORVANE, THE TALLIED · champion: the Census captain who kept the count until he learned what it cost. Pearl-and-navy officer's
+   plate, a ledger-shield whose script he can rewrite, and a long marking spear */
+MK.corvane=()=>{const M=charMats({armor:0xdfe6f0,trim:0xc8913a,cloth:0x2a3a6a,glow:PAL.violet,hair:0x6a6a7a,skin:0xd0a080}),G=new THREE.Group(),R=humanoid(M,{tw:.54,hs:.35,sw:.33});
+ R.head.add(B(Bx(.38,.1,.36),M.hair,0,.4,0),B(Bx(.4,.08,.08),M.trim,0,.3,.16));for(const x of[-.08,.08])R.head.add(B(Tr(.05,.012,4,10),M.trim,x,.24,.18));
+ R.chest.add(B(Bx(.6,.48,.42),M.armor,0,.16,0),B(Bx(.62,.12,.46),M.trim,0,.42,0),B(Bx(.12,.2,.04),emi(PAL.violet,1.5),0,.16,.22));
+ for(const sx of[-1,1])R.chest.add(B(Bx(.24,.12,.3),M.trim,sx*.36,.46,0,0,0,sx*-.3));
+ const coat=new THREE.Group();R.body.add(coat);coat.add(B(Bx(.58,.9,.06),M.cloth,0,-.46,-.22,.1),B(Bx(.06,.9,.06),M.trim,0,-.46,-.25,.1));
+ const shield=new THREE.Group();R.handL.add(shield);shield.position.set(0,.05,.12);shield.rotation.x=PI/2;shield.add(B(Bx(.62,.82,.08),std(0x3a2418),0,0,0),B(Bx(.56,.76,.09),std(0xf2ead8),0,0,.01));
+ for(let i=0;i<7;i++)shield.add(B(Bx(.42,.012,.01),emi(i===6?PAL.orange:PAL.violet,1.4),0,.3-i*.09,.06));shield.add(B(Bx(.66,.05,.1),M.trim,0,.41,0),B(Bx(.66,.05,.1),M.trim,0,-.41,0));
+ const spear=new THREE.Group();R.handR.add(spear);spear.add(B(Cy(.028,.028,2.5,6),std(0x2a2a3a),0,0,.25,PI/2),B(Co(.07,.42,4),M.trim,0,0,1.65,PI/2),B(Bx(.22,.04,.02),emi(PAL.violet,1.6),0,0,1.38));
+ const qu=feather(.4,0xffffff,PAL.gold);qu.position.set(.18,-.1,.2);qu.rotation.x=1.2;R.body.add(qu);
+ return parts(cmFinish(R,M,G),{kind:'spear',shield,weapon:spear})};
 
 /* =====================================================================================================
    THE AETHER KIT · objects and set pieces

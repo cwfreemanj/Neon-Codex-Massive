@@ -1,4 +1,92 @@
-# Neon Codex Massive v1.7.6 — Nobody gets stuck under Book IV's platforms · Optimar's pillars stay reachable
+# Neon Codex Massive v1.8.0 — Book V · Rise of the Draco Warriors is in the game
+
+- **Book V, Chapters XXIX–XXXV, set in the Aether.** It opens when Book IV · Chapter VII is cleared, with its own section in the chapter menu.
+  - Every chapter is a run of floating isles over open cloud, joined by bridges of light.
+  - Each chapter has its own sky, palette and dressing. The Order's dragons fly circuits overhead.
+  - **Live hazards:**
+    - steps that breathe apart under you (XXIX);
+    - isles that sink as the count rises (XXX);
+    - gusts on the skiff and the ledges (XXX, XXXI);
+    - fire and frost floors in a checker you can read (XXXII);
+    - rifts that crack open (XXXIII);
+    - only the lit lines of a sentence are safe (XXXIV);
+    - fragments of the broken sky falling where you're heading (XXXV).
+  - **Two rooms ride on dragons of the Order:** the fight with Vasha is on Solvanyr's back, and the Crossing is on Thalveyn's. In Chapter XXX one room is a feather skiff's deck.
+  - Falls work as in Book IV: a quarter of your health, and you wake on the last safe ground.
+- **The Flaritivan Roost**, the Book V hub. It's at the top of Book V in the chapter menu.
+  - Five isles: the Roost, the Order's Isles, the Roost Spires, the Census Pier and the Lowfield Lookout.
+  - Brother Kindle, Ysmera, Vey, Kaedrin, Mirel and Corvane are there.
+  - Grauvoth, Solvanyr and Thalveyn rest on the isles.
+  - There's a portal to every chapter. Brother Kindle in Hub Town points the way.
+- **Twelve foes**, each with its own behaviour and its own workshop animations (hover, breath, dive, claw, slam, beam, howl, lunge…):
+  - **From the first Book V pack:**
+    - Featherwisp: flocks circle you and dazzle you;
+    - Wyvernling: dives and spits fire;
+    - Tally Seraph: marks you so every foe hits harder, and heals its allies;
+    - Fearling: splits in two when hit hard;
+    - Rift Brute: three masks to break, and it pulls Fearlings back in to heal;
+    - Ember Acolyte: fireballs and flame wards;
+    - Quill Sentinel: guards its spot; its core opens after a volley.
+  - **New in this version:**
+    - Census Ward: shield wall, and a marking thrust;
+    - Quillwing Archer: pinning quills, and hops back on its wings;
+    - Weeping Mask: a scream that slows you, and pools of slowing light;
+    - Prism Warden: split beams; its heart opens while it slams;
+    - Ash Drakeling: ember spit and a straight charge.
+- **Seven bosses, with the phases from the design:**
+  - **Pyrellion:** flame breath, a wing gust and ember rain.
+    - At 60% comes the Trial of Giving: carry the spark to the Flaritivan.
+    - At 25% it takes to the air, the egg hatches and Kaedrin transforms for free.
+  - **Tallyforge Prime:** grid counts, page storms and the Eye. Seraphs and Wards join, then the floor gives way.
+  - **Vasha, on Solvanyr's back:** rose fire, talon passes and a brood call. Hold block through the barrel rolls; at the end she's grounded.
+  - **The Unformed:** shards, pulses and an unmade floor.
+    - Then stand in the element it is taking to weaken it.
+    - At the end, fight in Grauvoth's stillness.
+  - **Dreadmire:** masks, rift slams and a whisper zone where you don't heal. In the Listen phase, calm each mask with E (Mirel's lamp).
+  - **Aurealavar Echo:** feather gales, the Prophecy Lance and fire from the glyphs. In the Answer phase, shield Mirel and Corvane through the storm instead of attacking.
+  - **Vorthaxis**, a raid boss that scales with the party:
+    - chaos breath, a shattered sky and a rift wing;
+    - in the Order phase, stand by a dragon for its gift (fire, light or stone);
+    - then the platforms are dragged away;
+    - at the last, everyone rises as a Draco Warrior (+30% damage, glide).
+  - **Dragons breathe from their own mouths.** The fire starts at the jaw, wherever the neck has carried it, and streams to the swept line on the ground. The same fix is in the workshop (Pyrellion's breath used to start at the platform's edge).
+- **Three new champions**, on keys 1–4, E and F with the basic combo, block and roll. Each joins you when their chapter is cleared, or can be bought for 1,500 ★. They work as AI allies and in multiplayer, and each has a training yard and emotes.
+  - **Kaedrin Vey, the Draco Warrior** (joins with XXIX).
+    - **Corinthian Form:**
+      - hold jump to hover on the sails; airborne hits deal +15%;
+      - abilities: Starline Step, Script Ward, Census of Light, Halo Lance;
+      - Ember Heart (F) spends the heat your hits stored.
+    - **Flaritivan Ascension (E)** turns him into the **Draco Form** for 20 s, with a new model and kit:
+      - fly with jump;
+      - abilities: Rising Talon, Drake Dive, Aether Blast, Aether Fireball and Flaritive Nova;
+      - a full Furnace empowers the next ability;
+      - Release (E) returns to Corinthian Form early.
+  - **Mirel of the Lowfields**, support and control (joins with XXXIII).
+    - **Lamplight:** you heal slowly, and fear foes near you are slowed and take 15% more.
+    - **Abilities:** Lantern Toss, Ask the Ground, Hearthsong, Unmask, Lowfield Harvest, and Everyone Came Looking.
+  - **Corvane, the Tallied**, a tank with a ledger-shield (joins with XXXIV).
+    - **Recount:** blocked hits tally up, and your next ability spends the tally.
+    - **Abilities:** Lance of Record (marks a foe), Ledger Wall (a real wall), Strike from the Rolls, Census Call, Rewrite the Count, and The Uncounted March.
+- **Book V emotes and lore.** There are 14 new emotes; some are earned by clearing chapters. Fourteen lore pages are on their own Book V shelf.
+- **Workshop:**
+  - five new foes, with their abilities and animations;
+  - Mirel and Corvane rebuilt as champions (hat, feather mantle, lamp-hoe; officer's plate, ledger-shield, marking spear, spectacles);
+  - a 🛡 **New champions** page with both full kits;
+  - new animation clips: a bow draw, a rallying call, a lantern ring and a shield wall of light;
+  - a "now in the game" summary on the Book V overview.
+  - Every model passes the ground check (with a side view) and the no-edges check.
+- **Fixes:**
+  - **Collapsing tiles no longer drop you back into the same hole.** This affected Book IV too: the last safe step could be right where the hole opened, so you could fall again and again.
+  - The fear bodies' shadow tendrils now reach the floor, so the Rift Brute and Dreadmire stand on the ground.
+- The server and the AI players know the three new champions.
+- **Tested:**
+  - all fourteen Book IV and V chapters walk through to the end;
+  - every Book V boss reaches its phases with no errors;
+  - every ability of the three champions lands, and Kaedrin's form swap, flight and timed return work;
+  - Book V edge falls: no stuck player;
+  - npm test is all green, with 114 grounded walkers, 157 enemies and 38 champions free of wireframes, and the story-roster regression.
+
+## v1.7.6 — Nobody gets stuck under Book IV's platforms · Optimar's pillars stay reachable
 
 - **Players can't get stranded under the platforms in Book IV.**
   - **The cause:** stepping off an edge could land you on the hidden structures under the decks and islands, 15–30 m down. You stayed alive, and the fall-recovery never fired, because it only looked for the true void.

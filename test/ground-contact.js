@@ -6,7 +6,7 @@
 const assert=require('node:assert/strict'),path=require('path'),client=require('./fixtures/real-client');
 const {run,context}=client({html:path.join(__dirname,'../../index.html')});context.assert=assert;
 const GAP=.15;
-const HOVER=['quietling'];   // wisp-like foes that drift above the floor on purpose
+const HOVER=['quietling','weepingmask'];   // wisp-like foes (and Book V's floating mask) that drift above the floor on purpose
 const out=run(`(()=>{localStorage.setItem('nca_heropicked','1');ensureHero();seedDefaults();ensureChapters();BLD.ensure();loadScene('mine-1',{});setMode('play');
  const kinds=Object.keys(EDEF).filter(k=>CATI[k]&&!EDEF[k].fly&&!EDEF[k].wall&&(ENEMY_ALIAS[k]||k)===k),res=[];
  for(const k of kinds){let e=null;try{e=spawnEnemy(k,0,0,'gc',null,{})}catch(x){res.push({k,err:String(x).slice(0,120)});continue}if(!e||!e.g){res.push({k,err:'no model'});continue}

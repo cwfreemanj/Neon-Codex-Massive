@@ -132,7 +132,7 @@ function safeEq(a, b) { try { const x = Buffer.from(String(a)), y = Buffer.from(
 function seeded(seed) { let h = 1779033703 ^ seed.length; for (let i = 0; i < seed.length; i++) { h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
 
 /* ---------------------------------------------------------------- game data */
-const HEROES = ['starr', 'aurealius', 'willow', 'akira', 'talos', 'dante', 'seraphine', 'vesper', 'brigid', 'fenn', 'leander', 'nyx', 'moros', 'alita', 'rhoka', 'isolde', 'cassian', 'maeve', 'rook', 'elara', 'lucia', 'luxio', 'convex', 'prime', 'lexa', 'ethon', 'velis', 'rennick', 'mirelle', 'aequa', 'kael', 'aerin', 'odalys', 'tavi', 'vellum'];
+const HEROES = ['starr', 'aurealius', 'willow', 'akira', 'talos', 'dante', 'seraphine', 'vesper', 'brigid', 'fenn', 'leander', 'nyx', 'moros', 'alita', 'rhoka', 'isolde', 'cassian', 'maeve', 'rook', 'elara', 'lucia', 'luxio', 'convex', 'prime', 'lexa', 'ethon', 'velis', 'rennick', 'mirelle', 'aequa', 'kael', 'aerin', 'odalys', 'tavi', 'vellum', 'kaedrin', 'mirel', 'corvane'];
 /* ---- premium content (Book II: The Rise of the Corinthians) ----
    ITEMS: what each real-money SKU unlocks (prices live in your Wix backend PACKS table, see README).
    COUPONS: comma list in env COUPON_CODES (default ALLOFTHEM) – unlocks every locked champion incl. the premium ones. */
