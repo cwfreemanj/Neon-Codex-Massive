@@ -4173,8 +4173,18 @@ Object.assign(CHI.ch2,{fx:{fireflies:1,dust:0,mist:1,leaves:1,snow:0,ash:0}});Ob
 Object.assign(CHI.ch4,{fx:{fireflies:0,dust:0,mist:1,leaves:0,snow:1,ash:0,runes:1}});Object.assign(CHI.ch5,{fx:{fireflies:0,dust:1,mist:1,leaves:0,snow:0,ash:0,runes:1,void:1}});
 Object.assign(CHI.ch6,{fx:{fireflies:0,dust:1,mist:0,leaves:0,snow:0,ash:1,smoke:1}});Object.assign(CHI.ch7,{fx:{fireflies:0,dust:0,mist:1,leaves:0,snow:0,ash:0,runes:1,void:1,embers:1}});
 const chStars=T=>60+45*(T-1),chXP=T=>160+140*(T-1);
-const chUnlocked=C=>C.n===1||(C.n===8&&((PROG.ch3&&PROG.ch3.done)||(PROG._cleared&&PROG._cleared.ch3)))||(PROG['ch'+(C.n-1)]&&PROG['ch'+(C.n-1)].done)||(PROG._cleared&&PROG._cleared['ch'+(C.n-1)])||(PROG[C.id]&&(PROG[C.id].i>0||PROG[C.id].done));
-const chStatus=C=>{const p=PROG[C.id];if(p&&p.done)return'done';if(!chUnlocked(C))return'locked';const q=DB.scenes[C.id]&&DB.scenes[C.id].quest;if(p&&p.i>0)return'prog';return'new'};
+/* v1.9.1: a chapter counts as cleared on ANY record of a clear (done flag, clear list, best difficulty clear, grade, Hard reward).
+   Replaying a chapter deletes its progress entry (and older versions and repairs could drop it too), which used to make cleared
+   chapters look NEW or 1/4 and could lock the next chapter, and with it the next book. chHeal() writes every such clear back. */
+const chCleared=id=>!!((PROG[id]&&PROG[id].done)||(PROG._cleared&&PROG._cleared[id])||(PROG._dcl&&PROG._dcl[id]>0)||(PROG._grades&&PROG._grades[id])||PROG['rwd_'+id+'_hard']);
+const chPrev=C=>C.n===1?null:C.n===8?'ch3':'ch'+(C.n-1);
+function chHeal(){try{if(typeof CHAPTERS==='undefined'||!CHAPTERS.length)return 0;if(typeof PROG._cleared!=='object'||!PROG._cleared)PROG._cleared={};let n=0;
+ for(const C of CHAPTERS)if(chCleared(C.id)&&!PROG._cleared[C.id]){PROG._cleared[C.id]=1;n++}
+ /* a chapter can only be reached once the one before it is cleared, so a clear (or progress) further on proves the earlier clears */
+ const RC=CHAPTERS.slice().sort((a,b)=>b.n-a.n);for(let pass=0;pass<6;pass++){let ch=0;for(const C of RC){const p=PROG[C.id];if(!(PROG._cleared[C.id]||(p&&p.i>0)))continue;const q=chPrev(C);if(q&&!PROG._cleared[q]){PROG._cleared[q]=1;n++;ch=1}}if(!ch)break}
+ return n}catch(e){return 0}}
+const chUnlocked=C=>C.n===1||(C.n===8&&chCleared('ch3'))||chCleared('ch'+(C.n-1))||(PROG[C.id]&&(PROG[C.id].i>0||PROG[C.id].done));
+const chStatus=C=>{const p=PROG[C.id];if(p&&p.done)return'done';if(chCleared(C.id)&&!(p&&p.i>0))return'done';if(!chUnlocked(C))return'locked';const q=DB.scenes[C.id]&&DB.scenes[C.id].quest;if(p&&p.i>0)return'prog';return'new'};
 const isChapterPortal=o=>S&&S.id==='hub'&&o&&o.d&&CHI[o.d.target];
 const kindTh=id=>{try{return THUMB.img[id]||(THUMB.img[id]=thumbMake(id))}catch(e){return''}};
 const bossName=k=>((EDEF[k]&&EDEF[k].name)||k).split(',')[0].toLowerCase().replace(/(^|[\s-])\w/g,m=>m.toUpperCase());
@@ -4184,9 +4194,9 @@ function openChapters(pre){const el=$('chsel');if(!el)return;if(!pre||!CHI[pre])
 function closeChapters(){const el=$('chsel');if(!el)return;el.classList.remove('on');document.body.classList.remove('chopen');window.__pause=CSPrev}
 function gradeStars(id){const g=typeof gradeOf==='function'?gradeOf(id):null;if(!g)return'';return' <span class="gs">'+'★'.repeat(g.stars)+'<span class="off">'+'★'.repeat(3-g.stars)+'</span></span>'}
 function skulls(T){return'<span class="sk">'+'☠'.repeat(T)+'</span><span class="sk off">'+'☠'.repeat(7-T)+'</span>'}
-function renderChapters(){const el=$('chsel'),sel=CHI[CSEL],lv=lvOf();
+function renderChapters(){if(chHeal())saveProg();const el=$('chsel'),sel=CHI[CSEL],lv=lvOf();
  const list=CHAPTERS.map(C=>{const st=chStatus(C),p=PROG[C.id]||{},tot=DB.scenes[C.id]&&DB.scenes[C.id].quest?DB.scenes[C.id].quest.steps.length:0;
-  return`<div class="cs-card ${st} ${C.id===CSEL?'on':''}" data-id="${C.id}" style="--ac:${C.accent}"><div class="cs-n">${ROMAN[C.n]}</div><div class="cs-i"><b>${esc(C.title)}</b><small>${esc(C.place)}</small><div class="cs-m">${skulls(C.tier)}${gradeStars(C.id)}${DIFF.badge(C.id)}</div></div><div class="cs-s">${st==='done'?'✓':st==='locked'?'🔒':st==='prog'?Math.min(p.i,tot)+'/'+tot:'NEW'}</div></div>`}).join('');
+  return`<div class="cs-card ${st} ${C.id===CSEL?'on':''}" data-id="${C.id}" style="--ac:${C.accent}"><div class="cs-n">${ROMAN[C.n]}</div><div class="cs-i"><b>${esc(C.title)}</b><small>${esc(C.place)}</small><div class="cs-m">${skulls(C.tier)}${gradeStars(C.id)}${DIFF.badge(C.id)}</div></div><div class="cs-s">${st==='done'?'✓':st==='locked'?'🔒':st==='prog'?(chCleared(C.id)?'✓ ':'')+Math.min(p.i,tot)+'/'+tot:'NEW'}</div></div>`}).join('');
  const C=sel,st=chStatus(C),sc=DB.scenes[C.id],Q=sc&&sc.quest,p=PROG[C.id]||{},T=C.tier;
  const bk=C.boss,thumbs=(C.pool||[]).slice(0,14).map(k=>`<div class="cs-e" title="${esc((HUB.NE[k]&&HUB.NE[k].n)||k)}"><img src="${kindTh(k)}"><span>${esc((HUB.NE[k]&&HUB.NE[k].n)||k)}</span></div>`).join('');
  const steps=(Q?Q.steps:[]).map((s,i)=>`<li class="${(p.i>i||p.done)?'dn':''}">${esc(s.text)}</li>`).join('');
@@ -20787,6 +20797,205 @@ if(NV){
   corvane:['Drill Rush|Void','Thunder Drum|Void','Bass Cathedral|Void','Revive Beacon|Solar','Doom Mark|Blood']};
 }
 window.NV_TEST={wardE:(...a)=>wardE(...a)};
+
+/* ---- g17_novaall.js ---- */
+/* =====================================================================================================
+   NOVA VFX · every book (v1.9.1). Every champion ability, every enemy attack and every boss move in Books I–V
+   now plays a Nova Orbit effect.
+   · Champions: each ability's effect plays the moment the ability lands (its first event). An ability judged too plain
+     (it had almost no effect of its own: a lone ring, a few puffs, or nothing) is marked ! and gets its Nova effect at
+     full strength; the rest get a Nova accent layered on what was already there.
+   · Enemies: each attack plays its effect when the enemy enters that attack (a swing, a dash, a cast, a slam).
+   · Bosses: each scripted move plays its effect when it fires.
+   · Ground strikes and explosions from anyone land with a Nova impact in their own colour.
+   Budgets keep it readable: an enemy plays at most one effect a second, all enemies together a few a second,
+   and the same spot is never hit by two impacts at once.
+   ===================================================================================================== */
+if(NV){
+/* ---------------------------------------------------------------- champions
+   'Effect|Palette|where|size|options'   where: g ground under you · c at your chest · o over your head · a aura that follows you
+   f in front, along your facing · f2 burst just in front · b trail behind a dash · t on your target · tc over your target
+   p on the aimed spot · pf on the ground just ahead · G laid flat on the ground under you.   options: L=life (s), d=distance */
+const NVAB={
+ /* Book I */
+ 'starr.power':'Radiant Mantle|Sun|a|.8|L3','starr.spell':'Thunder Drum|Sun|g|1.4','starr.cast':'Life Pulse|Mint|o|.5','starr.bcry':'Bass Cathedral|Ember|g|1.1','starr.slide':'Spiral Dash|Sun|f|.9','starr.kick':'Crown Break|Sun|f2|.6',
+ 'aurealius.meteor':'Meteor Dive|Ember|p|1.3','aurealius.nova':'Quasar Bloom|Iris|g|1.5','aurealius.heal':'Life Pulse|Mint|o|.55','aurealius.barrage':'Star Swarm|Iris|f|1','aurealius.lightning':'!Thunder Fork|Aurora|t|1.1','aurealius.lance':'Helix Drive|Iris|f|1|d3','aurealius.ward':'Aegis|Iris|a|.85|L4',
+ 'willow.volley':'Star Swarm|Mint|f|1','willow.pierce':'Solar Comet|Venom|f|1','willow.explosive':'Firework Bloom|Ember|t|.9','willow.rain':'Falling Rain|Mint|p|1.4','willow.kick':'!Crown Break|Mint|f2|.6','willow.punch':'!Crown Break|Mint|f2|.5','willow.disengage':'Blink Echo|Mint|b|.8',
+ 'akira.knee':'Spiral Dash|Blood|f|.8','akira.whirl':'Ember Cyclone|Blood|a|.85|L1.2','akira.leapk':'Meteor Dive|Void|g|1.1','akira.rush':'Triple Rend|Blood|f|1','akira.fkick':'Drill Rush|Blood|f|.9|L1','akira.push':'!Crown Break|Sun|f2|.8','akira.esq':'Blink Echo|Pearl|b|.8',
+ 'talos.hbreak':'Ground Split|Solar|pf|1.3','talos.smash':'Meteor Dive|Solar|g|1.4','talos.cry':'Bass Cathedral|Ember|g|1.1','talos.quake':'Fault Line|Solar|g|1.4','talos.boot':'Crown Break|Solar|f2|.7',
+ 'dante.bash':'Crown Break|Solar|f2|.7','dante.rend':'Crescent Sweep|Solar|c|1.4','dante.smite':'Sun Covenant|Solar|G|1.4|L2','dante.light':'Seraph Halo|Solar|g|1|L2','dante.aegis':'Aegis|Solar|a|.9|L4','dante.dkick':'Crown Break|Solar|f2|.6',
+ /* Book II */
+ 'seraphine.mend':'Life Pulse|Pearl|o|.55','seraphine.smite':'Prism Detonation|Solar|t|.9','seraphine.chain':'Soul Link|Solar|tc|.8|L2','seraphine.sanct':'Lotus Awakening|Pearl|g|1.3|L3|o.5','seraphine.halo':'Seraph Halo|Pearl|a|.8|L3','seraphine.bash':'Crown Break|Pearl|f2|.6',
+ 'vesper.step':'Blink Echo|Void|b|.9','vesper.smoke':'Toxic Fumes|Void|g|1.1|L2.5','vesper.fan':'Star Swarm|Void|f|1','vesper.venom':'Toxic Fumes|Venom|a|.55|L2','vesper.vanish':'Warp Jump|Void|c|.9','vesper.blossom':'Blossom Burst|Rose|g|1.3',
+ 'brigid.turret':'!Clockwork Heart|Solar|pf|.7|L2.5','brigid.mine':'!Shard Mine|Aurora|pf|.8','brigid.overclock':'Pulse Reactor|Solar|a|.7|L2.5','brigid.scatter':'Ricochet|Solar|f|.9','brigid.drone':'Drone Swarm|Aurora|a|.7|L3','brigid.gren':'Prism Detonation|Ember|p|1',
+ 'fenn.call':'Summoning Pool|Mint|pf|1|L2','fenn.pounce':'Spiral Dash|Mint|t|.9','fenn.howl':'Bass Cathedral|Mint|g|1.1','fenn.snare':'Thorn Guard|Venom|t|.7|L2','fenn.link':'Soul Link|Mint|c|.8|L2',
+ 'leander.impale':'Helix Drive|Solar|f|1|d2.6','leander.vault':'Meteor Dive|Solar|g|1.1','leander.guard':'Ember Cyclone|Solar|a|.8|L1.5','leander.jav':'Solar Comet|Solar|f|1','leander.rally':'Bass Cathedral|Solar|g|1.1','leander.sun':'Solar Flare|Sun|pf|1.1',
+ 'nyx.well':'Gravity Implosion|Void|p|1.3','nyx.blink':'Wormhole Dive|Void|c|.7|L1.2','nyx.lance':'Helix Drive|Void|f|1|d3','nyx.entropy':'Event Horizon|Void|p|1|L2.5','nyx.phase':'Warp Jump|Dream|c|.9',
+ 'moros.warrior':'!Summoning Pool|Void|pf|1|L2','moros.archer':'!Summoning Pool|Mint|pf|1|L2','moros.command':'!Nebula Eye|Void|o|.45|L1.8','moros.vigor':'Radiant Mantle|Blood|a|.8|L3','moros.wraiths':'Ghost Jelly|Void|g|1.1|L2.5','moros.pact':'Soul Link|Blood|c|.8|L2','moros.colossus':'Summoning Pool|Void|pf|1.6|L2.5',
+ 'alita.kbarrage':'Star Swarm|Pearl|f|1','alita.smokeb':'Toxic Fumes|Pearl|p|1.1|L2.5','alita.freezeb':'Frost Prison|Aurora|p|1','alita.fireb':'Magma Caldera|Ember|p|1|L2.5','alita.slip':'Blink Echo|Aurora|b|.8','alita.flipv':'Star Swarm|Pearl|f|.9',
+ 'rhoka.grab':'!Crown Break|Ember|f2|.8','rhoka.suplex':'!Thunder Drum|Ember|g|1.2','rhoka.hurl':'!Solar Comet|Ember|f|1','rhoka.cline':'Spiral Dash|Ember|f|1','rhoka.elbow':'Meteor Dive|Ember|g|1.1','rhoka.flop':'Thunder Drum|Ember|g|1.5',
+ 'isolde.spike':'Ice Spire|Aurora|t|.9','isolde.wall':'!Ice Spire|Pearl|pf|1.3','isolde.nova':'Crystal Blizzard|Aurora|g|1.3|L2','isolde.shatter':'!Obsidian Shatter|Aurora|t|1','isolde.bliz':'Crystal Blizzard|Pearl|p|1.5|L3','isolde.farmor':'Winter Crown|Aurora|a|.8|L2.4',
+ 'cassian.valor':'Bass Cathedral|Solar|g|1.1','cassian.wardS':'Seraph Halo|Aurora|g|1|L2','cassian.hasteS':'Ribbon Waltz|Mint|a|.8|L2.5','cassian.cresc':'Thunder Drum|Dream|g|1.3','cassian.lunge':'Spiral Dash|Dream|f|.9','cassian.disso':'Pulse Reactor|Rose|g|1|L2',
+ 'maeve.shift':'!Monarch|Mint|c|.8|L2','maeve.mA':'Ivy Ascent|Venom|t|1','maeve.mB':'Dandelion Wish|Mint|g|1.1','maeve.mC':'Thorn Guard|Venom|g|.8|L1.6','maeve.mE':'!Petal Storm|Mint|c|1.6|L1.6','maeve.mD':'Spirit Tree|Mint|g|1|L3',
+ 'rook.reload':'!Clockwork Heart|Solar|c|.45|L1.2','rook.rico':'Ricochet|Solar|f|.9','rook.fan':'Star Swarm|Ember|f|1','rook.qdraw':'Blink Echo|Solar|b|.8','rook.dead':'!Doom Mark|Blood|tc|.45|L1.6','rook.dyn':'Firework Bloom|Ember|p|1',
+ 'elara.rewind':'Infinity Loop|Iris|a|.7|L2','elara.bubble':'Hourglass Seal|Iris|p|1.1|L3','elara.haste':'Ribbon Waltz|Aurora|a|.8|L2.5','elara.echo':'Mirror Well|Iris|c|.8|L2','elara.tstop':'Hourglass Seal|Pearl|g|1.6|L3','elara.accel':'Spiral Dash|Aurora|f|.9',
+ 'lucia.wings':'Seraph Halo|Solar|a|.8|L3','lucia.dive':'Meteor Dive|Solar|g|1.2','lucia.judg':'Sun Covenant|Sun|G|1.6|L2.5','lucia.mend':'Life Pulse|Solar|o|.55','lucia.feath':'Star Swarm|Pearl|g|1.1','lucia.sanct':'Lotus Awakening|Solar|g|1.3|L3|o.5',
+ 'luxio.wings':'Phoenix Heart|Ember|a|.7|L2.5','luxio.dive':'Meteor Dive|Ember|g|1.3','luxio.cleave':'Crescent Sweep|Ember|c|1.4','luxio.rain':'Cinderfall|Ember|p|1.5','luxio.brand':'!Doom Mark|Ember|tc|.45|L2','luxio.cata':'Magma Caldera|Ember|g|1.6|L2.5',
+ 'convex.pgate':'Chain Portal|Aurora|pf|.9|L2.5','convex.phase':'Warp Jump|Aurora|c|.9','convex.vbar':'Star Swarm|Void|c|1.1','convex.rift':'Rift Zipper|Void|p|1.1','convex.kunai':'Frost Needle|Aurora|f|.9','convex.ult':'Wormhole Dive|Void|p|1.5|L2.5',
+ 'prime.stars':'Binary Suns|Solar|p|1.1|L2','prime.wings':'Seraph Halo|Solar|a|.85|L3','prime.lance':'Helix Drive|Solar|f|1.1|d3','prime.nova':'Quasar Bloom|Solar|g|1.6','prime.aegis':'Aegis|Solar|a|.95|L4','prime.gen':'Spectrum Finale|Solar|g|1.8',
+ /* Book III */
+ 'lexa.bind':'Soul Link|Iris|tc|.8|L2','lexa.ward':'Hex Cage|Iris|a|.8|L3','lexa.matrix':'Triangle Cascade|Mint|g|1.1|L2.5','lexa.revise':'Infinity Loop|Iris|c|.8|L2','lexa.beacon':'!Revive Beacon|Iris|pf|1.1','lexa.amend':'Runic Stair|Iris|g|1.4|L2.5',
+ 'ethon.thrust':'!Helix Drive|Pearl|f|1|d2.6','ethon.lantern':'Firefly Lantern|Solar|pf|1|L3','ethon.counter':'Mirror Well|Pearl|c|.8|L1.6','ethon.step':'Blink Echo|Pearl|b|.8','ethon.record':'Scan Lattice|Pearl|t|.9|L2','ethon.testament':'Sun Covenant|Pearl|G|1.5|L2.5',
+ 'velis.plain':'!Bass Cathedral|Aurora|f2|.8','velis.harbor':'Aegis|Aurora|g|1.1|L3','velis.peal':'Thunder Drum|Aurora|g|1.3','velis.hear':'!Nebula Eye|Aurora|o|.45|L1.8','velis.line':'Prism Split|Aurora|f|1','velis.unmuted':'Bass Cathedral|Aurora|g|1.6|L2.5',
+ 'rennick.hook':'!Drill Rush|Solar|f|.9|L1','rennick.plank':'!Runic Stair|Solar|pf|1|L2.5','rennick.rivet':'Shard Mine|Solar|pf|.9','rennick.tow':'Soul Link|Solar|tc|.8|L1.8','rennick.keel':'Ember Cyclone|Solar|a|.85|L1.2','rennick.span':'Runic Stair|Solar|g|1.5|L3',
+ 'mirelle.cross':'Teleport Column|Dream|g|.9','mirelle.line':'Rift Zipper|Dream|pf|1','mirelle.turn':'Spiral Dash|Dream|f|.9','mirelle.kept':'!Hourglass Seal|Dream|a|.55|L2','mirelle.door':'Cathedral Gate|Dream|pf|.8|L2','mirelle.passage':'Wormhole Dive|Dream|g|1|L2',
+ 'aequa.sow':'!Dandelion Wish|Venom|p|1.2','aequa.prune':'!Scissor Arc|Venom|f2|.7','aequa.tend':'Spirit Tree|Mint|g|1|L3','aequa.root':'!Ivy Ascent|Venom|t|1','aequa.even':'!Lotus Awakening|Mint|g|1.2|L2.5|o.6','aequa.harvest':'Mana Harvest|Venom|g|1.2',
+ /* Book IV */
+ 'kael.long':'Solar Comet|Sun|f|1','kael.stake':'Firefly Lantern|Sun|p|.9|L2.5','kael.volley':'Star Swarm|Sun|f|1','kael.vault':'Meteor Dive|Sun|g|1.1','kael.recall':'!Teleport Column|Sun|g|1','kael.watch':'Radiant Mantle|Sun|a|.85|L3',
+ 'aerin.updraft':'Helix Drive|Aurora|f|1|d2.6','aerin.tailwind':'Ribbon Waltz|Aurora|c|1|L1.5','aerin.pinion':'Star Swarm|Aurora|f|1','aerin.thermal':'Sand Devil|Aurora|p|1.1|L2.5','aerin.gyre':'Spiral Dash|Aurora|g|1','aerin.banner':'Aurora Curtain|Aurora|g|1.2|L3',
+ 'odalys.broadside':'Pulsar Jets|Solar|pf|.9|L1.6','odalys.puffin':'!Monarch|Pearl|t|.8|L1.6','odalys.chain':'Ricochet|Solar|f|.9','odalys.smoke':'Toxic Fumes|Pearl|g|1.1|L2.5','odalys.grapple':'Drill Rush|Pearl|f|.9|L1','odalys.gull':'Firefly Lantern|Solar|pf|1|L3',
+ 'tavi.hook':'!Crescent Sweep|Venom|c|1.1','tavi.sling':'Solar Comet|Venom|f|.9','tavi.reaper':'Ember Cyclone|Venom|a|.9|L1.2','tavi.snare':'Ivy Ascent|Venom|t|1','tavi.burrow':'Ground Split|Venom|g|1.1','tavi.stand':'Stone Leviathan|Venom|g|1.2',
+ 'vellum.frieze':'Prism Split|Pearl|f|1','vellum.note':'!Star Key|Pearl|t|.8','vellum.chapter':'Life Pulse|Pearl|o|.55','vellum.page':'Ribbon Waltz|Pearl|c|.9|L1.5','vellum.ward':'!Hex Cage|Pearl|a|.8|L3','vellum.unwind':'Data Tornado|Pearl|g|1.2|L2.5'
+};
+NV.AB=NVAB;
+const nvSpec=str=>{const plain=str[0]==='!';const p=(plain?str.slice(1):str).split('|');const o={name:p[0],pal:p[1],mode:p[2],s:+p[3]||1,plain};for(const q of p.slice(4)){if(q[0]==='L')o.L=+q.slice(1);if(q[0]==='d')o.d=+q.slice(1);if(q[0]==='o')o.op=+q.slice(1)}return o};
+function nvHeroFx(str){const S=nvSpec(str),f=P.face,fx=Math.sin(f),fz=Math.cos(f),s=S.s,o={pal:S.pal,s,prio:S.plain?1:0};
+ if(!S.plain)o.op=s>=2.2?.55:s>=1.4?.68:.8;if(S.op)o.op=S.op;
+ const L=S.L;if(L){o.loop=true;o.life=L}
+ const tgt=()=>{let t=null;try{t=aimTarget(16)}catch(e){}return t};
+ switch(S.mode){
+  case'g':Object.assign(o,nvAt(P.x,P.z),{ground:true});break;
+  case'G':Object.assign(o,nvAt(P.x,P.z,.15),{rx:-PI/2});break;
+  case'c':Object.assign(o,{x:P.x,y:P.y+1.15,z:P.z,yaw:f});break;
+  case'o':Object.assign(o,{face:'cam',follow:()=>!P.dead&&{x:P.x,y:P.y+3,z:P.z}});break;
+  case'a':Object.assign(o,{loop:true,life:L||2.5,follow:()=>!P.dead&&{x:P.x,y:P.y+1.1,z:P.z}});break;
+  case'f':{const d=S.d||2.2;Object.assign(o,{x:P.x+fx*d*s,y:P.y+1.15,z:P.z+fz*d*s,yaw:nvFace(f)});break}
+  case'f2':Object.assign(o,{x:P.x+fx*1.4,y:P.y+1.1,z:P.z+fz*1.4,yaw:f});break;
+  case'b':Object.assign(o,{x:P.x,y:P.y+1.1,z:P.z,yaw:nvFace(f)+PI});break;
+  case't':{const t=tgt();const x=t?t.x:P.x+fx*6,z=t?t.z:P.z+fz*6;Object.assign(o,nvAt(x,z),{ground:true});break}
+  case'tc':{const t=tgt();if(t)Object.assign(o,{face:'cam',follow:()=>!t.dead&&{x:t.x,y:t.y+(t.hop||0)+(t.h||2)+.9,z:t.z}});else Object.assign(o,{face:'cam',x:P.x+fx*6,y:P.y+2.4,z:P.z+fz*6});break}
+  case'p':{let q=null;try{q=aimGround(14,7)}catch(e){}if(!q)q={x:P.x+fx*7,z:P.z+fz*7};Object.assign(o,nvAt(q.x,q.z),{ground:true});break}
+  case'pf':Object.assign(o,nvAt(P.x+fx*2.6,P.z+fz*2.6),{ground:true,yaw:f});break}
+ return nv(S.name,o)}
+NV.heroFx=nvHeroFx;
+/* the effect plays when the ability lands: on its first event, or at once if it has none */
+{const _ba=beginAct;beginAct=function(def,isAtk){const r=_ba.apply(this,arguments);
+  try{if(!isAtk&&def&&P.act&&P.act.def===def&&typeof Hero!=='undefined'){const K=KIT(),ab=K&&K.ab&&K.ab.includes(def)?def:null;const sp=ab&&NVAB[Hero.key+'.'+ab.id];
+   if(sp){const evs=P.act.ev.slice().sort((a,b)=>a.u-b.u);const ev=evs[0];if(ev&&!ev.done){const f0=ev.fn;let did=0;ev.fn=function(){const q=f0.apply(this,arguments);if(!did){did=1;try{nvHeroFx(sp)}catch(e){}}return q}}else nvHeroFx(sp)}}}catch(e){}
+  return r};window.beginAct=beginAct}
+/* warm the current hero's effects when a scene starts */
+{const _bp=beginPlay;beginPlay=function(){const r=_bp.apply(this,arguments);try{const k=Hero.key;const L=[];for(const id in NVAB)if(id.startsWith(k+'.')){const S=nvSpec(NVAB[id]);L.push(S.name+'|'+S.pal)}if(NV.nvWarm)NV.nvWarm(L)}catch(e){}return r}}
+
+/* ---------------------------------------------------------------- enemies
+   'Effect|Palette|where|size|options'   palette * = the enemy's own colour.
+   where: E at its chest · Eg under it · Ed along its facing, travelling with it · Ef2 burst in front of it · Efg on the ground in front
+   Ea an aura that follows it · Eo over its head · Po over your head (it has marked you) · P under you */
+const NVEN={
+ 'melee:rec':'Crescent Sweep|*|Ef2|.55','charger:rec':'Crescent Sweep|*|Ef2|.6','charger:tele':'Spiral Dash|*|Ed|.6|L.6','b3oath:rec':'Crescent Sweep|*|Ef2|.7','b3mend:rec':'Crescent Sweep|*|Ef2|.6','b3absolve:rec':'Crescent Sweep|Pearl|Ef2|.6',
+ 'melee:wind>':'Crescent Sweep|*|Ef2|.55','sniper:aim':'Doom Mark|Blood|Po|.3|L1.2','spitter:aim>':'Toxic Fumes|*|Ef2|.4','b4skiff:aim':'Scan Lattice|*|P|.6|L1','b4gear:air>':'Thunder Drum|Solar|Eg|.5','fast:dash':'Blink Echo|*|Ed|.6|L.6','jumper:rec':'Thunder Drum|*|Eg|.6','charger:charge':'Drill Rush|*|Ed|.7|L1',
+ 'hexer:cast':'Summoning Pool|*|Eg|.55|L1.2','summoner:raise':'Summoning Pool|Void|Eg|.9|L2','mender:heal':'Life Pulse|Mint|Eo|.4','bomber:fuse':'Pulse Reactor|Ember|Ea|.5|L1.5',
+ 'b3oath:chain':'Soul Link|*|Ed|.7|L1.2','b3mirror:bash':'Crown Break|Pearl|Ef2|.6','b3mirror:lunge':'Spiral Dash|Pearl|Ed|.7','b3mirror:guard':'Aegis|Pearl|Ea|.5|L1.5',
+ 'b3whisper:fade':'Warp Jump|Void|E|.6','b3whisper:strike':'Scissor Arc|Void|Ef2|.6','b3verdict:vrec':'Thunder Drum|Solar|Efg|.8','b3verdict:verdict':'Doom Mark|Blood|Po|.35|L2',
+ 'b3swoop:flare':'Crown Break|Pearl|E|.8','b3swoop:swoop':'Blink Echo|Pearl|Ed|.7','b3mend:mend':'Life Pulse|Mint|Eo|.4','b3mend:broken':'Obsidian Shatter|*|E|.7',
+ 'b3hush:hcast':'Hourglass Seal|Iris|Eg|.6|L2','b3burrow:sink':'Ground Split|Venom|Eg|.6','b3burrow:erupt':'Ivy Ascent|Venom|Eg|.8','b3burrow:root':'Thorn Guard|Venom|P|.5|L1.5',
+ 'b3cling:cling':'Hex Cage|Void|Pa|.5|L1.5','b3smith:build':'Clockwork Heart|Solar|Eg|.6|L2','b3absolve:absolve':'Seraph Halo|Pearl|Eg|.7|L1.5','b3spin:spin':'Ember Cyclone|*|Ea|.7|L1.5',
+ 'b3rook:rdash':'Drill Rush|*|Ed|.8|L.8','b3rook:judge':'Crown Break|Solar|E|.8','b3sweep:sweep':'Crescent Sweep|*|Ef2|.9','b3shard:rec':'Crescent Sweep|*|Ef2|.45',
+ 'b4dive:dive':'Spiral Dash|*|Ed|.7|L.8','b4legion:bash':'Crown Break|Solar|Ef2|.55','b4legion:rec':'Crescent Sweep|Solar|Ef2|.55','b4signifer:cast':'Seraph Halo|Solar|Eg|.7|L1.2','b4mason:raise':'Seismic Steps|Solar|Eg|.8',
+ 'b4skiff:fire':'Solar Comet|*|Ed|.6|L.8','b4fleet:gone':'Warp Jump|Pearl|E|.6','b4fleet:claw':'Triple Rend|Pearl|Ed|.5','b4gear:fling':'Spiral Dash|Solar|Ed|.5','b4cherub:drop':'Meteor Dive|Solar|Eg|.6',
+ 'b4corsair:flurry':'Triple Rend|*|Ed|.6','b4corsair:swing':'Crescent Sweep|*|Ef2|.6','b4brute:steam':'Toxic Fumes|Pearl|Eg|.6|L1.5','b4brute:charge':'Drill Rush|*|Ed|.8|L1',
+ 'b4spider:burst':'Shard Mine|*|Eg|.6','b4levy:levy':'Mana Harvest|Solar|P|.6','b4falx:reap':'Crescent Sweep|Venom|Ef2|.8','b4falx:hook':'Scissor Arc|Venom|Ef2|.5','b4seer:cast':'Nebula Eye|*|Eo|.35|L1.2',
+ 'b4echo:thrust':'Helix Drive|Solar|Ed|.5|L.6','b4echo:mend':'Life Pulse|Mint|Eo|.4','b4sentinel:sweep':'Crescent Sweep|Solar|Ef2|1','b4sentinel:bgone':'Warp Jump|Solar|E|.7','b4sentinel:gust':'Sand Devil|Pearl|Eg|.7|L1.2',
+ 'b5wisp:dart':'Blink Echo|Pearl|Ed|.45','b5wyvern:dive':'Spiral Dash|Ember|Ed|.7','b5fear:lunge':'Spiral Dash|Void|Ed|.6','b5fear:claw':'Triple Rend|Void|Ed|.5','b5brute:pull':'Gravity Implosion|Void|Ef2|.6',
+ 'b5acolyte:cast':'Summoning Pool|Ember|Eg|.55|L1.2','b5sentinel:volley':'Star Swarm|Solar|Ed|.6|L.8','b5ward:thrust':'Helix Drive|Void|Ed|.6|L.6','b5archer:hop':'Blink Echo|Solar|E|.5',
+ 'b5mask:weep':'Falling Rain|Void|Eg|.6|L1.5','b5prism:slam':'Prism Detonation|Iris|Efg|.8','b5drake:charge':'Drill Rush|Ember|Ed|.7|L1'
+};
+NV.EN=NVEN;
+const eCol=e=>{const D=(typeof EDEF!=='undefined'&&EDEF[e.kind])||{};return D.hc!==undefined?D.hc:(typeof e.hc==='number'&&e.hc>1?e.hc:0xb054ff)};
+let enBudget=4;onTick(dt=>{enBudget=Math.min(4,enBudget+dt*3)});
+function nvEnemyFx(e,str){const S=nvSpec(str),f=e.f||0,k=Math.max(.6,Math.min(2,(e.h||2)/2)),s=S.s*k,y=e.y+(e.hop||0);
+ const o={pal:S.pal==='*'?nvPal(eCol(e)):S.pal,s,prio:0,op:.8};if(S.L){o.loop=true;o.life=S.L}
+ const alive=()=>!e.dead&&ENEM.includes(e);
+ switch(S.mode){
+  case'E':Object.assign(o,{x:e.x,y:y+(e.h||2)*.55,z:e.z,yaw:f});break;
+  case'Eg':Object.assign(o,nvAt(e.x,e.z),{ground:true});break;
+  case'Ed':Object.assign(o,{yaw:nvFace(f),follow:()=>alive()&&{x:e.x+Math.sin(e.f)*s,y:e.y+(e.hop||0)+(e.h||2)*.5,z:e.z+Math.cos(e.f)*s,yaw:nvFace(e.f)}});if(!S.L)o.life=Math.min(1,o.life||1);break;
+  case'Ef2':Object.assign(o,{x:e.x+Math.sin(f)*(e.r+.9),y:y+(e.h||2)*.5,z:e.z+Math.cos(f)*(e.r+.9),yaw:f});break;
+  case'Efg':{const d=e.r+1.4;Object.assign(o,nvAt(e.x+Math.sin(f)*d,e.z+Math.cos(f)*d),{ground:true});break}
+  case'Ea':Object.assign(o,{loop:true,life:S.L||1.5,follow:()=>alive()&&{x:e.x,y:e.y+(e.hop||0)+(e.h||2)*.5,z:e.z}});break;
+  case'Eo':Object.assign(o,{face:'cam',follow:()=>alive()&&{x:e.x,y:e.y+(e.hop||0)+(e.h||2)+.8,z:e.z}});break;
+  case'Po':Object.assign(o,{face:'cam',s:S.s,prio:1,follow:()=>!P.dead&&{x:P.x,y:P.y+3,z:P.z}});break;
+  case'Pa':Object.assign(o,{s:S.s,follow:()=>!P.dead&&{x:P.x,y:P.y+1.1,z:P.z}});break;
+  case'P':Object.assign(o,nvAt(P.x,P.z),{ground:true,s:S.s});break}
+ return nv(S.name,o)}
+NV.enemyFx=nvEnemyFx;
+/* every enemy shot leaves the muzzle with a needle of light in the shot's colour (projectiles themselves are unchanged) */
+{const _ep=eproj;eproj=function(e,o){const r=_ep.apply(this,arguments);try{if(playOn&&e&&!e.boss&&!e.dead&&TIME>=(e.nvP||0)&&enBudget>=1&&Math.hypot(e.x-P.x,e.z-P.z)<40){e.nvP=TIME+1.2;enBudget-=1;
+  const f=FACE(TX-e.x,TZ-e.z),k=Math.max(.6,Math.min(1.6,(e.h||2)/2));nv('Frost Needle',{pal:nvPal(o&&o.col!==undefined?o.col:eCol(e)),s:.42*k,op:.8,x:e.x+Math.sin(f)*(e.r+.9*k),y:e.y+(e.hop||0)+(e.h||2)*((o&&o.oy)||.6),z:e.z+Math.cos(f)*(e.r+.9*k),yaw:nvFace(f),dur:.7})}}catch(x){}return r};window.eproj=eproj}
+/* a Gilder's healing tether: a heartbeat of light over the foe it is mending */
+onTick(()=>{if(!playOn)return;for(const e of ENEM){if(e.dead||e.kind!=='gilder'||!e.beam||!e.pat||e.pat.dead)continue;if(TIME<(e.nvG||0))continue;e.nvG=TIME+1.6;const p=e.pat;nv('Life Pulse',{pal:'Solar',s:.38,op:.85,face:'cam',x:p.x,y:p.y+(p.h||2)+.9,z:p.z})}});
+/* an enemy plays its attack's effect when it enters that attack: at most one a second each, and a few a second in all */
+onTick(()=>{if(!playOn)return;for(const e of ENEM){if(e.dead||e.boss){continue}const st=e.st;if(st===e.nvSt)continue;const was=e.nvSt;e.nvSt=st;
+  const D=(typeof EDEF!=='undefined'&&EDEF[e.kind])||{},ai=D.ai||'melee';const sp=(st&&st!=='idle'&&NVEN[ai+':'+st])||(was&&NVEN[ai+':'+was+'>']);if(!sp)continue;
+  if(TIME<(e.nvT||0)||enBudget<1)continue;if(Math.hypot(e.x-P.x,e.z-P.z)>40)continue;e.nvT=TIME+1;enBudget-=1;try{nvEnemyFx(e,sp)}catch(x){}}});
+
+/* ---------------------------------------------------------------- bosses
+   'Effect|Palette|where|size|options'   palette * = the boss's own colour.
+   where: B under the boss · Bc at its chest · Bo over its head · F along its facing · Ff2 burst in front · T on its target spot (or you)
+   P under you · G laid flat under the boss */
+const NVBM={
+ slam:'Thunder Drum|*|T|1.5',charge:'Drill Rush|*|F|1.3|L1',bash:'Crown Break|*|Ff2|1.1',rally:'Bass Cathedral|*|B|1.6',brood:'Summoning Pool|*|B|1.6|L2.5',nova:'Quasar Bloom|*|B|2',
+ fan:'Prism Split|*|F|1.4|L1.2',rain:'Cinderfall|*|P|1.6',blink:'Warp Jump|*|Bc|1.2',flurry:'Triple Rend|*|F|1.3',blinkstrike:'Scissor Arc|*|Ff2|1.2',knives:'Star Swarm|*|F|1.3|L1',
+ leap:'Meteor Dive|*|B|1.6',spiral:'Spiral Galaxy|*|B|1.6|L2.5',quake:'Fault Line|*|B|1.8',well:'Gravity Implosion|*|T|1.5',sludge:'Toxic Fumes|Venom|P|1.3|L3',frost:'Ice Spire|Aurora|P|1.3',
+ inferno:'Magma Caldera|Ember|B|1.5|L3|o.55',rift:'Rift Zipper|Void|P|1.4',
+ b3door:'Cathedral Gate|*|B|1.4|L3',b3quake:'Seismic Steps|*|B|1.7',b3keys:'Star Key|*|P|1.2',b3chorus:'Bass Cathedral|*|B|1.6|L2',b3echofan:'Prism Split|*|F|1.4|L1.2',b3clones:'Mirror Well|*|B|1.5|L2',
+ b3cleave:'Crescent Sweep|*|Ff2|1.8',b3praxis:'Prism Detonation|*|T|1.5',b3dive:'Meteor Dive|*|B|1.6',b3wheel:'Orrery Drive|*|B|1.6|L3',b3balance:'Binary Suns|*|B|1.6|L3',b3verdict:'Doom Mark|Blood|Po|.45|L2.5',
+ b3bell:'Thunder Drum|*|B|1.8',b3thorns:'Ivy Ascent|Venom|P|1.2',b3hedge:'Thorn Guard|Venom|B|1.4|L3',b3hushfield:'Hourglass Seal|*|B|1.6|L3',b3quiet:'Event Horizon|*|B|1.4|L3',b3petals:'Petal Storm|Rose|B|3|L3',
+ b3maul:'Ground Split|*|T|1.6',b3pour:'Magma Caldera|Ember|T|1.1|L3|o.5',b3anvils:'Meteor Dive|Solar|P|1.4',b3gesture:'Crown Break|*|Bc|1.6',b3smiths:'Clockwork Heart|Solar|B|1.4|L3',b3rush:'Drill Rush|*|F|1.3|L1',
+ b3coins:'Ricochet|Solar|F|1.3|L1.2',b3seal:'Hex Cage|*|P|1|L2.5',b3toll:'Pulse Reactor|*|B|1.5|L2',b3ledger:'Scan Lattice|*|P|1.2|L2',b3glide:'Blink Echo|*|Bc|1.4',b3choir:'Seraph Halo|*|B|1.6|L3',
+ b3rverdict:'Sun Covenant|*|PG|1.4|L2.5',b3rcross:'Scissor Arc|*|Ff2|1.6',b3rprec:'Shard Mine|*|T|1.4',b3rweigh:'Binary Suns|*|B|1.6|L3',b3revise:'Infinity Loop|*|Bc|1.4|L2.5',b3edicts:'Runic Stair|*|B|1.6|L3',b3yinyang:'Eclipse Transit|*|B|1.8|L3',
+ b4march:'Seismic Steps|*|B|1.7',b4spiral:'Spiral Galaxy|*|B|1.7|L3',b4pillarfall:'Meteor Dive|Pearl|P|1.4',b4gaze:'Nebula Eye|*|Bo|.8|L2.5',b4broadside:'Pulsar Jets|*|Ff2|1.3|L2',b4gale:'Sand Devil|Pearl|B|1.6|L3',
+ b4talon:'Triple Rend|*|F|1.5',b4search:'Scan Lattice|*|P|1.3|L2.5',b4span:'Runic Stair|*|B|1.6|L3',b4crane:'Meteor Dive|*|T|1.5',b4compass:'Orrery Drive|*|B|1.6|L2.5',b4rivets:'Shard Mine|Solar|P|1.3',
+ b4tally:'Data Tornado|*|B|1.6|L3',b4grid:'Triangle Cascade|*|P|1.4|L2',b4rings:'Ringworld|*|B|1.6|L3',b4levy:'Mana Harvest|*|B|1.6',b4reap:'Crescent Sweep|*|Ff2|1.8',b4howl:'Bass Cathedral|*|B|1.7|L2',
+ b4rockfall:'Meteor Dive|Solar|P|1.5',b4spear:'Helix Drive|*|F|1.5|L1.2',b4starfall:'Star Swarm|Solar|P|1.6|L2',b4lunge:'Spiral Dash|*|F|1.5',b4echoes:'Mirror Well|*|B|1.6|L2.5',b4carve:'Scissor Arc|*|Ff2|1.6',
+ b4sunburst:'Solar Flare|Sun|B|2',b4raise:'Summoning Pool|*|B|1.8|L3',b4aqueduct:'Ocean Break|Aurora|F|1.1|o.5',b4discs:'Ricochet|*|F|1.4|L1.5',b4strike:'Thunder Fork|*|P|1.4',b4border:'Aurora Curtain|*|B|2|L3',b4sentinels:'Teleport Column|*|B|1.6',
+ b5breath:'Flame Jet|*|F|1.8|L1.5',b5gust:'Sand Devil|Pearl|B|1.6|L2',b5dive:'Meteor Dive|*|B|1.6',b5grid:'Triangle Cascade|*|P|1.4|L2',b5pages:'Star Swarm|Pearl|F|1.4|L1.5',b5eye:'Nebula Eye|*|Bo|.8|L2.5',
+ b5rosefire:'Blossom Burst|Rose|P|1.4',b5brood:'Summoning Pool|*|B|1.6|L2.5',b5shatter:'Obsidian Shatter|*|Bc|1.6',b5pulse:'Pulse Reactor|*|B|1.6|L2',b5unmake:'Event Horizon|*|Bc|1.4|L2.5',
+ b5riftslam:'Ground Split|Void|T|1.6',b5whisper:'Toxic Fumes|Void|P|1.2|L2.5',b5spill:'Maelstrom|Void|B|1.6|L3',b5feathers:'Star Swarm|Solar|F|1.5|L1.5',b5lance:'Helix Drive|Solar|F|1.6|L1.2',b5shatsky:'Cinderfall|Void|P|1.6',b5riftwing:'Rift Zipper|Void|P|1.5'
+};
+NV.BM=NVBM;
+function nvBossFx(e,str){const S=nvSpec(str),f=e.f||0,s=S.s*Math.max(1,Math.min(1.6,(e.sc||1.5)/1.5)),o={pal:S.pal==='*'?nvPal(e.hc):S.pal,s,prio:.5};
+ o.op=s>=2.2?.55:s>=1.4?.68:.8;if(S.op)o.op=S.op;if(S.L){o.loop=true;o.life=S.L}const y=e.y+(e.hop||0);
+ switch(S.mode){
+  case'B':Object.assign(o,nvAt(e.x,e.z),{ground:true});break;
+  case'Bc':Object.assign(o,{x:e.x,y:y+e.h*.5,z:e.z,yaw:f});break;
+  case'Bo':Object.assign(o,{face:'cam',follow:()=>!e.dead&&{x:e.x,y:e.y+(e.hop||0)+e.h+1.6,z:e.z}});break;
+  case'F':Object.assign(o,{yaw:nvFace(f),follow:()=>!e.dead&&{x:e.x+Math.sin(e.f)*(e.r+2*s),y:e.y+(e.hop||0)+Math.min(e.h*.5,2.5),z:e.z+Math.cos(e.f)*(e.r+2*s),yaw:nvFace(e.f)}});if(!S.L)o.life=1.3;break;
+  case'Ff2':Object.assign(o,{x:e.x+Math.sin(f)*(e.r+1.6),y:y+Math.min(e.h*.5,2.5),z:e.z+Math.cos(f)*(e.r+1.6),yaw:f});break;
+  case'T':{const x=e.tx!==undefined&&e.tx!==null&&isFinite(e.tx)?e.tx:P.x,z=e.tz!==undefined&&e.tz!==null&&isFinite(e.tz)?e.tz:P.z;Object.assign(o,nvAt(x,z),{ground:true});break}
+  case'P':Object.assign(o,nvAt(P.x,P.z),{ground:true});break;
+  case'PG':Object.assign(o,nvAt(P.x,P.z,.15),{rx:-PI/2});break;
+  case'Po':Object.assign(o,{face:'cam',s:S.s,follow:()=>!P.dead&&{x:P.x,y:P.y+3.1,z:P.z}});break}
+ return nv(S.name,o)}
+NV.bossFx=nvBossFx;
+for(const k in NVBM){const B=BM[k];if(!B||typeof B.fire!=='function'||B.nvWrapped)continue;const f0=B.fire;B.nvWrapped=1;B.fire=function(e){const r=f0.apply(this,arguments);try{if(e&&!e.dead)nvBossFx(e,NVBM[k])}catch(x){}return r}}
+
+/* ---------------------------------------------------------------- ground strikes and explosions, from anyone */
+const RECENT=[];const near=(x,z,r)=>{const t=TIME;for(let i=RECENT.length-1;i>=0;i--){const q=RECENT[i];if(t-q.t>.35){RECENT.splice(i,1);continue}if(Math.hypot(q.x-x,q.z-z)<r)return true}return false};
+/* any effect placed on the ground marks that spot for a moment, so a strike's own effect is never doubled by a generic impact */
+{const _pl=NV.play;NV.play=function(k,o){const h=_pl.apply(this,arguments);try{if(h&&o&&o.ground&&isFinite(o.x)&&isFinite(o.z))RECENT.push({x:o.x,z:o.z,t:TIME})}catch(e){}return h}}
+let imBudget=3;onTick(dt=>{imBudget=Math.min(3,imBudget+dt*2.5)});
+function nvImpact(x,z,r,col){if(!playOn||r<1.1||imBudget<1||near(x,z,Math.max(1.2,r*.6)))return;if(Math.hypot(x-P.x,z-P.z)>45)return;imBudget-=1;
+ const big=r>2.2;nv(big?'Thunder Drum':'Prism Detonation',Object.assign(nvAt(x,z),{ground:true,pal:nvPal(col),s:Math.max(.5,Math.min(2.4,r*(big?.42:.55))),op:.7,dur:big?1.1:1.2}))}
+NV.impact=nvImpact;
+const relayHeld=()=>{try{return typeof O!=='undefined'&&O&&O.sup>0&&!O.relayIn}catch(e){return false}};
+{const _t=telegraph;telegraph=function(x,z,r,t,fn,col){const root=RT.root;const res=_t.apply(this,arguments);try{if(!relayHeld()&&isFinite(x)&&isFinite(z)&&t>0)TM(t,()=>{if(RT.root===root)nvImpact(x,z,r||1.5,col===undefined?0xff3a4a:col)})}catch(e){}return res};window.telegraph=telegraph}
+{const _b=boomAt;boomAt=function(x,z,rad,dmg,col,y){const res=_b.apply(this,arguments);try{if(!relayHeld())nvImpact(x,z,rad||2,col===undefined?0xffa040:col)}catch(e){}return res};window.boomAt=boomAt}
+}
+
+/* ---- g18_progheal.js ---- */
+/* v1.9.1 · chapter clears are written back on every scene start (see chHeal in the core): a cleared chapter can never
+   again look NEW or 1/4, and the chapter after it, or the next book, can never stay locked because a flag went missing. */
+{const _bp=beginPlay;beginPlay=function(){try{if(typeof chHeal==='function'&&chHeal())saveProg()}catch(e){}return _bp.apply(this,arguments)}}
 
 return{B4M,B4D,B5M,B5D,API:typeof B4API!=='undefined'?B4API:null}})();
 

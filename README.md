@@ -1,4 +1,21 @@
-# Neon Codex Massive v1.9.0 — Nova VFX: 117 animated 3D effects, brought into the game
+# Neon Codex Massive v1.9.1 — Nova VFX in every book · Book IV clears count again
+
+- **Book IV · Chapter III no longer looks unfinished, and Book V opens as it should.**
+  - **The cause:** a chapter only counted as cleared while its progress entry still said "done". Replaying a chapter deletes that entry, and older versions and repairs could drop it too. Your clears were still recorded in other places (the grade stars on each card, the ✓ on a difficulty, the clear list), but the menu ignored them. So cleared chapters showed NEW or 1/4, the chapter after them could stay locked, and so could Book V.
+  - **The fix:** any record of a clear now counts. Every scene start and every opening of the chapter menu writes those clears back into your save, and a clear further on proves the ones before it. A cleared chapter you are replaying shows "✓ 1/4", keeps its tick, and never locks anything.
+  - Book V still opens when Book IV · Chapter VII is cleared. If VII was locked behind a lost clear, it is open now.
+  - A new test (`test/chapter-clears.js`) rebuilds a save like the one reported and is part of `npm test`.
+- **The Nova effects now cover every book.**
+  - **Every champion's abilities.** All 35 Book I–IV champions get one Nova effect per ability, 211 in all, played the moment the ability lands; Book V's three already had theirs.
+    - 35 abilities that had almost no effect of their own get theirs at full strength. Among them: Chain Lightning, Willow's Kick and Punch, Deploy Turret, Arc Mine, Raise Warrior and Raise Archer, Grab, Suplex and Hurl, Shatter, Deadeye, Hellbrand, Reload, Pact Beacon, Sow, Prune, Rootbind and Even Growth, Recall, Carve Ward, Falx Hook and Anchor Cast.
+    - The rest get a softer accent on top of what they had.
+  - **Every enemy.** Each attack plays an effect as it starts: swings, dashes, charges, casts, summons, heals, burrows, slams and dives, in the enemy's own colour. Every enemy shot leaves the muzzle with a needle of light. Snipers put a red sigil over you while they aim.
+  - **Every boss move**, all 106 across Books I–V, plays an effect when it fires.
+  - **Ground strikes and explosions** from anyone land with an impact in their own colour.
+  - **Kept readable.** Each enemy plays at most one effect a second and all enemies together only a few. The same spot is never hit by two effects at once. Big bright effects are drawn softer. 93 of the 117 effects are now in use.
+  - The workshop's ✨ Nova VFX page and `NOVA-VFX.md` list every use.
+
+## v1.9.0 — Nova VFX: 117 animated 3D effects, brought into the game
 
 - **The Nova Orbit 117 effects library now runs in the game.** It has 117 animated 3D effects in 12 palettes. Each one is cached the first time it is built, warmed before you need it, follows whatever it is attached to, and fades out. The ✨ effects quality option drops the minor ones on low settings, and no more than 8 (low) or 18 play at once.
 - **Judged strictly.** An existing effect was replaced only when it looked too plain to read; everywhere else a Nova effect was added on top of what was there. Replaced:
