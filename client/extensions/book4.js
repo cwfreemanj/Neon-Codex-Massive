@@ -2569,7 +2569,7 @@ const B4L={
 const POOL4={ch22:['cogwing','mason','signifer','gearling','legionary','skiff'],ch23:['corsair','skiff','legionary','gearling','cherub','brute','signifer'],ch24:['rivetspider','legionary','cogwing','mason','skiff','brute','cherub'],ch25:['levydrone','legionary','signifer','cogwing','echo','seer','gearling','cherub','skiff'],ch26:['falxman','seer','gearling','brute','fleeting'],ch27:['echo','legionary','fleeting','sentinel','seer','cherub'],ch28:['sentinel','cherub','legionary','skiff','corsair','brute','cogwing','signifer','echo']};
 const WID4={entry:30,corr:8,arena:44,rift:46,boss:50},LEN4={entry:26,corr:13,arena:34,rift:34,boss:46};
 function regCh4(id,book){const c=CHD[id]||CHDX[id],L=B4L[id],n=c.n;
- const C={id,n,tier:book===5?8:7,book,title:c.title,place:c.place,icon:L.icon,accent:L.accent,theme:L.theme,mood:L.mood,ground:L.ground,boss:L.boss,rec:L.rec,pool:POOL4[id].slice(),len:L.len,blurb:c.world.feel+'. '+c.mech[0]+'.',intro:c.intro,outro:c.outro,fx:FX4[L.theme]};
+ const C={id,n,tier:7,book,title:c.title,place:c.place,icon:L.icon,accent:L.accent,theme:L.theme,mood:L.mood,ground:L.ground,boss:L.boss,rec:L.rec,pool:POOL4[id].slice(),len:L.len,blurb:c.world.feel+'. '+c.mech[0]+'.',intro:c.intro,outro:c.outro,fx:FX4[L.theme]};
  if(!CHI[id]){CHAPTERS.push(C);CHI[id]=C}
  const segs=[{t:'entry',npc:L.npc.map(x=>x.slice()),w:L.entryShip?20:30,len:L.entryShip?40:26,sky:L.sky||0,ship:L.entryShip||null},COR()];if(L.sky)segs[1].sky=1;
  /* objective lines are spoken by this chapter's own cast in turn (its two NPCs and the ally), each in their own portrait */
@@ -3878,7 +3878,7 @@ const NPC5=Object.fromEntries((B5D.NPCS||[]).map(n=>[n.key,n]));
 try{for(const n of B5D.NPCS||[]){const k=n.name.toLowerCase();if(NPCD[k])continue;NPCD[k]={g:[n.lines[0]],r:[n.lines[1]||n.lines[0]],w:['Lead on.'],t:[['Tell me about yourself',[n.desc]],['What do you think of all this?',[n.lines[1]||n.lines[0]]]],p:['Not for hire. Not today.'],h:['Agreed.'],f:['Go on.'],n:['Come back later.']}}}catch(e){}
 
 function genHub5(){const W=200,D=200;
- const sc=mkScene({id:HUB5,name:'The Flaritivan Roost',parent:'hub',type:'dungeon',theme:'aetherroost',mood:'a5dusk',ground:'stone',w:W,d:D,gen:1,tier:8,fx:{fireflies:0,dust:0,mist:1,leaves:0,snow:0,ash:0,runes:1,embers:1},load:'lazy',desc:'The Flaritivan Roost, the heart of the Aether. Walk the Order’s isles and take a portal into any chapter of Book V.',spawn:{x:0,z:16,r:PI}});
+ const sc=mkScene({id:HUB5,name:'The Flaritivan Roost',parent:'hub',type:'dungeon',theme:'aetherroost',mood:'a5dusk',ground:'stone',w:W,d:D,gen:1,tier:7,fx:{fireflies:0,dust:0,mist:1,leaves:0,snow:0,ash:0,runes:1,embers:1},load:'lazy',desc:'The Flaritivan Roost, the heart of the Aether. Walk the Order’s isles and take a portal into any chapter of Book V.',spawn:{x:0,z:16,r:PI}});
  sc.b4sky=true;sc.b4env='a5dusk';sc.b4hub=1;sc.b5=1;
  const bridges=BRG5.map(([a,b])=>({A:IS5[a],B:IS5[b],w:6}));
  flatTerrain(sc,(x,z)=>{for(const i of ISL5){if(Math.hypot(x-i.x,z-i.z)<=i.r)return{h:i.h,p:i.p}}
@@ -3918,8 +3918,13 @@ B4BEGIN.push(()=>{if(S.id!==HUB5)return;for(const o of S.objs){if(o.k==='b5porta
  try{titleCard('THE AETHER','The Flaritivan Roost','A portal for every chapter · the Order at rest · mind the edges')}catch(e){}});
 /* Book V chapter portals left in Book V scenes point home to the Roost; the hub scene is (re)generated with the chapters */
 {const _e=ensureChapters;ensureChapters=function(){const r=_e.apply(this,arguments);try{const s=DB.scenes[HUB5];if(!s||s.gen){DB.scenes[HUB5]=genHub5();if(!DB.order.includes(HUB5))DB.order.push(HUB5)}}catch(e){console.warn('[b5 hub]',e)}
- try{const hub=DB.scenes.hub;if(hub&&!hub.objs.some(o=>o.k==='npc'&&o.d&&o.d.b5v===1)){const A=adder(hub);const gt=hub.objs.find(o=>o.k==='portal'&&o.d&&o.d.target==='ch1'),gx=gt?gt.x:0,gz=gt?gt.z:-33,x=gx-4.2,z=gz+2.8;
-  A('npc',x,z,{r:Math.atan2(gx-x,(gz+14)-z),d:{hero:'b5:kindle',name:'Brother Kindle',title:'Last Keeper of the Flaritivan Rite',b5v:1,text:'The Flaritivan burns again, and the way into the Aether is open: Book V. Open the chapters gate and pick the Flaritivan Roost at the top of Book V. Bring someone. The fire is given, not kept.'}})}}catch(e){console.warn('[b5] hub npc',e)}return r}}
+ /* Brother Kindle stands left of the chapter gate, beside (not on top of) Aequa Lis and Aerin; saves from v1.8.0 that put him on Aequa's spot are moved */
+ try{const hub=DB.scenes.hub;if(hub){const gt=hub.objs.find(o=>o.k==='portal'&&o.d&&o.d.target==='ch1'),gx=gt?gt.x:0,gz=gt?gt.z:-33;let x=gx-11.8,z=gz+2.6;/* clear of the gate statue's shadow, so you see him as you walk up to the gate */
+  const taken=(px,pz)=>hub.objs.some(o=>!(o.d&&o.d.b5v)&&['npc','kstatue','lamp','banner','b4npc'].includes(o.k)&&Math.hypot(o.x-px,o.z-pz)<2.2);
+  if(taken(x,z))for(const[dx,dz]of[[-11.8,.6],[-10.4,4.4],[-12.6,-1.4],[-2.4,5.4]]){if(!taken(gx+dx,gz+dz)){x=gx+dx;z=gz+dz;break}}
+  const old=hub.objs.find(o=>o.k==='npc'&&o.d&&o.d.b5v);const face=Math.atan2(gx-x,(gz+14)-z);
+  if(old){if(Math.hypot(old.x-x,old.z-z)>.5){old.x=x;old.z=z;old.r=face}old.d.b5v=2}
+  else{const A=adder(hub);A('npc',x,z,{r:face,d:{hero:'b5:kindle',name:'Brother Kindle',title:'Last Keeper of the Flaritivan Rite',b5v:2,text:'The Flaritivan burns again, and the way into the Aether is open: Book V. Open the chapters gate and pick the Flaritivan Roost at the top of Book V. Bring someone. The fire is given, not kept.'}})}}}catch(e){console.warn('[b5] hub npc',e)}return r}}
 /* the Roost's own picture of the sky: dragons fly and isles drift there too */
 
 /* ---------- Book V emotes ---------- */

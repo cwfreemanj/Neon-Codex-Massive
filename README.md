@@ -1,4 +1,13 @@
-# Neon Codex Massive v1.8.0 — Book V · Rise of the Draco Warriors is in the game
+# Neon Codex Massive v1.8.1 — The chapter menu opens again · Brother Kindle has his own spot
+
+- **The chapter menu opens again.** In v1.8.0 it stayed blank (only the blurred backdrop), so no chapter could be picked.
+  - **The cause:** Book V chapters were set to difficulty tier 8, but the menu draws the tier as a row of seven skulls. Drawing "seven minus eight" empty skulls threw an error, which stopped the whole menu.
+  - **The fix:** Book V uses the top tier, 7, like Book IV. Its foes and bosses keep their own higher stats, so it is still the hardest book.
+  - **A new test (`test/chapter-menu.js`)** opens the menu and renders every chapter for a new player and for a finished one. It is part of `npm test`, and it fails against v1.8.0.
+- **Brother Kindle no longer stands on top of Aequa Lis** at the chapter gate in Hub Town. He now stands to the left of the gate, clear of the statue, so you can see him as you walk up.
+  - If you played v1.8.0, its save had him on Aequa's spot. That save is moved to the new spot automatically.
+
+## v1.8.0 — Book V · Rise of the Draco Warriors is in the game
 
 - **Book V, Chapters XXIX–XXXV, set in the Aether.** It opens when Book IV · Chapter VII is cleared, with its own section in the chapter menu.
   - Every chapter is a run of floating isles over open cloud, joined by bridges of light.
