@@ -7,7 +7,7 @@
 const assert=require('node:assert/strict'),path=require('path'),client=require('./fixtures/real-client');
 (async()=>{
 const {run}=client({html:path.join(__dirname,'../../index.html')});
-run(`localStorage.setItem('nca_heropicked','1');ensureHero();seedDefaults();ensureChapters();for(const k of Object.keys(PROG))delete PROG[k];PROG._cleared={};PROG._fix192=1;
+run(`localStorage.setItem('nca_heropicked','1');ensureHero();seedDefaults();ensureChapters();for(const k of Object.keys(PROG))delete PROG[k];PROG._cleared={};PROG._fix193=1;
  for(let n=1;n<=23;n++)PROG._cleared['ch'+n]=1;
  /* signed in, with a server that merges like the real one */
  localStorage.setItem('nca_acct',JSON.stringify({token:'t'}));NET.url=()=>'ws://test';globalThis.__stored=null;
@@ -24,12 +24,20 @@ assert.deepEqual([r.saved.i,r.saved.done],[4,true],'and in the browser save');
 assert.deepEqual([r.server.i,r.server.done],[4,true],'and on the account');
 assert.equal(r.status,'done','the chapter menu shows it cleared');
 /* a save already frozen by the old bug heals once: cleared chapter, record stuck at 1/4, not being played */
-const h=JSON.parse(run(`(()=>{S=null;PS=null;PROG.ch25={i:1,flags:{},killed:{},opened:{},done:false,t:0,kills:0,deaths:0,chests:0,cp:null,relic:false};PROG._cleared.ch25=1;delete PROG._fix192;chHeal();
+const h=JSON.parse(run(`(()=>{S=null;PS=null;PROG.ch25={i:1,flags:{},killed:{},opened:{},done:false,t:0,kills:0,deaths:0,chests:0,cp:null,relic:false};PROG._cleared.ch25=1;delete PROG._fix193;chHeal();
  const a={i:PROG.ch25.i,done:PROG.ch25.done,status:chStatus(CHI.ch25)};
  /* after that one repair, a replay you start yourself keeps its progress and its tick */
  PROG.ch25={i:1,flags:{},killed:{},opened:{},done:false,t:0,kills:0,deaths:0,chests:0,cp:null,relic:false};chHeal();a.replay=chStatus(CHI.ch25);a.replayDone=PROG.ch25.done;return JSON.stringify(a)})()`));
 assert.equal(h.done,true,'a frozen cleared chapter is repaired to done');
 assert.equal(h.status,'done');
 assert.equal(h.replay,'prog','a later replay is left alone');assert.equal(h.replayDone,false);
+/* the oldest saves recorded a clear only as the first-clear reward flag: that counts too, and opens Book V when it is Chapter VII's */
+const o=JSON.parse(run(`(()=>{S=null;PS=null;for(const k of Object.keys(PROG))delete PROG[k];for(let n=1;n<=28;n++)PROG['rw_ch'+n]=1;PROG.ch28={i:2,flags:{},killed:{},opened:{},done:false,t:0,kills:0,deaths:0,chests:0,cp:null,relic:false};chHeal();
+ return JSON.stringify({st28:chStatus(CHI.ch28),done28:PROG.ch28.done,b5:!!chUnlocked(CHI.ch29),st22:chStatus(CHI.ch22)})})()`));
+assert.deepEqual(o,{st28:'done',done28:true,b5:true,st22:'done'},'first-clear reward flags count as clears');
+/* finishing a chapter records the clear before the complete screen does anything else */
+const f=JSON.parse(run(`(()=>{let thrown='';const g=gradeChapter;gradeChapter=()=>{throw new Error('grade broke')};S={id:'ch30',quest:{steps:[1],title:'t',chapter:'c'},objs:[]};PS=prog('ch30');PS.i=1;
+ try{finishChapter()}catch(e){thrown=e.message}gradeChapter=g;return JSON.stringify({thrown,done:PROG.ch30.done,cleared:PROG._cleared.ch30,saved:JSON.parse(localStorage.getItem('nca_prog_v1')).PROG._cleared.ch30})})()`));
+assert.equal(f.done,true,'the chapter is done even if the complete screen fails');assert.equal(f.cleared,1);assert.equal(f.saved,1,'and the clear is in the browser save');
 console.log('Chapter sync: a run finished while signed in saves as done, and chapters frozen at 1/4 by the old sync are repaired.');
 })().catch(e=>{console.error(e);process.exit(1)});

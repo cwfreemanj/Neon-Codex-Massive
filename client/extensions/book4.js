@@ -6587,5 +6587,36 @@ const relayHeld=()=>{try{return typeof O!=='undefined'&&O&&O.sup>0&&!O.relayIn}c
 /* v1.9.1 · chapter clears are written back on every scene start (see chHeal in the core): a cleared chapter can never
    again look NEW or 1/4, and the chapter after it, or the next book, can never stay locked because a flag went missing. */
 {const _bp=beginPlay;beginPlay=function(){try{if(typeof chHeal==='function'&&chHeal())saveProg()}catch(e){}return _bp.apply(this,arguments)}}
+/* read-only view of Book IV boss set pieces, for the automated boss tests */
+window.B4DBG={gy:(x,z)=>gY(x,z),get anch(){return ANCH4},get shel(){return SHEL},get chan(){return CHAN}};
+/* ---------- 💾 Save check (v1.9.3): one place that shows what this browser and the account really hold, with a report to copy.
+   On the title screen footer, and from the chapter menu. Nothing here changes the save. ---------- */
+const SAVECHK=(()=>{const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function report(){const L=[],st=(()=>{try{return NCSAVE.status()}catch(e){return{}}})();
+  L.push('Neon Codex Massive v'+(window.NCM_VERSION||'?')+' · '+new Date().toISOString());
+  L.push('Profile '+(typeof PROF!=='undefined'?PROF.cur:'?')+' · signed in '+(!!st.signedIn)+' · server '+(st.server||'none')+' · last account sync '+(st.last?new Date(st.last).toISOString():'never')+' · ok '+st.ok+(st.err?' · error '+st.err:'')+' · waiting '+(!!st.dirty));
+  let ls='ok',sz=0;try{const k='__ncm_t';localStorage.setItem(k,'1');localStorage.removeItem(k);sz=(localStorage.getItem('nca_prog_v1')||'').length}catch(e){ls='FAILS ('+(e.name||e)+')'}
+  let tot=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);tot+=(k.length+(localStorage.getItem(k)||'').length)}}catch(e){}
+  L.push('Browser save '+ls+' · progress '+Math.round(sz/1024)+' KB · all game storage '+Math.round(tot/1024)+' KB'+(window.__saveErr?' · last save error '+window.__saveErr:''));
+  const gr=PROG._grades||{},cl=PROG._cleared||{},dc=PROG._dcl||{};
+  for(let n=22;n<=35;n++){const id='ch'+n,C=CHI[id];if(!C)continue;const p=PROG[id];
+   L.push((n<29?'IV':'V')+'·'+ROMAN[n-(n<29?21:28)]+' '+C.title+': '+chStatus(C)+' · saved '+(p?(p.done?'done':'step '+p.i):'none')+' · clear records ['+[cl[id]&&'cleared',dc[id]&&'difficulty',gr[id]&&'grade',PROG['rw_'+id]&&'reward'].filter(Boolean).join(', ')+'] · open '+(!!chUnlocked(C)))}
+  return L.join('\n')}
+ function open(){let el=document.getElementById('ncm-savechk');if(el)el.remove();el=document.createElement('div');el.id='ncm-savechk';
+  el.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(4,6,18,.82);display:flex;align-items:center;justify-content:center;font:13px/1.45 system-ui,sans-serif;color:#eef';
+  const r=report(),b5=!!chUnlocked(CHI.ch29);
+  el.innerHTML='<div style="width:min(760px,94vw);max-height:88vh;overflow:auto;background:#10132a;border:1px solid #5a6bd8;border-radius:14px;padding:18px 20px"><div style="font:700 18px system-ui;margin-bottom:4px">💾 Save check</div>'
+   +'<div style="color:#aab;margin-bottom:10px">What this browser and your account hold right now. Book V is <b style="color:'+(b5?'#7dffb0">open':'#ff9a9a">locked: Book IV · Chapter VII has no clear on record yet')+'</b>.</div>'
+   +'<pre id="ncm-sc-r" style="white-space:pre-wrap;background:#070916;border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,monospace;color:#dde">'+E(r)+'</pre>'
+   +'<div style="display:flex;gap:8px;margin-top:10px"><button id="ncm-sc-c" class="pb">Copy report</button><button id="ncm-sc-s" class="pb ghost">Sync with my account now</button><button id="ncm-sc-x" class="pb ghost">Close</button></div></div>';
+  document.body.appendChild(el);
+  el.querySelector('#ncm-sc-x').onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};
+  el.querySelector('#ncm-sc-c').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);el.querySelector('#ncm-sc-c').textContent='Copied ✓'}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(x){}ta.remove();el.querySelector('#ncm-sc-c').textContent='Copied ✓'}};
+  el.querySelector('#ncm-sc-s').onclick=async()=>{const b=el.querySelector('#ncm-sc-s');b.textContent='Syncing…';try{saveProg();await NCSAVE.sync('signin')}catch(e){}open()}}
+ /* a button on the title screen footer and in the chapter menu */
+ setInterval(()=>{try{const f=document.querySelector('.mm-f');if(f&&!f.querySelector('[data-ncmsc]')){const b=document.createElement('button');b.className='pb ghost';b.dataset.ncmsc=1;b.textContent='💾 Save check';b.onclick=e=>{e.stopPropagation();open()};f.appendChild(b)}
+  const c=document.querySelector('#chsel.on');if(c&&!document.getElementById('ncm-sc-b')){const b=document.createElement('button');b.id='ncm-sc-b';b.className='pb ghost';b.textContent='💾 Save check';b.style.cssText='position:absolute;right:16px;bottom:14px;z-index:5';b.onclick=e=>{e.stopPropagation();open()};c.appendChild(b)}}catch(e){}},1000);
+ return{open,report}})();
+window.SAVECHK=SAVECHK;
 
 return{B4M,B4D,B5M,B5D,API:typeof B4API!=='undefined'?B4API:null}})();

@@ -412,7 +412,7 @@ function card(p){const has=O.has(p),inf=O.info(p),mp=p==='mp';const hn=inf&&inf.
  <div class="row"><button class="pb" data-p="${p}" data-a="play">${has?'▶ Continue':'▶ New game'}</button>${has?`<button class="pb ghost" data-p="${p}" data-a="new">New</button>`:''}</div>${has?`<button class="lnk" data-p="${p}" data-a="wipe">Delete ${mp?'multiplayer':'campaign'} save</button>`:''}</div>`}
 function render(){mm.querySelector('.mm-c').innerHTML=card('camp')+card('mp')}
 function show(){if(mm)return;mm=document.createElement('div');mm.id='mainm';mm.appendChild(stars());
- mm.insertAdjacentHTML('beforeend',`<div class="mm-t"><h1>NEON CODEX <span>MASSIVE</span></h1><p>The Aurealium Order</p></div><div class="mm-c"></div><div class="mm-f"><button class="pb ghost" data-a="set">⚙ Settings</button></div><div class="mm-v">${O.dev?'DEV MODE · full studio · ':''}v1.0 · Aurealium Order</div>`);
+ mm.insertAdjacentHTML('beforeend',`<div class="mm-t"><h1>NEON CODEX <span>MASSIVE</span></h1><p>The Aurealium Order</p></div><div class="mm-c"></div><div class="mm-f"><button class="pb ghost" data-a="set">⚙ Settings</button></div><div class="mm-v">${O.dev?'DEV MODE · full studio · ':''}v${window.NCM_VERSION||'1.9.3'} · Aurealium Order</div>`);
  document.body.appendChild(mm);render();const ld=document.getElementById('loading');if(ld)ld.style.display='none';mm.classList.add('on');document.body.classList.add('mm');
  mm.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,p=b.dataset.p;
   if(a==='play')go(p);else if(a==='new'||a==='wipe'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.dataset.t=b.textContent;b.textContent='Click again to confirm';b.style.borderColor='var(--rd)';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=b.dataset.t;b.style.borderColor=''}},3200);return}O.wipe(p);render();if(a==='new')go(p)}
@@ -1955,9 +1955,9 @@ function seedDefaults(){DB.scenes={};DB.order=[];for(const s of[buildHub(),build
 </script>
 <script>
 /* ============ PLAY · hero, combat, enemies, quest engine, HUD ============ */
-const PROG={_stars:0};
+window.NCM_VERSION='1.9.3';const PROG={_stars:0};
 function prog(id){return PROG[id]||(PROG[id]={i:0,flags:{},killed:{},opened:{},done:false,t:0,kills:0,deaths:0,chests:0,cp:null,relic:false})}
-function saveProg(){try{if(PS&&S&&S.id&&PS.__id===S.id&&PROG[S.id]&&PROG[S.id]!==PS&&typeof PS==='object'&&PS.flags){const o=PROG[S.id];PS.done=!!(PS.done||(o.done&&PS.i>=o.i));PROG[S.id]=PS}}catch(e){}try{localStorage.setItem('nca_prog_v1',JSON.stringify({PROG,Hero}))}catch(e){}}
+function saveProg(){try{if(PS&&S&&S.id&&PS.__id===S.id&&PROG[S.id]&&PROG[S.id]!==PS&&typeof PS==='object'&&PS.flags){const o=PROG[S.id];PS.done=!!(PS.done||(o.done&&PS.i>=o.i));PROG[S.id]=PS}}catch(e){}try{localStorage.setItem('nca_prog_v1',JSON.stringify({PROG,Hero}));window.__saveErr=''}catch(e){window.__saveErr=String(e&&e.name||e);if(!window.__saveWarned){window.__saveWarned=1;try{toast('⚠ This browser refused to save ('+window.__saveErr+'). Your progress is kept in the backup copy and on your account if you are signed in.','bad')}catch(x){}}}}
 function loadProg(){try{const j=JSON.parse(localStorage.getItem('nca_prog_v1')||'null');if(j){Object.assign(PROG,j.PROG||{});if(j.Hero&&j.Hero.key&&KITS[j.Hero.key]){Hero.key=j.Hero.key;Hero.pals=j.Hero.pals||{}}}}catch(e){}}
 let AC=null,MUTE=false;
 function sfx(f,d=.1,t='square',v=.04,sl=0){if(MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);if(sl)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+sl),n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(typeof AUD!=='undefined'?AUD.cat(AC,'fx'):AC.destination);o.start();o.stop(n+d)}catch(e){}}
@@ -2215,7 +2215,7 @@ function stepComplete(s){chime();toast('<b>Objective complete</b><br>'+s.text,'d
  for(const cn of OB.conns)if(cn.o.d.show===s.id){cn.g.visible=true;RT.hidden.delete(cn.o.id);buildCols();sparks.ring(cn.o.x,RT.terr.H(cn.o.x,cn.o.z)+1,cn.o.z,0x39e8ff,30,8,.3,.7)}
  if(s.type==='destroy')for(const o of S.objs)if(o.k==='rift'){const g=RT.inst.get(o.id);if(g){g.userData.closing=1;sparks.ring(o.x,RT.terr.H(o.x,o.z)+4.5,o.z,0xb36bff,50,10,.4,1)}}
  CY.shake=Math.max(CY.shake,.4)}
-function finishChapter(){const Q=S.quest;if(!Q)return;const el=$('complete'),m=Math.floor(PS.t/60),s=Math.floor(PS.t%60),C=typeof chOf==='function'?chOf(S.id):null,nx=C&&CHI['ch'+(C.n+1)],rw=typeof chapterReward==='function'?chapterReward():null;const gr=typeof gradeChapter==='function'?gradeChapter():null;if(typeof PROG._cleared!=='object'||!PROG._cleared)PROG._cleared={};PROG._cleared[S.id]=1;
+function finishChapter(){const Q=S.quest;if(!Q)return;try{if(PS){PS.done=true;if(PROG[S.id]!==PS)PROG[S.id]=PS}if(typeof PROG._cleared!=='object'||!PROG._cleared)PROG._cleared={};PROG._cleared[S.id]=1;saveProg()}catch(e){}const el=$('complete'),m=Math.floor(PS.t/60),s=Math.floor(PS.t%60),C=typeof chOf==='function'?chOf(S.id):null,nx=C&&CHI['ch'+(C.n+1)],rw=typeof chapterReward==='function'?chapterReward():null;const gr=typeof gradeChapter==='function'?gradeChapter():null;if(typeof PROG._cleared!=='object'||!PROG._cleared)PROG._cleared={};PROG._cleared[S.id]=1;
  el.innerHTML=`<div class="cc"><div class="ck">${Q.chapter} · COMPLETE</div><div class="ct">${Q.title}</div><div class="rune"></div><p>${Q.outro||''}</p><div class="stats"><div><b>${m}:${String(s).padStart(2,'0')}</b><span>Time</span></div><div><b>${PS.kills}</b><span>Foes slain</span></div><div><b>${PS.chests}</b><span>Chests</span></div><div><b>${PS.deaths}</b><span>Falls</span></div></div>${gr?gradeHtml(gr):''}${rw?`<div class="rwrow"><span class="r1">+${rw.xp} XP</span><span class="r2">✦ +${rw.st}</span>${rw.first?'<span class="r3">FIRST CLEAR</span>':''}</div>${nx?`<div class="rwnext">Chapter ${ROMAN[nx.n]}: <b>${esc(nx.title)}</b> unlocked</div>`:''}`:''}<div class="btns">${nx?'<button id="cb-next" class="pb">Next chapter ▶</button>':''}<button id="cb-hub" class="pb${nx?' ghost':''}">Return to Hub</button><button id="cb-stay" class="pb ghost">Keep exploring</button><button id="cb-redo" class="pb ghost">Replay chapter</button></div></div>`;el.classList.add('on');chime();
  if(gr)gradeAnim(el,gr);
  $('cb-hub').onclick=()=>{el.classList.remove('on');const t=S.objs.find(o=>CATI[o.k].ent==='connector'&&DB.scenes[o.d.target]);if(t)travel(t.d.target);};$('cb-stay').onclick=()=>el.classList.remove('on');$('cb-redo').onclick=()=>{el.classList.remove('on');resetChapter(S.id)};
@@ -4176,13 +4176,13 @@ const chStars=T=>60+45*(T-1),chXP=T=>160+140*(T-1);
 /* v1.9.1: a chapter counts as cleared on ANY record of a clear (done flag, clear list, best difficulty clear, grade, Hard reward).
    Replaying a chapter deletes its progress entry (and older versions and repairs could drop it too), which used to make cleared
    chapters look NEW or 1/4 and could lock the next chapter, and with it the next book. chHeal() writes every such clear back. */
-const chCleared=id=>!!((PROG[id]&&PROG[id].done)||(PROG._cleared&&PROG._cleared[id])||(PROG._dcl&&PROG._dcl[id]>0)||(PROG._grades&&PROG._grades[id])||PROG['rwd_'+id+'_hard']);
+const chCleared=id=>!!((PROG[id]&&PROG[id].done)||(PROG._cleared&&PROG._cleared[id])||(PROG._dcl&&PROG._dcl[id]>0)||(PROG._grades&&PROG._grades[id])||PROG['rwd_'+id+'_hard']||PROG['rw_'+id]);
 const chPrev=C=>C.n===1?null:C.n===8?'ch3':'ch'+(C.n-1);
 function chHeal(){try{if(typeof CHAPTERS==='undefined'||!CHAPTERS.length)return 0;if(typeof PROG._cleared!=='object'||!PROG._cleared)PROG._cleared={};let n=0;
  for(const C of CHAPTERS)if(chCleared(C.id)&&!PROG._cleared[C.id]){PROG._cleared[C.id]=1;n++}
  /* a chapter can only be reached once the one before it is cleared, so a clear (or progress) further on proves the earlier clears */
  const RC=CHAPTERS.slice().sort((a,b)=>b.n-a.n);for(let pass=0;pass<6;pass++){let ch=0;for(const C of RC){const p=PROG[C.id];if(!(PROG._cleared[C.id]||(p&&p.i>0)))continue;const q=chPrev(C);if(q&&!PROG._cleared[q]){PROG._cleared[q]=1;n++;ch=1}}if(!ch)break}
- if(!PROG._fix192){PROG._fix192=1;n++;for(const C of CHAPTERS){const p=PROG[C.id];if(!p||p.done||!PROG._cleared[C.id])continue;if(typeof S!=='undefined'&&S&&S.id===C.id&&typeof PS!=='undefined'&&PS===p)continue;
+ if(!PROG._fix193){PROG._fix193=1;n++;for(const C of CHAPTERS){const p=PROG[C.id];if(!p||p.done||!PROG._cleared[C.id])continue;if(typeof S!=='undefined'&&S&&S.id===C.id&&typeof PS!=='undefined'&&PS===p)continue;
   const tot=(C.quest&&C.quest.steps&&C.quest.steps.length)||(DB&&DB.scenes&&DB.scenes[C.id]&&DB.scenes[C.id].quest&&DB.scenes[C.id].quest.steps.length)||p.i;p.done=true;p.i=Math.max(p.i||0,tot||0);p.cp=null}}
  return n}catch(e){return 0}}
 const chUnlocked=C=>C.n===1||(C.n===8&&chCleared('ch3'))||chCleared('ch'+(C.n-1))||(PROG[C.id]&&(PROG[C.id].i>0||PROG[C.id].done));
@@ -10961,7 +10961,7 @@ const ikey=()=>'prog:'+slot();
 /* ---------- server ---------- */
 async function call(op,body){const b=base(),t=tok();if(!b||!t)return null;try{const r=await fetch(b+'/prog',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({op,slot:slot(),token:t},body||{}))});
  const j=await r.json().catch(()=>null);if(!r.ok||!j||!j.ok){S_.ok=false;S_.err=(j&&j.err)||('HTTP '+r.status);return null}S_.ok=true;S_.err='';return j}catch(e){S_.ok=false;S_.err='offline';return null}}
-async function upload(final){if(window.__noSave)return;const c=cur();if(!c)return;const j=await call('put',{prog:JSON.stringify(c),final:final?1:0});if(j&&j.prog){S_.last=Date.now();const newer=JSON.stringify(cur())!==JSON.stringify(c);try{apply(merge(cur(),JSON.parse(j.prog)),'')}catch(e){}S_.dirty=newer;}}
+async function upload(final){if(window.__noSave)return;const c=cur();if(!c)return;const j=await call('put',{prog:JSON.stringify(c),final:final?1:0});if(!j&&S_.err==='slow down'){S_.err='';S_.ok=null;clearTimeout(S_.rtT);S_.rtT=setTimeout(()=>upload(final),1500);return}if(j&&j.prog){S_.last=Date.now();const newer=JSON.stringify(cur())!==JSON.stringify(c);try{apply(merge(cur(),JSON.parse(j.prog)),'')}catch(e){}S_.dirty=newer;}}
 function beacon(){try{const b=base(),t=tok();if(!b||!t||window.__noSave)return;const c=cur();if(!c)return;navigator.sendBeacon(b+'/prog',JSON.stringify({op:'put',slot:slot(),token:t,prog:JSON.stringify(c),final:1}))}catch(e){}}
 
 /* ---------- full sync: browser copies → account copy → upload ---------- */
@@ -21005,6 +21005,37 @@ const relayHeld=()=>{try{return typeof O!=='undefined'&&O&&O.sup>0&&!O.relayIn}c
 /* v1.9.1 · chapter clears are written back on every scene start (see chHeal in the core): a cleared chapter can never
    again look NEW or 1/4, and the chapter after it, or the next book, can never stay locked because a flag went missing. */
 {const _bp=beginPlay;beginPlay=function(){try{if(typeof chHeal==='function'&&chHeal())saveProg()}catch(e){}return _bp.apply(this,arguments)}}
+/* read-only view of Book IV boss set pieces, for the automated boss tests */
+window.B4DBG={gy:(x,z)=>gY(x,z),get anch(){return ANCH4},get shel(){return SHEL},get chan(){return CHAN}};
+/* ---------- 💾 Save check (v1.9.3): one place that shows what this browser and the account really hold, with a report to copy.
+   On the title screen footer, and from the chapter menu. Nothing here changes the save. ---------- */
+const SAVECHK=(()=>{const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function report(){const L=[],st=(()=>{try{return NCSAVE.status()}catch(e){return{}}})();
+  L.push('Neon Codex Massive v'+(window.NCM_VERSION||'?')+' · '+new Date().toISOString());
+  L.push('Profile '+(typeof PROF!=='undefined'?PROF.cur:'?')+' · signed in '+(!!st.signedIn)+' · server '+(st.server||'none')+' · last account sync '+(st.last?new Date(st.last).toISOString():'never')+' · ok '+st.ok+(st.err?' · error '+st.err:'')+' · waiting '+(!!st.dirty));
+  let ls='ok',sz=0;try{const k='__ncm_t';localStorage.setItem(k,'1');localStorage.removeItem(k);sz=(localStorage.getItem('nca_prog_v1')||'').length}catch(e){ls='FAILS ('+(e.name||e)+')'}
+  let tot=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);tot+=(k.length+(localStorage.getItem(k)||'').length)}}catch(e){}
+  L.push('Browser save '+ls+' · progress '+Math.round(sz/1024)+' KB · all game storage '+Math.round(tot/1024)+' KB'+(window.__saveErr?' · last save error '+window.__saveErr:''));
+  const gr=PROG._grades||{},cl=PROG._cleared||{},dc=PROG._dcl||{};
+  for(let n=22;n<=35;n++){const id='ch'+n,C=CHI[id];if(!C)continue;const p=PROG[id];
+   L.push((n<29?'IV':'V')+'·'+ROMAN[n-(n<29?21:28)]+' '+C.title+': '+chStatus(C)+' · saved '+(p?(p.done?'done':'step '+p.i):'none')+' · clear records ['+[cl[id]&&'cleared',dc[id]&&'difficulty',gr[id]&&'grade',PROG['rw_'+id]&&'reward'].filter(Boolean).join(', ')+'] · open '+(!!chUnlocked(C)))}
+  return L.join('\n')}
+ function open(){let el=document.getElementById('ncm-savechk');if(el)el.remove();el=document.createElement('div');el.id='ncm-savechk';
+  el.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(4,6,18,.82);display:flex;align-items:center;justify-content:center;font:13px/1.45 system-ui,sans-serif;color:#eef';
+  const r=report(),b5=!!chUnlocked(CHI.ch29);
+  el.innerHTML='<div style="width:min(760px,94vw);max-height:88vh;overflow:auto;background:#10132a;border:1px solid #5a6bd8;border-radius:14px;padding:18px 20px"><div style="font:700 18px system-ui;margin-bottom:4px">💾 Save check</div>'
+   +'<div style="color:#aab;margin-bottom:10px">What this browser and your account hold right now. Book V is <b style="color:'+(b5?'#7dffb0">open':'#ff9a9a">locked: Book IV · Chapter VII has no clear on record yet')+'</b>.</div>'
+   +'<pre id="ncm-sc-r" style="white-space:pre-wrap;background:#070916;border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,monospace;color:#dde">'+E(r)+'</pre>'
+   +'<div style="display:flex;gap:8px;margin-top:10px"><button id="ncm-sc-c" class="pb">Copy report</button><button id="ncm-sc-s" class="pb ghost">Sync with my account now</button><button id="ncm-sc-x" class="pb ghost">Close</button></div></div>';
+  document.body.appendChild(el);
+  el.querySelector('#ncm-sc-x').onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};
+  el.querySelector('#ncm-sc-c').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);el.querySelector('#ncm-sc-c').textContent='Copied ✓'}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(x){}ta.remove();el.querySelector('#ncm-sc-c').textContent='Copied ✓'}};
+  el.querySelector('#ncm-sc-s').onclick=async()=>{const b=el.querySelector('#ncm-sc-s');b.textContent='Syncing…';try{saveProg();await NCSAVE.sync('signin')}catch(e){}open()}}
+ /* a button on the title screen footer and in the chapter menu */
+ setInterval(()=>{try{const f=document.querySelector('.mm-f');if(f&&!f.querySelector('[data-ncmsc]')){const b=document.createElement('button');b.className='pb ghost';b.dataset.ncmsc=1;b.textContent='💾 Save check';b.onclick=e=>{e.stopPropagation();open()};f.appendChild(b)}
+  const c=document.querySelector('#chsel.on');if(c&&!document.getElementById('ncm-sc-b')){const b=document.createElement('button');b.id='ncm-sc-b';b.className='pb ghost';b.textContent='💾 Save check';b.style.cssText='position:absolute;right:16px;bottom:14px;z-index:5';b.onclick=e=>{e.stopPropagation();open()};c.appendChild(b)}}catch(e){}},1000);
+ return{open,report}})();
+window.SAVECHK=SAVECHK;
 
 return{B4M,B4D,B5M,B5D,API:typeof B4API!=='undefined'?B4API:null}})();
 

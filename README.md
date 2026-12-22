@@ -1,4 +1,22 @@
-# Neon Codex Massive v1.9.2 — Chapters finished while signed in save again
+# Neon Codex Massive v1.9.3 — Saves you can see, and old saves repaired
+
+- **v1.9.2's fix was right, but it could not repair every save the old bug had already damaged, and you had no way to see which version you were running.** This release reproduces the real setup: the actual game server, a signed-in account, and a browser that keeps its storage between reloads.
+  - On the old v1.9.0 build, Book IV · Chapter III finished all four objectives but stayed saved at 1/4, exactly as reported.
+  - Opening the same account in v1.9.3 repaired it to done.
+  - The next chapter kept its progress through a reload half-way through and after it was finished.
+- **The real version is now on the title screen** (it said "v1.0" whatever you were running).
+- **💾 Save check** sits on the title screen and in the chapter menu. It shows what this browser and your account actually hold:
+  - which version is running, whether you are signed in, when the last account sync happened and any error;
+  - whether this browser is accepting saves;
+  - for every Book IV and Book V chapter: its saved progress and every clear on record.
+  - It says plainly whether Book V is open, and what it is waiting for.
+  - "Copy report" puts all of it on the clipboard.
+- **Finishing a chapter records the clear first**, before the complete screen works out rewards and grades, so nothing on that screen can lose it.
+- **Older clears count too.** Every version has set a first-clear reward flag when a chapter is finished, so that flag now counts as a clear. Chapters that the old sync left part-way are marked done once more, using it.
+- **A save this browser refuses** (for example, storage full or blocked) now shows a warning instead of failing silently. The backup copy and your account still hold the progress.
+- An account upload the server asks to slow down is retried a moment later instead of waiting a minute.
+
+## v1.9.2 — Chapters finished while signed in save again
 
 - **Fixed: a chapter played while signed in could stay stuck at the objective it had reached at the first cloud sync.** This is why Book IV · Chapter III kept going back to 1/4 however many times it was cleared. It could happen in any chapter of any book.
   - **The cause:** a few seconds after each save, the account sync merges the server's copy into the game. The merge keeps the smaller of the two chapter timers, so while you play it almost always differs from your own copy. Each time it did, the sync replaced every chapter record with a fresh copy. The game went on recording the chapter you were playing onto the old record, which was no longer the one saved.
