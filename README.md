@@ -1,3 +1,17 @@
+# Neon Codex Massive v1.9.6 — Book V: the flying dragon is back, and a recruited Kaedrin transforms on his own
+
+- **Book V · Chapter III: Solvanyr's head, neck, wings and tail are back.** v1.9.5 cut away everything of him above the deck, which took the whole flying dragon with it. Now only the box of space directly over the deck is cut, so:
+  - his neck and head rise from the front of the deck, his wings spread out on both sides and his tail trails behind, and you are flying on his back again;
+  - nothing of him rises inside the deck where you, your party and the enemies walk, so there is no clipping through his back;
+  - the scaled hide, spine and plate rim on the deck stay.
+  - The same fix applies to Thalveyn's crossing in Chapter V.
+- **A recruited Kaedrin Vey no longer transforms your Kaedrin.** When you played Kaedrin and recruited Kaedrin as a party member in a Book V chapter, his E (Flaritivan Ascension) rebuilt *your* model and swapped *your* kit, which broke your animations. Allies run their abilities with the player's own code, and the transformation only checked "is this Kaedrin?", so it changed the player.
+  - The recruited Kaedrin now has his own copy of the kit, his own model swap into Draco form, and his own 20-second timer. He changes back when the timer runs out or when he goes down.
+  - Your Kaedrin is never touched by his transformation, and your own transformation no longer changes his abilities.
+  - Effects that follow the caster (the Draco Ascension fire) now follow the ally who cast them.
+  - In Draco form the recruited Kaedrin now uses his Draco abilities (Talon, Drake Dive, Aether Blast, Fireball, Nova) instead of basic attacks only.
+- The title screen now reads v1.9.6.
+
 # Neon Codex Massive v1.9.5 — Book V: the dragon's back, the gate, Tallyforge, portraits and fuller arenas
 
 - **Book V · Chapter III: you stand on Solvanyr's back again.** The dragon under the boss arena is many times the arena's size. His wings, neck and spine plates rose about 51 m above the deck and spread 63 m to each side, with nothing solid in them. You walked through him and he filled the screen.

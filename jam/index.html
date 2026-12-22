@@ -412,7 +412,7 @@ function card(p){const has=O.has(p),inf=O.info(p),mp=p==='mp';const hn=inf&&inf.
  <div class="row"><button class="pb" data-p="${p}" data-a="play">${has?'▶ Continue':'▶ New game'}</button>${has?`<button class="pb ghost" data-p="${p}" data-a="new">New</button>`:''}</div>${has?`<button class="lnk" data-p="${p}" data-a="wipe">Delete ${mp?'multiplayer':'campaign'} save</button>`:''}</div>`}
 function render(){mm.querySelector('.mm-c').innerHTML=card('camp')+card('mp')}
 function show(){if(mm)return;mm=document.createElement('div');mm.id='mainm';mm.appendChild(stars());
- mm.insertAdjacentHTML('beforeend',`<div class="mm-t"><h1>NEON CODEX <span>MASSIVE</span></h1><p>The Aurealium Order</p></div><div class="mm-c"></div><div class="mm-f"><button class="pb ghost" data-a="set">⚙ Settings</button></div><div class="mm-v">${O.dev?'DEV MODE · full studio · ':''}v${window.NCM_VERSION||'1.9.5'} · Aurealium Order</div>`);
+ mm.insertAdjacentHTML('beforeend',`<div class="mm-t"><h1>NEON CODEX <span>MASSIVE</span></h1><p>The Aurealium Order</p></div><div class="mm-c"></div><div class="mm-f"><button class="pb ghost" data-a="set">⚙ Settings</button></div><div class="mm-v">${O.dev?'DEV MODE · full studio · ':''}v${window.NCM_VERSION||'1.9.6'} · Aurealium Order</div>`);
  document.body.appendChild(mm);render();const ld=document.getElementById('loading');if(ld)ld.style.display='none';mm.classList.add('on');document.body.classList.add('mm');
  mm.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,p=b.dataset.p;
   if(a==='play')go(p);else if(a==='new'||a==='wipe'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.dataset.t=b.textContent;b.textContent='Click again to confirm';b.style.borderColor='var(--rd)';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=b.dataset.t;b.style.borderColor=''}},3200);return}O.wipe(p);render();if(a==='new')go(p)}
@@ -1955,7 +1955,7 @@ function seedDefaults(){DB.scenes={};DB.order=[];for(const s of[buildHub(),build
 </script>
 <script>
 /* ============ PLAY · hero, combat, enemies, quest engine, HUD ============ */
-window.NCM_VERSION='1.9.5';const PROG={_stars:0};
+window.NCM_VERSION='1.9.6';const PROG={_stars:0};
 function prog(id){return PROG[id]||(PROG[id]={i:0,flags:{},killed:{},opened:{},done:false,t:0,kills:0,deaths:0,chests:0,cp:null,relic:false})}
 function saveProg(){try{if(PS&&S&&S.id&&PS.__id===S.id&&PROG[S.id]&&PROG[S.id]!==PS&&typeof PS==='object'&&PS.flags){const o=PROG[S.id];PS.done=!!(PS.done||(o.done&&PS.i>=o.i));PROG[S.id]=PS}}catch(e){}try{localStorage.setItem('nca_prog_v1',JSON.stringify({PROG,Hero}));window.__saveErr=''}catch(e){window.__saveErr=String(e&&e.name||e);if(!window.__saveWarned){window.__saveWarned=1;try{toast('⚠ This browser refused to save ('+window.__saveErr+'). Your progress is kept in the backup copy and on your account if you are signed in.','bad')}catch(x){}}}}
 function loadProg(){try{const j=JSON.parse(localStorage.getItem('nca_prog_v1')||'null');if(j){Object.assign(PROG,j.PROG||{});if(j.Hero&&j.Hero.key&&KITS[j.Hero.key]){Hero.key=j.Hero.key;Hero.pals=j.Hero.pals||{}}}}catch(e){}}
@@ -20027,6 +20027,8 @@ function nvPal(c){if(c===undefined||c===null)return'Void';const r=(c>>16&255)/25
  let best='Void',bd=1e9;for(const[n,h]of NVHUE){const R=(h>>16&255)/255,G=(h>>8&255)/255,Bq=(h&255)/255,d=(R-r)**2+(G-g)**2+(Bq-b)**2;if(d<bd){bd=d;best=n}}return best}
 function nv(name,o){if(!NV||typeof RT==='undefined'||!RT.root)return null;o=o||{};
  try{if(typeof OPT!=='undefined'&&OPT&&OPT.fx===0&&!(o.prio>0))return null;
+  /* an effect started by an ally's ability follows that ally, not the player (allies run their abilities with the player's code) */
+  if(typeof AKC!=='undefined'&&AKC&&typeof o.follow==='function'){const a=AKC,f0=o.follow;o.follow=()=>{if(!ALY.includes(a)||a.down>0)return false;return akCtx2(a,f0)}}
   /* big additive effects over bright floors wash out to white under the bloom: the larger the effect, the softer it is drawn */
   if(o.op===undefined){const S=o.s||1;o.op=S>=2.2?.6:S>=1.4?.75:S>=1?.88:1}return NV.play(name,Object.assign({root:RT.root},o))}catch(e){console.warn('[nova]',e);return null}}
 /* the effect's own height and width in Nova units (≈ 2 m across at scale 1) */
@@ -20117,10 +20119,13 @@ function mk5Skiff(d){const w=(d&&d.w)||16,l=(d&&d.len)||40,g=new THREE.Group(),p
 function mk5Dragonback(d){const k=(d&&d.dragon)||'solvanyr',w=(d&&d.w)||20,L=(d&&d.len)||40,g=new THREE.Group();let m=null;try{m=mkModel5(k,{})}catch(e){}if(!m)return g;
  /* the room rides on its back. v1.9.5: the dragon is many times the room's size, and his wings, neck and spine plates used to rise straight
     through the deck with nothing solid in them, so you walked through him and he filled the screen. Everything of him above the deck is now cut
-    away (a clipping plane that follows the deck), and the deck itself is dressed as his back: scaled hide, a spine and a rim of plates. */
+    away (a clipping plane that follows the deck), and the deck itself is dressed as his back: scaled hide, a spine and a rim of plates.
+    v1.9.6: only the box of space over the deck is cut now (five planes, clipIntersection), so his head, neck, wings and tail are back,
+    flying all around the room, and nothing of him rises inside the deck where you and the enemies walk. */
  m.userData.clip='idle';const s=w/1.6;m.scale.multiplyScalar(s);m.rotation.y=PI;m.position.y=-2.6*s;g.add(m);
- try{R.localClippingEnabled=true}catch(e){}const cut=new THREE.Plane(new THREE.Vector3(0,-1,0),0);
- m.traverse(o=>{o.userData.noOutline=1;if(o.userData.hull){o.visible=false;return}if(!o.material)return;const one=x=>{const c=x.clone();c.clippingPlanes=[cut];c.clipShadows=true;return c};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material)});
+ try{R.localClippingEnabled=true}catch(e){}const hx=w/2+.6,hz=L/2+.6,LOC=[[0,-1,0,-.35],[1,0,0,-hx],[-1,0,0,-hx],[0,0,1,-hz],[0,0,-1,-hz]].map(q=>new THREE.Plane(new THREE.Vector3(q[0],q[1],q[2]),q[3])),cuts=LOC.map(p=>p.clone());
+ const place=()=>{g.updateMatrixWorld(true);for(let i=0;i<5;i++)cuts[i].copy(LOC[i]).applyMatrix4(g.matrixWorld)};
+ m.traverse(o=>{o.userData.noOutline=1;if(o.userData.hull){o.visible=false;return}if(!o.material)return;const one=x=>{const c=x.clone();c.clippingPlanes=cuts;c.clipIntersection=true;c.clipShadows=true;return c};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material)});
  const hide=k==='thalveyn'?0x3a8ab8:0xe8c27a,dark=k==='thalveyn'?0x24607e:0xb88a4a,glow=k==='thalveyn'?0x8ae0ff:0xffd27a;
  const sh=new THREE.Mesh(new THREE.BoxGeometry(w,.4,L),stdM(hide,{roughness:.65}));sh.position.y=-.25;g.add(sh);
  /* the spine down the middle and rows of scales, all flat on the deck so nothing trips you */
@@ -20128,8 +20133,8 @@ function mk5Dragonback(d){const k=(d&&d.dragon)||'solvanyr',w=(d&&d.w)||20,L=(d&
  for(let z=-L/2+2;z<L/2-1;z+=2.4){const p=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.05,3),stdM(glow,{emissive:glow,emissiveIntensity:.25,roughness:.4}));p.position.set(0,-.01,z);p.rotation.y=PI/2;p.scale.z=.6;g.add(p);
   for(const sx of[-1,1])for(const xx of[w*.22,w*.36]){const q=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.03,6),stdM(dark,{roughness:.6}));q.position.set(sx*xx+(z%4.8?0:sx*.6),-.03,z+1.2);q.scale.z=.55;g.add(q)}}
  for(const sx of[-1,1])g.add(B(Bx(.5,.3,L),stdM(dark,{roughness:.5}),sx*(w/2-.25),-.05,0));
- const wp=new THREE.Vector3(),a=new THREE.Object3D();a.userData.anim=(o,t)=>{m.position.y=-2.6*s+Math.sin(t*1.1)*.25;m.rotation.z=Math.sin(t*.5)*.03;g.getWorldPosition(wp);cut.constant=wp.y-.35};g.add(a);
- g.updateMatrixWorld(true);g.getWorldPosition(wp);cut.constant=wp.y-.35;return g}
+ const wp=new THREE.Vector3(),a=new THREE.Object3D();a.userData.anim=(o,t)=>{m.position.y=-2.6*s+Math.sin(t*1.1)*.25;m.rotation.z=Math.sin(t*.5)*.03;place()};g.add(a);
+ place();return g}
 /* lamps, banners and rails of the Aether */
 function mk5Lamp(){const g=new THREE.Group(),pm=pearl(),gm=gold5();g.add(B(Cy(.12,.18,3.4,6),pm,0,1.7,0),B(Tr(.32,.04,4,14),gm,0,3.5,0,PI/2),B(Oc(.22),glw(ORG),0,3.5,0),halo(ORG,2.6,0,3.5,0,.7),B(Tr(.45,.025,4,18),glw(VIO),0,3.5,0));
  const r=g.children[4];const a=new THREE.Object3D();a.userData.anim=(o,t)=>{r.rotation.y=t*.8;r.rotation.x=Math.sin(t*.6)*.4};g.add(a);return OL(g)}
@@ -20615,13 +20620,30 @@ const VI5=0xb04dff,OR5=0xff8a2a,LMP=0xffb347,LDG=0xd9b8ff;
 /* =====================================================================  KAEDRIN VEY · THE DRACO WARRIOR  ===================================================================== */
 const ring5=(col,r,y)=>{try{const m=new THREE.Mesh(new THREE.TorusGeometry(r,.05,4,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9}));m.rotation.x=PI/2;m.position.set(P.x,P.y+(y||1.2),P.z);RT.root.add(m);let t=0;TMR.push({t:0,fn:function st(){t+=.03;m.scale.setScalar(1+t*2);m.material.opacity=.9*(1-t);if(t<1)TMR.push({t:.03,fn:st});else RT.root.remove(m)}})}catch(e){}};
 /* the transformation: a spiral of violet and orange fire, a white flash and a shockwave, and he steps out with wings open */
-function k5Swap(to,free){if(!iam('kaedrin'))return;const up=to==='draco';K5.form=up?'kaedrinDraco':'kaedrin';const K=KITS.kaedrin;K.combo=up?K5.dra.combo:K5.cor.combo;K.ab=up?K5.dra.ab:K5.cor.ab;K.role=up?'The Draco Warrior · Draco Form':'The Draco Warrior · Corinthian Form';
+/* v1.9.6: a recruited Kaedrin transforms on his own. Allies run their abilities with the player's code (P and Hero.key briefly swapped to them),
+   so his transformation used to rebuild the player's model and rewrite the shared Kaedrin kit: the player transformed instead of him,
+   with broken animations, and the player's own transformation changed the ally's abilities. Now an ally Kaedrin has his own kit copy,
+   his own model swap and his own 20 s timer, and the player's Kaedrin is never touched. */
+const k5Kit=up=>Object.assign({},KITS.kaedrin,{combo:up?K5.dra.combo:K5.cor.combo,ab:up?K5.dra.ab:K5.cor.ab,role:up?'The Draco Warrior · Draco Form':'The Draco Warrior · Corinthian Form'});
+function k5AllySwap(a,to,free){const up=to==='draco';if((a.k5form==='draco')===up)return;a.k5form=up?'draco':'cor';a.K=k5Kit(up);
+ try{K5.next=up?'draco':null;const g2=buildChar('kaedrin',palFor('kaedrin'));K5.next=null;const rig=g2.userData.rig;HUB.poseApply(rig,Object.assign(HUB.PZ(),HUB.STANCE.kaedrin||{}));try{HUB.outlineify(g2)}catch(e){}
+  const old=a.g;g2.position.copy(old.position);g2.rotation.copy(old.rotation);g2.scale.copy(old.scale);if(a.plate){old.remove(a.plate);g2.add(a.plate);a.plate.position.set(0,(g2.userData.hgt||1.9)+.65,0)}
+  if(old.parent){old.parent.add(g2);old.parent.remove(old)}try{HUB.disposeTree(old)}catch(e){}a.g=g2;a.R=rig;if(typeof AKC!=='undefined'&&AKC===a)HR=rig;
+  a.b={aL:rig.armL?rig.armL.rotation.x:0,aR:rig.armR?rig.armR.rotation.x:0,lL:rig.legL?rig.legL.rotation.x:0,lR:rig.legR?rig.legR.rotation.x:0};a.act=null;if(a.ps)a.ps.act=null}catch(e){K5.next=null;console.warn('[k5 ally swap]',e)}
+ a.pcd=a.pcd||{};if(up){a.k5t=20;a.pcd.release=1;if(!free)a.pcd.ascend=45*1.45}else{a.k5t=0;a.pcd.ascend=Math.max(a.pcd.ascend||0,free?0:45*1.45)}
+ try{const x=a.x,y=a.y,z=a.z;pillarFx(x,z,up?OR5:VI5,3);if(up){nv('Phoenix Heart',{pal:'Void',s:1.1,ground:true,...nvAt(x,z),life:2,prio:1});nv('Crown Break',{pal:'Ember',s:1,x,y:y+1.3,z,prio:1})}else nv('Warp Jump',{pal:'Dream',s:.75,x,y:y+1.2,z,dur:1.2});
+  if(up)dmgNum(x,y+2.6,z,'DRACO FORM','crit')}catch(e){}}
+/* an ally Kaedrin keeps his own kit from the moment he joins, and drops back to his Corinthian form when his 20 s run out or he goes down */
+onTick(dt=>{try{if(typeof ALY==='undefined')return;for(const a of ALY){if(a.hero!=='kaedrin')continue;if(!a.k5form){a.k5form='cor';a.K=k5Kit(false)}
+  if(a.k5form==='draco'){a.k5t-=dt;if(a.k5t<=0||a.down>0)akCtx2(a,()=>k5AllySwap(a,'cor'))}}}catch(e){}});
+function k5Swap(to,free){if(typeof AKC!=='undefined'&&AKC){if(AKC.hero==='kaedrin')k5AllySwap(AKC,to,free);return}if(!iam('kaedrin'))return;const up=to==='draco';K5.form=up?'kaedrinDraco':'kaedrin';const K=KITS.kaedrin;K.combo=up?K5.dra.combo:K5.cor.combo;K.ab=up?K5.dra.ab:K5.cor.ab;K.role=up?'The Draco Warrior · Draco Form':'The Draco Warrior · Corinthian Form';
  const saved=Object.assign({},P.cd);try{K5.next=up?'draco':null;heroG.userData.key='__k5';ensureHero();K5.next=null;applyKit()}catch(e){K5.next=null;console.warn('[k5 swap]',e)}
  for(const k in saved)if(P.cd[k]!==undefined||K.ab.some(a=>a.id===k))P.cd[k]=saved[k];
  if(up){K5.t=20;P.cd.release=1;if(!free)P.cd.ascend=45}else{K5.t=0;P.cd.ascend=Math.max(P.cd.ascend||0,free?0:45)}
  try{aoe(P.x,P.z,5,(up?24:12)*P.pm,{kb:9,col:up?OR5:LDG});pillarFx(P.x,P.z,up?OR5:VI5,3);if(up){nv('Phoenix Heart',{pal:'Void',s:1.25,ground:true,...nvAt(P.x,P.z),life:2.2,prio:1});nv('Crown Break',{pal:'Ember',s:1.15,x:P.x,y:P.y+1.3,z:P.z,prio:1})}else nv('Warp Jump',{pal:'Dream',s:.8,x:P.x,y:P.y+1.2,z:P.z,dur:1.2});CY.shake=Math.max(CY.shake,.6);
   if(up)titleCard('FLARITIVAN ASCENSION','Kaedrin and Vey, as one','Draco Form · fly with jump · 20 s');sfx(up?140:420,1.2,'sawtooth',.06,up?260:-200)}catch(e){}}
-K5.free=()=>{if(iam('kaedrin')&&K5.form!=='kaedrinDraco')k5Swap('draco',true)};
+try{window.B4K5={get form(){return K5.form},swap:(t,f)=>k5Swap(t,f)}}catch(e){}
+K5.free=()=>{if(typeof AKC!=='undefined'&&AKC){if(AKC.hero==='kaedrin')k5AllySwap(AKC,'draco',true);return}if(iam('kaedrin')&&K5.form!=='kaedrinDraco')k5Swap('draco',true)};
 onTick(dt=>{if(!iam('kaedrin')||!heroG)return;
  if(K5.form==='kaedrinDraco'){K5.t-=dt;if(K5.t<=0||P.dead)k5Swap('cor')}
  /* Feather-Light (hover on the sails up to 3 s) and, as a dragon, real flight: hold jump to rise, release to glide */
@@ -20692,7 +20714,7 @@ try{Object.assign(TRK,{kaedrin:['tip'],mirel:['tip'],corvane:['tip']})}catch(e){
 try{HERO_BASES.push(...K5K)}catch(e){}
 try{Object.assign(UNL.PRICE,{kaedrin:1500,mirel:1500,corvane:1500})}catch(e){}
 try{Object.assign(AKS,{kaedrin:{rng:3.4},mirel:{rng:7,keep:4},corvane:{rng:3}})}catch(e){}
-try{Object.assign(AKAI,{kaedrin:[['ascend',c=>c.n6>=3||c.boss],['halolance',c=>c.g<12],['census',c=>c.g<10],['starline',c=>c.g>3&&c.g<8],['scriptward',c=>c.pm<.6],['emberheart',c=>c.pm<.5]],
+try{Object.assign(AKAI,{kaedrin:[['ascend',c=>c.n6>=3||c.boss],['nova',c=>c.n6>=2||c.boss],['drakedive',c=>c.g>3&&c.g<10],['fireball',c=>c.g<14],['aetherblast',c=>c.g<8],['talon',c=>c.g<3],['halolance',c=>c.g<12],['census',c=>c.g<10],['starline',c=>c.g>3&&c.g<8],['scriptward',c=>c.pm<.6],['emberheart',c=>c.pm<.5]],
  mirel:[['everyone',c=>c.n9>=3||c.boss],['hearthsong',c=>c.pm<.6],['askground',c=>c.n6>=2],['unmask',c=>c.g<8],['lantern',c=>c.g<10],['harvest',c=>c.g<3.5]],
  corvane:[['march',c=>c.n9>=3||c.boss],['censuscall',c=>c.n6>=3],['strike',c=>c.g<4],['record',c=>c.g<7],['ledgerwall',c=>c.pm<.5],['rewrite',c=>c.pm<.4]]})}catch(e){}
 try{Object.assign(ALR,{kaedrin:{t:'m',sp:'slam',col:VI5,hpm:1.1,dmm:1.08},mirel:{t:'r',sp:'heal',col:LMP,hpm:.9,dmm:.95},corvane:{t:'m',sp:'slam',col:LDG,hpm:1.3,dmm:1}})}catch(e){}
