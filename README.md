@@ -1,4 +1,14 @@
-# Neon Codex Massive v1.9.1 — Nova VFX in every book · Book IV clears count again
+# Neon Codex Massive v1.9.2 — Chapters finished while signed in save again
+
+- **Fixed: a chapter played while signed in could stay stuck at the objective it had reached at the first cloud sync.** This is why Book IV · Chapter III kept going back to 1/4 however many times it was cleared. It could happen in any chapter of any book.
+  - **The cause:** a few seconds after each save, the account sync merges the server's copy into the game. The merge keeps the smaller of the two chapter timers, so while you play it almost always differs from your own copy. Each time it did, the sync replaced every chapter record with a fresh copy. The game went on recording the chapter you were playing onto the old record, which was no longer the one saved.
+  - **What you saw:** the clear itself was saved (the grade and the ✓ on the difficulty), but the chapter stayed at 1/4 with "Continue chapter".
+  - **The fix:** the sync now writes merged values into the game's own records and never touches the chapter being played. Every save also puts the live chapter record back if anything else has swapped it out.
+  - **Saves stuck by the old bug are repaired once, when you next load in:** every cleared chapter whose record stopped part-way is marked done.
+  - **Book V** opens as soon as Book IV · Chapter VII is cleared. If VII had been held back by a lost clear, it is open to play.
+  - A new test (`test/chapter-sync.js`) plays a chapter while signed in, against a server that merges like the real one. It fails on v1.9.1 and passes now, and it is part of `npm test`.
+
+## v1.9.1 — Nova VFX in every book · Book IV clears count again
 
 - **Book IV · Chapter III no longer looks unfinished, and Book V opens as it should.**
   - **The cause:** a chapter only counted as cleared while its progress entry still said "done". Replaying a chapter deletes that entry, and older versions and repairs could drop it too. Your clears were still recorded in other places (the grade stars on each card, the ✓ on a difficulty, the clear list), but the menu ignored them. So cleared chapters showed NEW or 1/4, the chapter after them could stay locked, and so could Book V.

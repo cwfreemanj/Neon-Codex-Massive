@@ -8,7 +8,7 @@ const {run,context}=client({html:path.join(__dirname,'../../index.html')});conte
 const out=run(`(()=>{localStorage.setItem('nca_heropicked','1');ensureHero();seedDefaults();ensureChapters();
  for(const k of Object.keys(PROG))delete PROG[k];
  /* Books I–III fully cleared the normal way */
- PROG._cleared={};for(let n=1;n<=21;n++)PROG._cleared['ch'+n]=1;
+ PROG._cleared={};PROG._fix192=1;for(let n=1;n<=21;n++)PROG._cleared['ch'+n]=1;
  /* Book IV: I–VI cleared (grades kept) but their entries are gone; III is being replayed at 1/4; VII never played */
  PROG._grades={};for(let n=22;n<=27;n++)PROG._grades['ch'+n]={stars:2};PROG._dcl={ch24:1};PROG.ch24={i:1,flags:{},killed:{},opened:{},done:false,t:0,kills:0,deaths:0,chests:0,cp:null,relic:false};
  const r={};r.before28=!!chUnlocked(CHI.ch28);r.status={};for(let n=22;n<=28;n++)r.status['ch'+n]=chStatus(CHI['ch'+n]);r.ch29=!!chUnlocked(CHI.ch29);

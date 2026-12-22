@@ -1957,7 +1957,7 @@ function seedDefaults(){DB.scenes={};DB.order=[];for(const s of[buildHub(),build
 /* ============ PLAY · hero, combat, enemies, quest engine, HUD ============ */
 const PROG={_stars:0};
 function prog(id){return PROG[id]||(PROG[id]={i:0,flags:{},killed:{},opened:{},done:false,t:0,kills:0,deaths:0,chests:0,cp:null,relic:false})}
-function saveProg(){try{localStorage.setItem('nca_prog_v1',JSON.stringify({PROG,Hero}))}catch(e){}}
+function saveProg(){try{if(PS&&S&&S.id&&PS.__id===S.id&&PROG[S.id]&&PROG[S.id]!==PS&&typeof PS==='object'&&PS.flags){const o=PROG[S.id];PS.done=!!(PS.done||(o.done&&PS.i>=o.i));PROG[S.id]=PS}}catch(e){}try{localStorage.setItem('nca_prog_v1',JSON.stringify({PROG,Hero}))}catch(e){}}
 function loadProg(){try{const j=JSON.parse(localStorage.getItem('nca_prog_v1')||'null');if(j){Object.assign(PROG,j.PROG||{});if(j.Hero&&j.Hero.key&&KITS[j.Hero.key]){Hero.key=j.Hero.key;Hero.pals=j.Hero.pals||{}}}}catch(e){}}
 let AC=null,MUTE=false;
 function sfx(f,d=.1,t='square',v=.04,sl=0){if(MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);if(sl)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+sl),n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(typeof AUD!=='undefined'?AUD.cat(AC,'fx'):AC.destination);o.start();o.stop(n+d)}catch(e){}}
@@ -1991,7 +1991,7 @@ function applyObjState(){const Q=QSTEPS();
  for(const a of ANCH)if(PS.killed[a.o.id]){a.dead=true;a.g.visible=false;RT.hidden.add(a.o.id)}
  buildCols()}
 function beginPlay(o){o=o||{};playOn=true;if(typeof NET!=='undefined'&&NET.mp()&&(S.visit||S.mine)&&typeof PROG!=='undefined'&&PROG[S.id])delete PROG[S.id]; /* v15: player-built hubs always start from the owner's saved build – objectives/enemies reset whenever the hub is empty; joiners get the live state from whoever is already inside */
- PS=prog(S.id);if(typeof rwSync==='function')rwSync();clearKitFx();ensureHero();heroG.visible=true;P.act=null;P.dash=null;P.leap=null;P.drawing=0;P.block=0;
+ PS=prog(S.id);try{Object.defineProperty(PS,'__id',{value:S.id,configurable:true,enumerable:false})}catch(e){}if(typeof rwSync==='function')rwSync();clearKitFx();ensureHero();heroG.visible=true;P.act=null;P.dash=null;P.leap=null;P.drawing=0;P.block=0;
  try{for(const e of ENEM)cleanTele(e);for(const t of TELE)teleDrop(t.m);for(const g of LTS)teleDrop(g);LTS.clear();fxClear()}catch(x){}EG=new THREE.Group();RT.root.add(EG);ENEM=[];ANCH=[];PRJ=[];ORB=[];WAVE=[];TELE=[];ARC=[];bossE=null;nearI=null;
  OB={gates:[],conns:[],chests:[],relics:[],altars:[],cps:[],zones:[],haz:[]};
  for(const ob of S.objs){const c=CATI[ob.k],g=RT.inst.get(ob.id);if(!g)continue;const e={o:ob,g};
@@ -4182,6 +4182,8 @@ function chHeal(){try{if(typeof CHAPTERS==='undefined'||!CHAPTERS.length)return 
  for(const C of CHAPTERS)if(chCleared(C.id)&&!PROG._cleared[C.id]){PROG._cleared[C.id]=1;n++}
  /* a chapter can only be reached once the one before it is cleared, so a clear (or progress) further on proves the earlier clears */
  const RC=CHAPTERS.slice().sort((a,b)=>b.n-a.n);for(let pass=0;pass<6;pass++){let ch=0;for(const C of RC){const p=PROG[C.id];if(!(PROG._cleared[C.id]||(p&&p.i>0)))continue;const q=chPrev(C);if(q&&!PROG._cleared[q]){PROG._cleared[q]=1;n++;ch=1}}if(!ch)break}
+ if(!PROG._fix192){PROG._fix192=1;n++;for(const C of CHAPTERS){const p=PROG[C.id];if(!p||p.done||!PROG._cleared[C.id])continue;if(typeof S!=='undefined'&&S&&S.id===C.id&&typeof PS!=='undefined'&&PS===p)continue;
+  const tot=(C.quest&&C.quest.steps&&C.quest.steps.length)||(DB&&DB.scenes&&DB.scenes[C.id]&&DB.scenes[C.id].quest&&DB.scenes[C.id].quest.steps.length)||p.i;p.done=true;p.i=Math.max(p.i||0,tot||0);p.cp=null}}
  return n}catch(e){return 0}}
 const chUnlocked=C=>C.n===1||(C.n===8&&chCleared('ch3'))||chCleared('ch'+(C.n-1))||(PROG[C.id]&&(PROG[C.id].i>0||PROG[C.id].done));
 const chStatus=C=>{const p=PROG[C.id];if(p&&p.done)return'done';if(chCleared(C.id)&&!(p&&p.i>0))return'done';if(!chUnlocked(C))return'locked';const q=DB.scenes[C.id]&&DB.scenes[C.id].quest;if(p&&p.i>0)return'prog';return'new'};
@@ -10939,7 +10941,12 @@ function merge(local,other){if(!other||!other.PROG)return local;if(!local||!loca
  const HA=A._hero||{},HB=B._hero||{};R._hero={};for(const k of new Set([...Object.keys(HA),...Object.keys(HB)])){const a=HA[k],b=HB[k];R._hero[k]=!a?b:!b?a:((b.pr|0)!==(a.pr|0)?(b.pr|0)>(a.pr|0):((b.lv|0)>(a.lv|0))||((b.lv|0)===(a.lv|0)&&(b.xp|0)>(a.xp|0)))?b:a}
  if('_stars' in A)R._stars=A._stars;else delete R._stars;return{PROG:R,Hero:local.Hero||other.Hero}}
 /* put merged progress into the running game (no reload) */
-function apply(m,why){if(!m||!m.PROG)return false;const before=JSON.stringify(PROG);const N=m.PROG;for(const k in N){if(k==='_stars'&&slot()==='mp')continue;PROG[k]=N[k]}
+/* v1.9.2: merged values are written INTO the game's own objects, never swapped for new ones. The chapter being played keeps
+   its live record (it is the newest there is): swapping it used to leave the game recording a run on an object nobody saved,
+   so a chapter finished while signed in stayed at the objective it had reached when the sync came back (Book IV · III at 1/4). */
+function into(t,v){for(const x of Object.keys(t))if(!(x in v))delete t[x];for(const x in v)t[x]=v[x]}
+function live(k){try{return typeof S!=='undefined'&&S&&S.id===k&&typeof PS!=='undefined'&&PS&&PROG[k]===PS}catch(e){return false}}
+function apply(m,why){if(!m||!m.PROG)return false;const before=JSON.stringify(PROG);const N=m.PROG;for(const k in N){if(k==='_stars'&&slot()==='mp')continue;if(live(k))continue;const a=PROG[k],b=N[k];if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b))into(a,b);else PROG[k]=b}
  if(JSON.stringify(PROG)===before)return false;_save();try{applyKit();rwSync()}catch(e){}try{if(NET.authed){NET.stat();NET.appear()}}catch(e){}try{updateHud(true)}catch(e){}try{if(typeof renderChapters==='function'&&document.querySelector('#chsel.on'))renderChapters()}catch(e){}
  if(why)try{toast(why)}catch(e){}return true}
 
