@@ -1,4 +1,31 @@
-# Neon Codex Massive v1.9.4 — Optimar can be beaten
+# Neon Codex Massive v1.9.5 — Book V: the dragon's back, the gate, Tallyforge, portraits and fuller arenas
+
+- **Book V · Chapter III: you stand on Solvanyr's back again.** The dragon under the boss arena is many times the arena's size. His wings, neck and spine plates rose about 51 m above the deck and spread 63 m to each side, with nothing solid in them. You walked through him and he filled the screen.
+  - Everything of him above the deck is now cut away, with no outline either. He stays visible below the deck.
+  - The deck itself is dressed as his back: scaled hide, a glowing spine down the middle and a rim of plates. All of it is flat, so nothing trips you.
+  - The same fix applies to Thalveyn's crossing in Chapter V.
+- **Book V · Chapter II: the boss waits behind his gate.**
+  - Tallyforge flies, and a hit through the closed gate (from your ally or a long-range ability) used to pull him early, so he got stuck between the gate and his arena.
+  - Every Book V boss now sleeps until his objective is the current one, or until you are inside his arena. While asleep he holds his spawn point, cannot be hurt and cannot be pulled.
+- **Tallyforge is a real fight now:**
+  - 19,500 health (was 16,500), and he hits a little harder.
+  - **Ledger Cross:** two ruled beams cross where you stand. From phase II there are two crosses, offset.
+  - **Recount:** rings of ledger tiles burst out of him, each ring turned half a tile from the last. Four rings from phase III.
+  - **Census Seal** (from phase II): a seal stamps down where you are heading, two or three times, and leaves a slowing pool.
+  - **The Audit** (from phase II): he marks a 4×4 grid of columns around you and brings them all down at once. One square, marked green, is safe.
+- **Book V objective pop-ups always show who is talking.** Brother Kindle, Solvanyr, Grauvoth and Umbriel were passed to the pop-up without their Book V tag, so it looked for them among the champions and showed no portrait. They now show their portrait and name.
+- **Fuller arenas in every Book V chapter.** Each arena floor gets 8–10 more props in its chapter's theme:
+  - I: embers, braziers, crystals and bones.
+  - II: ledger stacks, crates and obelisks.
+  - III: feathers, fallen wings and rocks.
+  - IV: anvils, forges, workbenches and coin heaps.
+  - V: wheat, hay, carts and fences.
+  - VI: prophecy stones, columns, statues and bookshelves.
+  - VII: rubble, rift-cracks and broken obelisks.
+  - The centre lane, the gates and the narrow dragon and skiff decks are kept clear.
+- The title screen now reads v1.9.5.
+
+## v1.9.4 — Optimar can be beaten
 
 Book IV · Chapter VII's raid boss, Optimar, was close to unbeatable in a party.
 

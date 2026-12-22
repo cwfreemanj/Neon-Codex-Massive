@@ -5698,10 +5698,22 @@ function mk5Skiff(d){const w=(d&&d.w)||16,l=(d&&d.len)||40,g=new THREE.Group(),p
  g.add(B(Bx(.3,.3,l*.9),glw(ORG),0,-4.2,0),halo(VIO,10,0,-5,0,.3));
  const a=new THREE.Object3D();a.userData.anim=(o,t)=>{for(const[s,sx]of sails)s.rotation.z=sx*Math.sin(t*1.4+sx)*.08;g.position.y=Math.sin(t*.9)*.04};g.add(a);return g}
 /* a dragon of the Order flying under the deck: the room is its back */
-function mk5Dragonback(d){const k=(d&&d.dragon)||'solvanyr',w=(d&&d.w)||20,g=new THREE.Group();let m=null;try{m=mkModel5(k,{})}catch(e){}if(!m)return g;
- /* wings held low and the spine kept under the deck: the room rides on its back */m.userData.clip='idle';const s=w/1.6;m.scale.multiplyScalar(s);m.rotation.y=PI;m.position.y=-2.6*s;g.add(m);
- const sh=new THREE.Mesh(new THREE.BoxGeometry(w,.4,(d&&d.len)||40),stdM(k==='thalveyn'?0x3a8ab8:0xf0d890,{roughness:.6}));sh.position.y=-.25;g.add(sh);
- const a=new THREE.Object3D();a.userData.anim=(o,t)=>{m.position.y=-2.6*s+Math.sin(t*1.1)*.25;m.rotation.z=Math.sin(t*.5)*.03};g.add(a);return g}
+function mk5Dragonback(d){const k=(d&&d.dragon)||'solvanyr',w=(d&&d.w)||20,L=(d&&d.len)||40,g=new THREE.Group();let m=null;try{m=mkModel5(k,{})}catch(e){}if(!m)return g;
+ /* the room rides on its back. v1.9.5: the dragon is many times the room's size, and his wings, neck and spine plates used to rise straight
+    through the deck with nothing solid in them, so you walked through him and he filled the screen. Everything of him above the deck is now cut
+    away (a clipping plane that follows the deck), and the deck itself is dressed as his back: scaled hide, a spine and a rim of plates. */
+ m.userData.clip='idle';const s=w/1.6;m.scale.multiplyScalar(s);m.rotation.y=PI;m.position.y=-2.6*s;g.add(m);
+ try{R.localClippingEnabled=true}catch(e){}const cut=new THREE.Plane(new THREE.Vector3(0,-1,0),0);
+ m.traverse(o=>{o.userData.noOutline=1;if(o.userData.hull){o.visible=false;return}if(!o.material)return;const one=x=>{const c=x.clone();c.clippingPlanes=[cut];c.clipShadows=true;return c};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material)});
+ const hide=k==='thalveyn'?0x3a8ab8:0xe8c27a,dark=k==='thalveyn'?0x24607e:0xb88a4a,glow=k==='thalveyn'?0x8ae0ff:0xffd27a;
+ const sh=new THREE.Mesh(new THREE.BoxGeometry(w,.4,L),stdM(hide,{roughness:.65}));sh.position.y=-.25;g.add(sh);
+ /* the spine down the middle and rows of scales, all flat on the deck so nothing trips you */
+ g.add(B(Bx(2.4,.04,L-2),stdM(dark,{roughness:.5}),0,-.03,0));
+ for(let z=-L/2+2;z<L/2-1;z+=2.4){const p=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.05,3),stdM(glow,{emissive:glow,emissiveIntensity:.25,roughness:.4}));p.position.set(0,-.01,z);p.rotation.y=PI/2;p.scale.z=.6;g.add(p);
+  for(const sx of[-1,1])for(const xx of[w*.22,w*.36]){const q=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.03,6),stdM(dark,{roughness:.6}));q.position.set(sx*xx+(z%4.8?0:sx*.6),-.03,z+1.2);q.scale.z=.55;g.add(q)}}
+ for(const sx of[-1,1])g.add(B(Bx(.5,.3,L),stdM(dark,{roughness:.5}),sx*(w/2-.25),-.05,0));
+ const wp=new THREE.Vector3(),a=new THREE.Object3D();a.userData.anim=(o,t)=>{m.position.y=-2.6*s+Math.sin(t*1.1)*.25;m.rotation.z=Math.sin(t*.5)*.03;g.getWorldPosition(wp);cut.constant=wp.y-.35};g.add(a);
+ g.updateMatrixWorld(true);g.getWorldPosition(wp);cut.constant=wp.y-.35;return g}
 /* lamps, banners and rails of the Aether */
 function mk5Lamp(){const g=new THREE.Group(),pm=pearl(),gm=gold5();g.add(B(Cy(.12,.18,3.4,6),pm,0,1.7,0),B(Tr(.32,.04,4,14),gm,0,3.5,0,PI/2),B(Oc(.22),glw(ORG),0,3.5,0),halo(ORG,2.6,0,3.5,0,.7),B(Tr(.45,.025,4,18),glw(VIO),0,3.5,0));
  const r=g.children[4];const a=new THREE.Object3D();a.userData.anim=(o,t)=>{r.rotation.y=t*.8;r.rotation.x=Math.sin(t*.6)*.4};g.add(a);return OL(g)}
@@ -5751,7 +5763,7 @@ const B5L={
   npc:[['b5:kindle',-5,-2,'Brother Kindle','Last Keeper of the Flaritivan Rite',NPCL('kindle')],['kaedrin',5,-2,'Kaedrin Vey','Census Ward of the Order','They sent me to count the Order’s relics. I counted one egg. It is warm. I am not writing it down.']],
   rooms:[{t:'arena',name:'the foot of the stair',g:[['featherwisp',5],['acolyte',2]],say:0},{t:'arena',name:'the breathing steps',w:34,len:40,g:[['featherwisp',4],['ashdrake',3]],hz:'breathe',say:1},
    {t:'rift',name:'the acolyte landing',g:[['acolyte',3],['ashdrake',2],['featherwisp',3]],n:3,say:2},{t:'arena',name:'the egg hollow',w:32,len:28,g:[['ashdrake',3],['acolyte',2]],egg:1},{t:'boss',w:54,len:50,say:3}]},
- ch30:{theme:'a5archipelago',mood:'a5aurora',env:'a5aurora',icon:'🪶',accent:'#b04dff',boss:'tallyforge',bossHp:16500,rec:29,len:'Long',ally:'starr',seed:3001,
+ ch30:{theme:'a5archipelago',mood:'a5aurora',env:'a5aurora',icon:'🪶',accent:'#b04dff',boss:'tallyforge',bossHp:19500,rec:29,len:'Long',ally:'starr',seed:3001,
   npc:[['starr',-5,-2,'Starr','Curator of the Neon Codex','A census of feathers. Everyone counted, and somehow, fewer every count.'],['corvane',5,-2,'Archivist-General Corvane','Census Master of the New Legions',NPCL('corvane')]],
   rooms:[{t:'arena',name:'the counting house',g:[['censusward',3],['tallyseraph',1],['featherwisp',3]],say:0},{t:'arena',name:'the sinking isles',w:40,len:38,g:[['quillsentinel',1],['censusward',2],['featherwisp',4]],hz:'sink',say:1},
    {t:'arena',name:'the skiff run',w:18,len:46,deck:'skiff',g:[['featherwisp',5],['tallyseraph',1]],hz:'gust'},{t:'rift',name:'the ledger bridge',g:[['censusward',3],['quillsentinel',1],['tallyseraph',1]],n:3,say:2},{t:'boss',w:52,len:50,say:3}]},
@@ -5794,14 +5806,26 @@ function b5Under(r,A,L,id){const w=r.x1-r.x0,l=r.z1-r.z0;
 /* the dressing of each theme */
 const rows5=(R,step)=>{const a=[];for(let z=R.z0+4;z<R.z1-4;z+=step)a.push(z);return a};
 const edgeLamps=(A,R,step)=>{for(const z of rows5(R,step||10)){A('b5lamp',R.x0+2,z,{r:PI/2});A('b5lamp',R.x1-2,z,{r:-PI/2})}};
+/* v1.9.5: scatter n props from a theme list over the outer floor of a room: never in the 10 m centre lane, never within 7 m of either end
+   (gates, bridges and portals), at least 3.6 m apart, and not at all on a room narrower than 26 m (the dragon and skiff decks) */
+function scatter5(A,R,rng,list,n){const W=R.x1-R.x0;if(W<26||R.z1-R.z0<20)return;const put=[];let tries=0;
+ while(put.length<n&&tries++<n*14){const side=rng()<.5?-1:1,x=side*(5+rng()*(W/2-8)),z=R.z0+7+rng()*(R.z1-R.z0-14);if(put.some(p=>Math.hypot(p[0]-x,p[1]-z)<3.6))continue;
+  const it=list[Math.floor(rng()*list.length)],k=Array.isArray(it)?it[0]:it,sc=Array.isArray(it)?it[1]:1;put.push([x,z]);A(k,x,z,{r:rng()*6.28,s:sc*(.8+rng()*.35)})}}
+const FLOOR5={a5flaritivan:['emberbloom','emberbloom',['crystals',.8],['rocks',.9],'feathers',['brazier',.9],'supplycrate',['boulder',.6],'tuft',['bones',.9]],
+ a5archipelago:['ledgerstack','ledgerstack',['b5censusobelisk',.45],'crates','barrels',['waystone',.8],'lanternpost',['jurybench',.8],'b4ledger'],
+ a5roost:['feathers','feathers',['fallenwing',.7],['rocks',.9],['crystals',.7],'tuft',['bones',.8],['b5roostspire',.3],['boulder',.6],'hay'],
+ a5forge:['anvilblock','anvilblock',['jadeforge',.7],'toolrack','workbench','crates','barrels',['coinheap',.8],['crystals',.7],['b5dragonaltar',.45]],
+ a5lowfields:['b4wheat','b4wheat','hay','flowers','reeds',['cart',.8],['fence',.9],'stump','mush',['b5riftcrack',.6]],
+ a5sanctum:[['b5prophecystone',.5],['marblecol',.7],['kstatue',.7],'bench','ledgerstack',['bookshelf',.8],'sconce',['seraphstat',.7],['b5aethercrystal',.5]],
+ a5broken:['rubble','rubble',['b5riftcrack',.7],['riftscar',.7],['corobelisk',.6],['crystals',.8],['boulder',.7],'bones','dead']};
 Object.assign(DRESS,{
- a5flaritivan(A,R,rng,o){const cz=(R.z0+R.z1)/2;edgeLamps(A,R,11);A('b5banner',o.i%2?-12:12,cz-5);A('b5aethercrystal',o.i%2?12:-12,cz+6,{s:.8});A('feathers',o.i%2?-8:8,cz+3,{r:rng()*6});A('supplycrate',o.i%2?9:-9,cz-8,{r:rng()})},
- a5archipelago(A,R,rng,o){const cz=(R.z0+R.z1)/2;edgeLamps(A,R,12);A('b5censusobelisk',o.i%2?-13:13,cz-4,{s:.7});A('ledgerstack',o.i%2?10:-10,cz+5,{r:rng()});A('ledgerstack',o.i%2?-6:6,cz+8,{r:rng()});A('b5banner',o.i%2?13:-13,cz+6)},
- a5roost(A,R,rng,o){const cz=(R.z0+R.z1)/2;edgeLamps(A,R,12);A('feathers',-6,cz-4,{r:rng()*6});A('feathers',7,cz+5,{r:rng()*6});A('fallenwing',o.i%2?11:-11,cz,{r:rng()*6});A('b5aethercrystal',o.i%2?-12:12,cz-7,{s:.7})},
- a5forge(A,R,rng,o){const cz=(R.z0+R.z1)/2;edgeLamps(A,R,11);A('anvilblock',o.i%2?-10:10,cz-5,{r:rng()});A('anvilblock',o.i%2?9:-9,cz+6,{r:rng()});A('b5aethercrystal',o.i%2?13:-13,cz+2,{s:1});A('b5dragonaltar',o.i%2?-13:13,cz+8,{s:.6})},
- a5lowfields(A,R,rng,o){const cz=(R.z0+R.z1)/2;edgeLamps(A,R,12);A('b4wheat',-8,cz+4);A('b4wheat',9,cz-6);A('supplycrate',o.i%2?10:-10,cz+7,{r:rng()});A('b5aethercrystal',o.i%2?-12:12,cz-5,{s:.6})},
- a5sanctum(A,R,rng,o){const cz=(R.z0+R.z1)/2;edgeLamps(A,R,10);A('b5prophecystone',o.i%2?-12:12,cz-4,{s:.8,r:o.i%2?PI/2:-PI/2});A('b5banner',o.i%2?12:-12,cz+5);A('ledgerstack',o.i%2?-7:7,cz+7,{r:rng()})},
- a5broken(A,R,rng,o){const cz=(R.z0+R.z1)/2;edgeLamps(A,R,13);A('b5aethercrystal',o.i%2?-12:12,cz-6,{s:.8});A('rubble',o.i%2?9:-9,cz+5,{r:rng()});A('rubble',o.i%2?-5:5,cz-9,{r:rng()})}});
+ a5flaritivan(A,R,rng,o){const cz=(R.z0+R.z1)/2;scatter5(A,R,rng,FLOOR5.a5flaritivan,9);edgeLamps(A,R,11);A('b5banner',o.i%2?-12:12,cz-5);A('b5aethercrystal',o.i%2?12:-12,cz+6,{s:.8});A('feathers',o.i%2?-8:8,cz+3,{r:rng()*6});A('supplycrate',o.i%2?9:-9,cz-8,{r:rng()})},
+ a5archipelago(A,R,rng,o){const cz=(R.z0+R.z1)/2;scatter5(A,R,rng,FLOOR5.a5archipelago,9);edgeLamps(A,R,12);A('b5censusobelisk',o.i%2?-13:13,cz-4,{s:.7});A('ledgerstack',o.i%2?10:-10,cz+5,{r:rng()});A('ledgerstack',o.i%2?-6:6,cz+8,{r:rng()});A('b5banner',o.i%2?13:-13,cz+6)},
+ a5roost(A,R,rng,o){const cz=(R.z0+R.z1)/2;scatter5(A,R,rng,FLOOR5.a5roost,9);edgeLamps(A,R,12);A('feathers',-6,cz-4,{r:rng()*6});A('feathers',7,cz+5,{r:rng()*6});A('fallenwing',o.i%2?11:-11,cz,{r:rng()*6});A('b5aethercrystal',o.i%2?-12:12,cz-7,{s:.7})},
+ a5forge(A,R,rng,o){const cz=(R.z0+R.z1)/2;scatter5(A,R,rng,FLOOR5.a5forge,9);edgeLamps(A,R,11);A('anvilblock',o.i%2?-10:10,cz-5,{r:rng()});A('anvilblock',o.i%2?9:-9,cz+6,{r:rng()});A('b5aethercrystal',o.i%2?13:-13,cz+2,{s:1});A('b5dragonaltar',o.i%2?-13:13,cz+8,{s:.6})},
+ a5lowfields(A,R,rng,o){const cz=(R.z0+R.z1)/2;scatter5(A,R,rng,FLOOR5.a5lowfields,9);edgeLamps(A,R,12);A('b4wheat',-8,cz+4);A('b4wheat',9,cz-6);A('supplycrate',o.i%2?10:-10,cz+7,{r:rng()});A('b5aethercrystal',o.i%2?-12:12,cz-5,{s:.6})},
+ a5sanctum(A,R,rng,o){const cz=(R.z0+R.z1)/2;scatter5(A,R,rng,FLOOR5.a5sanctum,9);edgeLamps(A,R,10);A('b5prophecystone',o.i%2?-12:12,cz-4,{s:.8,r:o.i%2?PI/2:-PI/2});A('b5banner',o.i%2?12:-12,cz+5);A('ledgerstack',o.i%2?-7:7,cz+7,{r:rng()})},
+ a5broken(A,R,rng,o){const cz=(R.z0+R.z1)/2;scatter5(A,R,rng,FLOOR5.a5broken,9);edgeLamps(A,R,13);A('b5aethercrystal',o.i%2?-12:12,cz-6,{s:.8});A('rubble',o.i%2?9:-9,cz+5,{r:rng()});A('rubble',o.i%2?-5:5,cz-9,{r:rng()})}});
 /* the finishing pass on a Book V chapter: pearl rails and ember lamps instead of brass, the egg, the brazier behind the first boss */
 function b5Post(C,sc,rooms,A){const SW={b4rail:'b5rail',b4lamp:'b5lamp',b4banner:'b5banner',b4stormlantern:'b5lamp',b4statue:'b5aethercrystal'};for(const o of sc.objs)if(SW[o.k])o.k=SW[o.k];
  const L=B5L[C.id];L.rooms.forEach((rm,i)=>{const r=rooms.find(q=>q.i!==undefined&&q.name===rm.name)||null;if(rm.egg&&r){A('b5egg',0,r.z0+6);A('b5lamp',-3,r.z0+6);A('b5lamp',3,r.z0+6)}});
@@ -6027,6 +6051,18 @@ Object.assign(BM,{
  b5pages:{T:.5,clip:'tally',start(e){e.pa=Math.random()*TAU;e.pt=0},fire(e){},act:2.6,actTick(e,dt){e.pt-=dt;if(e.pt<=0){e.pt=e.ph>=3?.1:.15;e.pa+=.38;for(let i=0;i<3;i++){const a=e.pa+i*TAU/3;shoot(e.x+Math.sin(a)*2.4,e.y+2.6,e.z+Math.cos(a)*2.4,a,{sp:9,dmg:e.dmg*.35,col:0xf2ead8,shape:'tile',life:4})}}},cd:()=>1.2},
  b5eye:{T:.5,clip:'levy',start(e){},fire(e){const a0=FACE(TX-e.x,TZ-e.z)-1.1;sweep({x:e.x,z:e.z,y:gY(e.x,e.z)+1,a0,a1:a0+2.2,len:24,w:1.2,warn:.8,dur:1.8,dmg:e.dmg*.75,col:0xb04dff,own:e,jump:1});try{toast('The Eye counts: <b>jump the beam</b>!','bad')}catch(x){}},cd:()=>1.1}});
 
+/* v1.9.5 · four more ways for the Tallyforge to count you
+   · Ledger Cross: two ruled lines cross where you stand (two crosses, offset, from phase II)
+   · Recount: rings of ledger tiles burst out of it, each ring turned half a tile from the last (four rings from phase III)
+   · Census Seal: a seal stamps down where you are going, then again, then again (three stamps in phase III)
+   · The Audit: it rises, marks the floor in a grid of columns around you and brings them all down at once, leaving one safe column */
+Object.assign(BM,{
+ b5ledgercross:{T:.55,clip:'levy',start(e){const x=TX,z=TZ,a=Math.random()*PI,n=e.ph>=2?2:1;for(let k=0;k<n;k++){const ra=a+k*PI/4,d=1.1+k*.7;for(const r of[ra,ra+PI/2])rectTele(x,z,2.8,46,r,d,0xb04dff,()=>beamHit(x,z,2.8,46,r,e.dmg*.8,0xd9b8ff))}try{sfx(700,.25,'square',.05,-200)}catch(x){}},fire(e){},cd:()=>1},
+ b5recount:{T:.6,clip:'tally',start(e){e.rc=0;e.rt=0;try{say5(e,'recounts. <b>Slip between the tiles</b>.')}catch(x){}},fire(e){},act:2.6,actTick(e,dt){e.rt-=dt;const N=e.ph>=3?4:3;if(e.rt<=0&&e.rc<N){e.rt=.6;const off=(e.rc%2)*(TAU/28);for(let i=0;i<14;i++){const a=off+i*TAU/14;shoot(e.x+Math.sin(a)*2,e.y+2.2,e.z+Math.cos(a)*2,a,{sp:8.5,dmg:e.dmg*.4,col:0xf2ead8,shape:'tile',life:4.5})}e.rc++;try{sfx(520+e.rc*60,.12,'triangle',.05)}catch(x){}}},cd:()=>1.1},
+ b5seal:{T:.5,clip:'grid',start(e){try{toast('The Census raises its <b>seal</b>. Keep moving!','bad')}catch(x){}},fire(e){const n=e.ph>=3?3:2;for(let i=0;i<n;i++)TM(i*1.05,()=>{if(e.dead)return;const[x,z]=lead4(.9);telegraph(x,z,3.4,1.15,()=>{boomAt(x,z,3.4,e.dmg*1.05,0xb04dff);try{patch(x,z,2.6,3,{col:0xb04dff,slow:.5,dmg:4,tick:.5})}catch(q){}},0xb04dff)})},cd:()=>1.2},
+ b5audit:{T:.9,clip:'levy',start(e){const A=arenaOf(e),cs=5.5,cx0=clamp(TX-cs*2,A.x0+3,A.x1-cs*4-1),cz0=clamp(TZ-cs*2,A.z0+3,A.z1-cs*4-1),safe=Math.floor(Math.random()*16);let k=0;
+   for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=cx0+cs*(i+.5),z=cz0+cs*(j+.5);if(k++===safe){try{telegraph(x,z,1.6,2.2,null,0x7dffb0)}catch(q){}continue}rectTele(x,z,cs-.3,cs-.3,0,2.2,0xb04dff,()=>beamHit(x,z,cs-.3,cs-.3,0,e.dmg*.9,0xd9b8ff))}
+   try{titleCard('THE AUDIT','Every square is counted','Find the one square it left out')}catch(x){}},fire(e){try{CY.shake=1}catch(x){}},cd:()=>1.4}});
 /* =====================================================================  VASHA · MATRIARCH OF THE ROOST  ===================================================================== */
 Object.assign(BM,{
  b5rosefire:{T:.6,clip:'breath',start(e){},fire(e){const n=e.ph>=2?4:3;for(let i=0;i<n;i++){const[lx,lz]=i===0?lead4(.7):nearPt4(6);TM(i*.18,()=>{const m=mouth5(e);lob4(m.x,m.y,m.z,lx,lz,.8,3,'shell',0xff6fa8,1.6,()=>{boomAt(lx,lz,1.6,e.dmg*.6,0xff6fa8);patch(lx,lz,1.6,3,{col:0xff6fa8,dmg:5,tick:.5})})})}},cd:()=>1.1},
@@ -6059,7 +6095,7 @@ Object.assign(BM,{
 /* ---------- the seven bosses ---------- */
 const BOSS6={
  pyrellion:{s:.85,D:{hp:15000,spd:3.2,r:2.8,h:8,agr:34,leash:120,dmg:48,arm:46,hc:0xff8a2a,boss:1,heavy:1,ai:'boss',moves:[['b5breath',3,{maxD:16}],['b5gust',2,{maxD:9,cd:6}],['b5emberrain',3],['b5dive',3,{ph:[3],minD:4}]]}},
- tallyforge:{s:1,D:{hp:16500,spd:2.6,r:2.6,h:8.5,agr:36,leash:120,dmg:48,arm:46,hc:0xb04dff,boss:1,fly:1,ai:'boss',moves:[['b5grid',3,{cd:4}],['b5pages',3],['b5eye',2]]}},
+ tallyforge:{s:1,D:{hp:19500,spd:2.8,r:2.6,h:8.5,agr:36,leash:120,dmg:52,arm:48,hc:0xb04dff,boss:1,fly:1,ai:'boss',moves:[['b5grid',3,{cd:4}],['b5pages',3],['b5eye',2],['b5ledgercross',3,{cd:5}],['b5recount',2,{cd:7}],['b5seal',2,{cd:9,ph:[2,3]}],['b5audit',2,{cd:12,ph:[2,3]}]]}},
  vasha:{s:.62,D:{hp:17500,spd:4.6,r:2.6,h:5.5,agr:40,leash:120,dmg:50,arm:42,hc:0xff6fa8,boss:1,fly:1,ai:'boss',moves:[['b5rosefire',3],['b5breath',2,{maxD:14}],['b5dive',3,{minD:4}],['b5brood',1,{cd:14,ph:[1,2]}]]}},
  unformed:{s:1,D:{hp:18500,spd:2.4,r:2.4,h:7,agr:36,leash:120,dmg:50,arm:48,hc:0xb04dff,boss:1,fly:1,ai:'boss',moves:[['b5shatter',3],['b5pulse',2,{maxD:12}],['b5unmake',2]]}},
  dreadmire:{s:1,D:{hp:20000,spd:2.8,r:3,h:9,agr:36,leash:120,dmg:52,arm:50,hc:0xb04dff,boss:1,heavy:1,ai:'boss',moves:[['b5masks',3],['b5riftslam',3,{maxD:12}],['b5whisper',2],['b5spill',1,{cd:12}]]}},
@@ -6073,6 +6109,13 @@ try{if(typeof BIO!=='undefined')for(const b of B5D.BOSSES)BIO[b.key]={b:b.lore,a
 onTick(dt=>{for(const e of ENEM){if(!e.b5||!e.boss||e.dead)continue;const B=BM[e.st];e.clip5=(B&&B.clip)||(e.fly?'hover':(Math.hypot(e.kx||0,e.kz||0)>.5||e.st==='idle'?'walk':'idle'))}});
 
 /* ---------- phases ---------- */
+/* v1.9.5: a Book V boss sleeps behind its gate. Until its objective is the current one (or you are inside its arena) it holds its spawn point, cannot be hurt, and cannot
+   be pulled by your ally or a long-range hit. Tallyforge (Chapter II), a flier, used to be pulled early and get stuck between the last gate
+   and its arena. */
+onTick(()=>{try{if(!S||!S.b5||!S.quest||!PS)return;const bi=S.quest.steps.findIndex(q=>q.type==='boss');if(bi<0)return;const open=PS.i>=bi;
+ for(const e of ENEM){if(!e.boss||e.dead||!PHS[e.kind])continue;let inside=false;try{const A=arenaOf(e);inside=!!A&&P.x>=A.x0-1&&P.x<=A.x1+1&&P.z>=A.z0-1&&P.z<=A.z1+1}catch(x){}if(open||inside){if(e.dorm5){e.dorm5=0;e.invuln4=0;e.invTxt='';e.hold=0;e.aggro=true}continue}
+  if(!e.home5)e.home5={x:e.x,y:e.y,z:e.z};e.dorm5=1;e.aggro=false;e.engaged=false;e.hold=TIME+.5;if(e.st&&e.st!=='idle'){e.st='idle';e.t=0;try{cleanTele(e)}catch(x){}}
+  e.x=e.home5.x;e.z=e.home5.z;e.y=e.home5.y;e.vx=e.vz=0;if(!e.invuln4)e.invuln4=1;e.invTxt='BEHIND THE GATE'}}catch(x){}});
 Object.assign(PHS,{pyrellion:[.6,.25],tallyforge:[.6,.3],vasha:[.6,.25],unformed:[.6,.2],dreadmire:[.55,.25],aurealavar:[.5,.2],vorthaxis:[.7,.4,.15]});
 const ph5=(e,i)=>{try{nv('Crown Break',{pal:nvPal(e.hc),s:Math.max(1.2,e.h/3),x:e.x,y:e.y+e.h*.5,z:e.z,prio:1})}catch(x){}try{const p=BD4[e.kind].phases[i-1];titleCard(BD4[e.kind].name.toUpperCase(),p[0].split(' · ')[0],p[1].split(';')[0]);sfx(70,1,'sawtooth',.08,40);CY.shake=Math.max(CY.shake,.9);sparks.ring(e.x,e.y+3,e.z,e.hc,50,12,.3,.8)}catch(x){}};
 PHENTER.pyrellion=(e,ph)=>{ph5(e,ph);if(ph===2){sparkSpawn(e);say5(e,'offers you a spark. <b>Give it to the Flaritivan.</b>')}
@@ -6281,8 +6324,13 @@ H.def('b5perch','The Aether','Dragon at Rest','A dragon of the Order, resting.',
 function npcModel5(key,name,title){const g=mkModel5(key,{});rigUp(g);try{const pl=npcPlate(name,title,'#ffb347');pl.position.set(0,2.85,0);pl.material.depthTest=false;pl.renderOrder=20;g.add(pl)}catch(e){}
  const a=new THREE.Object3D();a.userData.anim=(o,t)=>{if(typeof playOn!=='undefined'&&playOn){const dx=P.x-g.position.x,dz=P.z-g.position.z;if(dx*dx+dz*dz<400)g.rotation.y=Math.atan2(dx,dz)}};g.add(a);return g}
 const NPC5=Object.fromEntries((B5D.NPCS||[]).map(n=>[n.key,n]));
-{const _ht=heroThumb;heroThumb=function(k){if(typeof k==='string'&&k.startsWith('b5:')){try{thumbInit();const g=mkModel5(k.slice(3),{});g.rotation.y=.55;return thumbOf(g,240)}catch(e){console.warn('[b5 portrait]',e)}}return _ht.apply(this,arguments)}}
-{const _ss=storySay;storySay=function(hero,name,text,talk){if(!name&&typeof hero==='string'&&hero.startsWith('b5:')){const n=NPC5[hero.slice(3)];if(n)name=n.name}return _ss.call(this,hero,name,text,talk)}}
+/* v1.9.5: Book V characters are sometimes named without their 'b5:' tag (objective lines spoken by a chapter's ally: Kindle, Solvanyr,
+   Grauvoth, Umbriel). A name that is not a champion but is a Book V character is read as that character, so its portrait and name show. */
+const B5DRG=(()=>{const o={};try{for(const L of Object.values(B5D))if(Array.isArray(L))for(const n of L)if(n&&n.key&&n.name&&!o[n.key])o[n.key]=n}catch(e){}return o})();
+const b5Seen={};const b5Key=k=>{if(typeof k!=='string'||!k||k.startsWith('b5:'))return k;try{if(typeof KITS!=='undefined'&&KITS[k])return k;if(NPC5[k]||B5DRG[k])return'b5:'+k;
+ if(b5Seen[k]===undefined){b5Seen[k]=false;try{b5Seen[k]=!!mkModel5(k,{})}catch(e){}}if(b5Seen[k])return'b5:'+k}catch(e){}return k};
+{const _ht=heroThumb;heroThumb=function(k){k=b5Key(k);if(typeof k==='string'&&k.startsWith('b5:')){try{thumbInit();const g=mkModel5(k.slice(3),{});g.rotation.y=.55;return thumbOf(g,240)}catch(e){console.warn('[b5 portrait]',e)}}return _ht.apply(this,arguments)}}
+{const _ss=storySay;storySay=function(hero,name,text,talk){hero=b5Key(hero);if(!name&&typeof hero==='string'&&hero.startsWith('b5:')){const n=NPC5[hero.slice(3)]||B5DRG[hero.slice(3)];if(n)name=n.name}return _ss.call(this,hero,name,text,talk)}}
 {const _to=talkOpen;talkOpen=function(o){const r=_to.apply(this,arguments);try{const h=o&&o.d&&o.d.hero;if(TK&&TK.o===o&&typeof h==='string'&&h.startsWith('b5:')){const th=(typeof HTH!=='undefined'&&HTH[h])||heroThumb(h);if(typeof HTH!=='undefined')HTH[h]=th;const el=document.querySelector('#talk .nt-p');if(el)el.innerHTML=th?'<img src="'+th+'">':''}}catch(e){console.warn('[b5 talk portrait]',e)}return r}}
 {const c=CATI.npc;if(c){const mk0=c.make;c.make=(M,d)=>{if(d&&typeof d.hero==='string'&&d.hero.startsWith('b5:')){const k=d.hero.slice(3);try{return npcModel5(k,d.name||(NPC5[k]&&NPC5[k].name)||k,d.title||(NPC5[k]&&NPC5[k].title)||'')}catch(e){}}return mk0(M,d)}}}
 {const _ni=npcInfo;npcInfo=function(o){const r=_ni.apply(this,arguments);try{if(o&&o.d&&typeof o.d.hero==='string'&&o.d.hero.startsWith('b5:')){r.hireable=false;r.cost=0}}catch(e){}return r}}
