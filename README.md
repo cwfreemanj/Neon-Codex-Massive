@@ -1,4 +1,26 @@
-# Neon Codex Massive v1.9.3 — Saves you can see, and old saves repaired
+# Neon Codex Massive v1.9.4 — Optimar can be beaten
+
+Book IV · Chapter VII's raid boss, Optimar, was close to unbeatable in a party.
+
+- **His pillars come back far less often.**
+  - Before, he raised four new pillars every 22 seconds in phases I, II and IV.
+  - Now he raises at most two, at most once every 70 seconds, and only in phases II and IV (none come back in phase I once you break the first set).
+  - In a simulated solo fight, he raised pillars 2 times instead of 5.
+- **The anchors can be held.**
+  - Before, an anchor stayed lit 7 seconds after you stepped off when you were alone, but only 0.3 seconds in a party. So a party needed four real players on four anchors at the same moment.
+  - AI party members follow you and never split up to stand on them, so a party with AI allies could not break the pillars at all.
+  - Now every anchor stays lit 9 seconds after anyone leaves it, solo or in a party. One player can run between all four.
+- **Standing pillars soften the damage he takes to half** (it was a quarter).
+- **He heals far less.**
+  - The feathered half mends the bat-winged half for 3% every 6 seconds (it was 6% every 4 seconds).
+  - The Rain of Grace heals him a third as fast when you are out of shelter.
+  - A failed Last Band no longer heals him back to 35%. He keeps the damage you did, and the band can be carved again 6 seconds later.
+- **His health in a party now grows like every other boss: 35% more per extra member** (it was 60%). His two halves are no longer scaled for the party twice.
+  - In a five-person party he has 62,400 health instead of 88,400.
+- The boss's opening line and the AI players' tips explain the new anchors.
+- The title screen now reads v1.9.4.
+
+## v1.9.3 — Saves you can see, and old saves repaired
 
 - **v1.9.2's fix was right, but it could not repair every save the old bug had already damaged, and you had no way to see which version you were running.** This release reproduces the real setup: the actual game server, a signed-in account, and a browser that keeps its storage between reloads.
   - On the old v1.9.0 build, Book IV · Chapter III finished all four objectives but stayed saved at 1/4, exactly as reported.
