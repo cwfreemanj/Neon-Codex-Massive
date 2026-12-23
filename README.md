@@ -1,3 +1,13 @@
+# Neon Codex Massive v1.9.7 — Book V: the dragons' necks are solid again
+
+- **Book V · Chapter III: Solvanyr's neck no longer turns see-through up close.** In v1.9.6 his neck rose from the end of the deck and his head leaned back over it, so the cut that keeps the deck clear sliced through his neck rings. A cut through a solid piece shows its hollow inside, which is what made the rings look transparent when you walked up to them.
+  - He now flies a little lower and further forward: his body sits under the deck, and his neck and head rise just past the end of it.
+  - Nothing of his neck or head is cut any more, and the dark outlines on those parts are back, so they look like the original dragon.
+  - Only the parts that still cross the deck's edge (the roots of his wings and the small plates of his spine, under the deck) are cut. They are thin, and their cut faces are now drawn solid, so nothing looks hollow.
+  - Nothing of him rises inside the deck, so the clipping fix from v1.9.5 still holds.
+- **The same fix applies to Thalveyn's crossing in Chapter V.** The base of his neck straddled the end of his deck and is now pushed clear as well.
+- The title screen now reads v1.9.7.
+
 # Neon Codex Massive v1.9.6 — Book V: the flying dragon is back, and a recruited Kaedrin transforms on his own
 
 - **Book V · Chapter III: Solvanyr's head, neck, wings and tail are back.** v1.9.5 cut away everything of him above the deck, which took the whole flying dragon with it. Now only the box of space directly over the deck is cut, so:
